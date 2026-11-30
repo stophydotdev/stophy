@@ -27,6 +27,7 @@ panic = "deny"
 [profile.release]
 lto = "thin"
 strip = true
+codegen-units = 1
 
 [profile.dist]
 inherits = "release"
