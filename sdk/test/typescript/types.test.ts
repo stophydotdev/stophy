@@ -11,6 +11,9 @@ type Expect<T extends true> = T;
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 type _ScrapeBody = Expect<Same<ScrapeData["body"], Parameters<Stophy["scrape"]>[0]>>;
 type _ScrapeResponse = Expect<Same<ScrapeResponse, Awaited<ReturnType<Stophy["scrape"]>>>>;
+type _ScrapeWithoutIsTruncated = Expect<
+  Same<Extract<keyof ScrapeResponse["data"], "isTruncated">, never>
+>;
 type _ScrapeWithoutTopLevelCost = Expect<Same<Extract<keyof ScrapeResponse, "costUsd">, never>>;
 type _ScrapeProxyValues = Expect<
   Same<
