@@ -916,7 +916,6 @@ class SearchResponseDataWebItem(TypedDict):
     description: NotRequired[str]
     position: int
     markdown: NotRequired[str]
-    isTruncated: NotRequired[Literal[True]]
     metadata: NotRequired[dict[str, str | float | list[str]]]
     category: NotRequired[SearchResponseDataWebItemCategory]
     date: NotRequired[str]
@@ -955,7 +954,6 @@ class SearchResponseDataNewsItem(TypedDict):
     imageUrl: NotRequired[str]
     position: int
     markdown: NotRequired[str]
-    isTruncated: NotRequired[Literal[True]]
     metadata: NotRequired[dict[str, str | float | list[str]]]
 
 
@@ -1074,7 +1072,6 @@ class ScrapeResponseData(TypedDict):
     screenshot: NotRequired[str]
     json: NotRequired[str | float | bool | None | list[Any] | dict[str, Any]]
     highlights: NotRequired[str]
-    isTruncated: bool
     nextOffset: NotRequired[int]
     changeTracking: NotRequired[ScrapeResponseDataChangeTracking]
     branding: NotRequired[dict[str, str | float | bool | None | list[Any] | dict[str, Any]]]
@@ -1391,7 +1388,6 @@ class CrawlStatusResponseDataItem(TypedDict):
     screenshot: NotRequired[str]
     json: NotRequired[str | float | bool | None | list[Any] | dict[str, Any]]
     highlights: NotRequired[str]
-    isTruncated: bool
     nextOffset: NotRequired[int]
     changeTracking: NotRequired[ScrapeResponseDataChangeTracking]
     branding: NotRequired[dict[str, str | float | bool | None | list[Any] | dict[str, Any]]]
@@ -1484,7 +1480,6 @@ class BatchScrapeStatusResponseDataItem(TypedDict):
     screenshot: NotRequired[str]
     json: NotRequired[str | float | bool | None | list[Any] | dict[str, Any]]
     highlights: NotRequired[str]
-    isTruncated: bool
     nextOffset: NotRequired[int]
     changeTracking: NotRequired[ScrapeResponseDataChangeTracking]
     branding: NotRequired[dict[str, str | float | bool | None | list[Any] | dict[str, Any]]]

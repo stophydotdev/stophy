@@ -30,7 +30,7 @@ Headers on an answer:
 * `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`. See [Rate limits](/production/rate-limits#headers).
 * `x-cache` and `x-cache-age` on some operations: whether the result came from a stored copy.
 
-Add `?maxTextLength=<characters>` to cut long text. A cut value ends with `…`, and a page whose text was cut has `isTruncated: true`. A screenshot is never cut.
+Add `?maxTextLength=<characters>` to cut long text. A cut value ends with `…`. A screenshot is never cut.
 
 When an answer has a `cursor`, send it back unchanged with the same input for the next page. Where it has a `page`, send the next number. Crawl and batch status answers use `next`. Paging needs a key.
 

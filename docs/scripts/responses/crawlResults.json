@@ -22,7 +22,6 @@
           "title": "Welcome to Bun",
           "depth": 0,
           "statusCode": 200,
-          "isTruncated": false,
           "metadata": {
             "title": "Welcome to Bun",
             "sourceURL": "https://bun.com/docs",

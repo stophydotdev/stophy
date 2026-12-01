@@ -1789,12 +1789,6 @@ pub struct SearchResponseDataWebItem {
     pub position: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub markdown: Option<String>,
-    #[serde(
-        rename = "isTruncated",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub is_truncated: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub metadata: Option<BTreeMap<String, SearchResponseDataWebItemMetadataValue>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2212,12 +2206,6 @@ pub struct SearchResponseDataNewsItem {
     pub position: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub markdown: Option<String>,
-    #[serde(
-        rename = "isTruncated",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub is_truncated: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub metadata: Option<BTreeMap<String, SearchResponseDataNewsItemMetadataValue>>,
 }
@@ -3224,8 +3212,6 @@ pub struct ScrapeResponseData {
     pub json: Option<ScrapeSchema0Schema>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub highlights: Option<String>,
-    #[serde(rename = "isTruncated")]
-    pub is_truncated: bool,
     #[serde(
         rename = "nextOffset",
         default,
@@ -5546,8 +5532,6 @@ pub struct CrawlStatusResponseDataItem {
     pub json: Option<CrawlStatusSchema0Schema>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub highlights: Option<String>,
-    #[serde(rename = "isTruncated")]
-    pub is_truncated: bool,
     #[serde(
         rename = "nextOffset",
         default,
@@ -6640,8 +6624,6 @@ pub struct BatchScrapeStatusResponseDataItem {
     pub json: Option<BatchScrapeStatusSchema0Schema>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub highlights: Option<String>,
-    #[serde(rename = "isTruncated")]
-    pub is_truncated: bool,
     #[serde(
         rename = "nextOffset",
         default,

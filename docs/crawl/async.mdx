@@ -85,7 +85,7 @@ The SDK iterators read through a `checkpoint`: `checkpoint=ck_start` starts, and
 
 ## Errors
 
-`GET /v1/crawl/{id}/errors` lists the pages that could not be read, up to 1,000, with `isTruncated` when there were more. `retryable` says whether trying again can help. Error codes and fixes are in [Errors](/api-reference/errors). `robotsBlocked` lists up to 1,000 links that robots rules disallow. They are skipped, not failures.
+`GET /v1/crawl/{id}/errors` lists the pages that could not be read, up to 1,000. `retryable` says whether trying again can help. Error codes and fixes are in [Errors](/api-reference/errors). `robotsBlocked` lists up to 1,000 links that robots rules disallow. They are skipped, not failures.
 
 A 404 or 410 page is not an error. It is a finished page with its `metadata.statusCode` and a `metadata.error`.
 

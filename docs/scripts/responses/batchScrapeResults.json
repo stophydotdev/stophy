@@ -17,7 +17,6 @@
       "results": [
         {
           "markdown": "# bunfig.toml\n\n> Configure Bun's behavior using its configuration file bunfig.toml\n\n`bunfig.toml` is Bun's…",
-          "isTruncated": false,
           "metadata": {
             "title": "bunfig.toml",
             "sourceURL": "https://bun.com/docs/runtime/bunfig",

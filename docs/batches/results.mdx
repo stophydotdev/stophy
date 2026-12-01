@@ -40,8 +40,8 @@ A page that answers `404` or `410` counts as `completed`, with `metadata.error` 
 | Call | What it does |
 | - | - |
 | `GET /v1/batch/scrape/{id}` | Counts and up to 100 finished pages or 2 MB, with `next`. |
-| `GET /v1/batch/scrape/{id}/results` | Pages in parts. Send `limit` (20 by default, at most 100) and `cursor` with the same `limit` until `data.cursor` is missing. `data.results` holds the pages, `isTruncated` marks cut text, and failed pages appear in `data.errors` of the part where they landed. An error's `at` is Unix milliseconds here. |
-| `GET /v1/batch/scrape/{id}/errors` | Failed pages, up to 1,000, with `isTruncated`. Each has `id`, `url`, `code`, `message`, `retryable`, and `at` and `timestamp` as date strings. `robotsBlocked` is always empty. |
+| `GET /v1/batch/scrape/{id}/results` | Pages in parts. Send `limit` (20 by default, at most 100) and `cursor` with the same `limit` until `data.cursor` is missing. `data.results` holds the pages, and failed pages appear in `data.errors` of the part where they landed. An error's `at` is Unix milliseconds here. |
+| `GET /v1/batch/scrape/{id}/errors` | Failed pages, up to 1,000. Each has `id`, `url`, `code`, `message`, `retryable`, and `at` and `timestamp` as date strings. `robotsBlocked` is always empty. |
 | `DELETE /v1/batch/scrape/{id}` | Cancel. The pages already read are kept and charged. A batch that ended returns `409 jobFinished`. |
 | `DELETE /v1/batch/scrape/{id}/results` | Remove stored pages early, once the batch is `completed`, `failed` or `cancelled`. `data.deletedPages` counts them, and reads then return an empty `results` with `message`. A running batch returns `400 invalidRequest`. |
 | `GET /v1/batch/scrape` | Your batches, newest first, as `data.batches`. Send `status`, `limit` (1 to 100, default 20) and `cursor` until it is missing. |
