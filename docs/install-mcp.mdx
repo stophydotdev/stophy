@@ -24,20 +24,20 @@ Clients that support MCP OAuth start the sign-in on their own. Signing out of st
 Each tab starts with browser sign-in. For no key, use the `https://api.stophy.dev/mcp` URL. Keep a key in `STOPHY_API_KEY`, never in a file you commit. [Get credentials](/get-credentials) has every way to get one.
 
 <Tabs>
-<Tab title="Claude Code">
+<Tab title="Claude Code" icon="/images/agent-clients/claude-code.svg">
 ```bash
 claude mcp add --transport http stophy https://mcp.stophy.dev/mcp
 ```
 Then run `/mcp`, choose `stophy` and pick Authenticate. With a key, add `--header "Authorization: Bearer $STOPHY_API_KEY"` to the `https://api.stophy.dev/mcp` command, and `--scope user` for every project. If you see two `stophy` servers, run `claude mcp remove stophy` and add the one you want.
 </Tab>
-<Tab title="Codex">
+<Tab title="Codex" icon="/images/agent-clients/codex.svg">
 ```bash
 codex mcp add stophy --url https://mcp.stophy.dev/mcp
 codex mcp login stophy
 ```
 With a key, add `--bearer-token-env-var STOPHY_API_KEY` to the `https://api.stophy.dev/mcp` command. Codex reads the variable at start, so the key is never saved to `~/.codex/config.toml`.
 </Tab>
-<Tab title="Cursor">
+<Tab title="Cursor" icon="/images/agent-clients/cursor.svg">
 Add this to `~/.cursor/mcp.json` and restart Cursor.
 
 ```json
@@ -52,13 +52,13 @@ In the Cascade MCP menu, choose **Open MCP config file** and add this to `mcp_co
 { "mcpServers": { "stophy": { "serverUrl": "https://mcp.stophy.dev/mcp" } } }
 ```
 </Tab>
-<Tab title="Gemini CLI">
+<Tab title="Gemini CLI" icon="google">
 ```bash
 gemini extensions install https://github.com/stophydotdev/stophy
 ```
 Then run `/mcp auth stophy`.
 </Tab>
-<Tab title="OpenCode">
+<Tab title="OpenCode" icon="/images/agent-clients/opencode.svg">
 ```bash
 opencode mcp add stophy --url https://mcp.stophy.dev/mcp
 ```
@@ -80,7 +80,7 @@ This is the no-key setup. For a key, put this in `.vscode/mcp.json`:
 }
 ```
 </Tab>
-<Tab title="Claude">
+<Tab title="Claude" icon="/images/agent-clients/claude.svg">
 On the web, desktop or mobile, open **Customize > Connectors**, click **+ Add**, then **Add custom connector**. Name it `Stophy`, paste `https://mcp.stophy.dev/mcp` and continue. Claude opens stophy.dev to approve. Turn Stophy on per chat under **+ > Connectors**. The Free plan allows one custom connector.
 </Tab>
 <Tab title="Grok">

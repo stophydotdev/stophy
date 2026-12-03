@@ -20,7 +20,7 @@ Without a key, `scrape`, `search`, `map` and `parse` work within the [free limit
 ## Make a request
 
 <Tabs>
-<Tab title="TypeScript">
+<Tab title="TypeScript" icon="/images/icons/typescript.svg">
 ```ts
 import { Stophy } from "stophy";
 
@@ -30,7 +30,7 @@ console.log(page.data.metadata.title, page.data.markdown);
 ```
 Pass the parser name and URL to `stophy.parsed()` to read a site's data at `data.json`. Parser options are the third argument, for example `{ page: 2 }`.
 </Tab>
-<Tab title="Python">
+<Tab title="Python" icon="python">
 ```python
 from stophy import Stophy
 
@@ -79,7 +79,7 @@ To recover a replayable write, reuse its idempotency key and the same body. Pass
 ## Client options
 
 <Tabs>
-<Tab title="TypeScript">
+<Tab title="TypeScript" icon="/images/icons/typescript.svg">
 | Option | Default | What it does |
 | - | - | - |
 | `apiKey` | `STOPHY_API_KEY` | Your API key |
@@ -92,7 +92,7 @@ To recover a replayable write, reuse its idempotency key and the same body. Pass
 
 Pass `signal` as a method's second argument to cancel the request.
 </Tab>
-<Tab title="Python">
+<Tab title="Python" icon="python">
 | Option | Default | What it does |
 | - | - | - |
 | `api_key` | `STOPHY_API_KEY` | Your API key |
