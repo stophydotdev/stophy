@@ -3,10 +3,10 @@ title: "Live web context for agents"
 description: "Give an AI agent two tools, search the web and read a page, so it answers from live pages and cites the source URL of each claim."
 ---
 
-Give your agent a search tool and a page reader so it cites what it read instead of answering from memory. You need `STOPHY_API_KEY`. See the [Quickstart](/quickstart).
+Give your agent a search tool and a page reader, so it cites what it read instead of answering from memory. You end with two functions, `searchWeb` and `readPage`, ready to register in your LLM SDK. You need `STOPHY_API_KEY`. See the [Quickstart](/quickstart).
 
-## 1. Find pages
-
+<Steps>
+<Step title="Find pages">
 ```bash
 curl -X POST https://api.stophy.dev/v1/search \
   -H "Authorization: Bearer $STOPHY_API_KEY" \
@@ -15,9 +15,8 @@ curl -X POST https://api.stophy.dev/v1/search \
 ```
 
 `data.web` holds results with a `url`, `title`, `description` and `position`. These are leads, not evidence. See [Search](/search/overview) for sources and filters.
-
-## 2. Read one page
-
+</Step>
+<Step title="Read one page">
 `maxChars` keeps a long page from filling the agent's context.
 
 ```bash
@@ -28,9 +27,8 @@ curl -X POST https://api.stophy.dev/v1/scrape \
 ```
 
 The text is in `data.markdown`. When it was cut, `data.nextOffset` says where the next part starts, and `data.warning` says so. Send the same request with `"offset": <nextOffset>` to read on. See [Content filtering](/scrape/content-filtering).
-
-## 3. Wrap both as tools
-
+</Step>
+<Step title="Wrap both as tools">
 Return text the model can read, and turn an error into text so it can try another input. `Source: <url>` at the top of each page is what lets the agent cite.
 
 ```typescript
@@ -61,12 +59,13 @@ export async function readPage(url: string, offset?: number): Promise<string> {
   }
 }
 ```
-
-## 4. Describe the tools to the model
-
+</Step>
+<Step title="Describe the tools to the model">
 Register `search_web` with a required string `query`, and say it returns titles, URLs and snippets without reading pages. Register `read_page` with a required string `url` and an optional integer `offset`. Use your provider's schema, as in [LLM SDKs](/integrations/llm-sdks).
 
 Add one rule to the system prompt: answer only from text the tools returned, and end each claim with the `Source:` URL it came from.
+</Step>
+</Steps>
 
 ## Check it
 
@@ -75,4 +74,16 @@ Add one rule to the system prompt: answer only from text the tools returned, and
 - Every URL in the answer appeared in a tool result. Open two and check the claim.
 - A long page is read in parts with `offset`, not guessed from the first 1,500 characters.
 
-See [Pricing](/account/pricing) and [Rate limits](/production/rate-limits) for a busy agent. For scholarly sources, see [Research papers](/recipes/research-papers).
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Research papers" icon="book" href="/recipes/research-papers">
+    Use scholarly sources instead of web pages.
+  </Card>
+  <Card title="LLM SDKs" icon="robot" href="/integrations/llm-sdks">
+    Register a Stophy tool in Anthropic, OpenAI or the Vercel AI SDK.
+  </Card>
+  <Card title="Pricing" icon="gauge" href="/account/pricing">
+    What search and page reads cost, and the rate limits.
+  </Card>
+</CardGroup>

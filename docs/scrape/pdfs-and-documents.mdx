@@ -3,7 +3,11 @@ title: "PDFs and documents"
 description: "Scrape a PDF, Word, PowerPoint, Excel or CSV file from a public URL and get Markdown. Pick the pages, read scanned pages and keep page markers."
 ---
 
-Scrape reads a document at a public URL as Markdown. For a file on your own disk, use [Parse documents](/parse/overview). This request reads the first two pages of a paper and marks where each page starts:
+Scrape reads a document at a public URL as Markdown. For a file on your own disk, use [Parse documents](/parse/overview).
+
+## Read the first pages of a PDF
+
+This request reads the first two pages of a paper and marks where each page starts:
 
 ```bash
 curl -X POST https://api.stophy.dev/v1/scrape \
@@ -15,7 +19,7 @@ curl -X POST https://api.stophy.dev/v1/scrape \
   }'
 ```
 
-```json
+```json Response
 {
   "success": true,
   "data": {
@@ -28,20 +32,22 @@ curl -X POST https://api.stophy.dev/v1/scrape \
 }
 ```
 
+`metadata` also has `totalPages` (pages in the file) and `ocrPages` (pages read from their picture). See [Page metadata](/scrape/page-metadata).
+
+## Choose how a PDF is read
+
 Use `"pdf"` in `parsers` for the defaults, or send an object:
 
 | Field | Default | Effect |
 | - | - | - |
 | `type` | none | `"pdf"`. Required in the object form. |
 | `mode` | `auto` | `fast` reads the text layer only. `auto` reads the text layer and the picture of any page that has none. `ocr` reads the picture of every page. |
-| `maxPages` | `500` | Read at most this many pages, 1 to 500. |
+| `maxPages` | `500` | The most pages to read, 1 to 500. |
 | `pages` | `false` | Also return each page as `{ pageNumber, markdown }` in `pages`. |
 | `blocks` | `false` | Also return the layout in `blocks`: each title, section header or run of text, with its page, reading order, position (`bbox` as left, top, right, bottom, 0 to 1) and where its text sits in that page's Markdown (`span`). Tables, figures and formulas are not told apart. |
 | `pageMarkers` | `false` | Join pages with `---` and a `<!-- page N -->` line, where `N` is the page that follows. |
 
-`metadata` also has `totalPages` (pages in the file) and `ocrPages` (pages read from their picture). See [Page metadata](/scrape/page-metadata).
-
-## Other documents
+## Read a Word, PowerPoint, Excel or CSV file
 
 Send the public URL without a PDF parser.
 
@@ -49,9 +55,19 @@ Send the public URL without a PDF parser.
 - A `.docx` or `.pptx` file comes back as Markdown text.
 - The older `.doc`, `.xls` and `.ppt` formats cannot be read.
 
-## Limits and errors
+## Read a long document in parts
+
+Set `maxChars` and `offset` to read a long document in parts. See [Content filtering](/scrape/content-filtering).
+
+## Considerations
 
 - The picture of at most 20 pages is read per call, in `auto` or `ocr` mode. Without an API key, only the text layer is read.
-- A file larger than 20 MB, or too large once unpacked, returns `400 invalidRequest`. So do a password protected file, a file that cannot be opened, a URL that is an image or another download, and a PDF that takes too long to read, which suggests a smaller `maxPages`.
-- Read a long document in parts with `maxChars` and `offset`. See [Content filtering](/scrape/content-filtering).
 - A PDF read with `maxChars`, `offset` or `query` is charged for the share of its pages that comes back. A file that cannot be read costs nothing. See [Pricing](/account/pricing).
+
+## Errors
+
+A file larger than 20 MB, or too large once unpacked, returns `400 invalidRequest`. So do these:
+
+- A password protected file or a file that cannot be opened.
+- A URL that is an image or another download.
+- A PDF that takes too long to read. Send a smaller `maxPages`.

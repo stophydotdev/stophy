@@ -3,7 +3,7 @@ title: "Describe a crawl"
 description: "Turn a plain-language request such as only the blog posts into crawl options without starting a crawl or reading any page. Check the options, then send them."
 ---
 
-`POST /v1/crawl/params-preview` turns a sentence into crawl options. Use it when you do not know which path patterns or depth to set. No pages are read. Needs an API key.
+`POST /v1/crawl/params-preview` turns a sentence into crawl options. Use it when you do not know which path patterns or depth to set. No pages are read. It needs an API key.
 
 ```bash cURL
 curl -X POST https://api.stophy.dev/v1/crawl/params-preview \
@@ -15,7 +15,7 @@ curl -X POST https://api.stophy.dev/v1/crawl/params-preview \
   }'
 ```
 
-```json
+```json Response
 {
   "success": true,
   "data": {
@@ -27,6 +27,14 @@ curl -X POST https://api.stophy.dev/v1/crawl/params-preview \
 }
 ```
 
-`url` and `prompt` (1 to 1,000 characters) are required. `data` holds only the fields it set, from `url`, `includePaths`, `excludePaths`, `maxDiscoveryDepth`, `crawlEntireDomain`, `allowSubdomains`, `allowExternalLinks`, `sitemap`, `ignoreQueryParameters` and `limit`, described in [Crawl](/crawl/overview#scope). It never sets `scrapeOptions`.
+`url` and `prompt` (1 to 1,000 characters) are required. See [Pricing](/account/pricing).
 
-The options are a suggestion, so read them, then send them to `POST /v1/crawl`. Patterns that are not valid regular expressions are dropped, and at most 20 of each are returned. `maxDiscoveryDepth` is at most 10. A request with nothing to set returns only `url`. See [Pricing](/account/pricing).
+## Start the crawl with the options
+
+The options are a suggestion. Read them, then send them to `POST /v1/crawl`.
+
+## Know what it can set
+
+`data` holds only the fields it set, from `url`, `includePaths`, `excludePaths`, `maxDiscoveryDepth`, `crawlEntireDomain`, `allowSubdomains`, `allowExternalLinks`, `sitemap`, `ignoreQueryParameters` and `limit`, described in [Crawl](/crawl/overview#scope). It never sets `scrapeOptions`. A request with nothing to set returns only `url`.
+
+Patterns that are not valid regular expressions are dropped, and at most 20 of each are returned. `maxDiscoveryDepth` is at most 10.

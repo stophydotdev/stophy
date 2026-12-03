@@ -3,7 +3,11 @@ title: "Execute"
 description: "Run code or a plain-words prompt in an open browser session with one call, then read what it printed, returned and which steps it took."
 ---
 
-`POST /v1/browser/{session_id}/execute` runs `code` or a `prompt` in a session you [opened](/browser/overview). In your code, `page` is the session's page with Playwright-style methods. Every `page` call is asynchronous, so `await` it.
+`POST /v1/browser/{session_id}/execute` runs `code` or a `prompt` in a session you [opened](/browser/overview). Send `code` or `prompt`. A body with neither returns `400 invalidRequest`.
+
+## Run code
+
+In your code, `page` is the session's page with Playwright-style methods. Every `page` call is asynchronous, so `await` it.
 
 ```bash
 curl -X POST https://api.stophy.dev/v1/browser/$SESSION_ID/execute \
@@ -12,7 +16,7 @@ curl -X POST https://api.stophy.dev/v1/browser/$SESSION_ID/execute \
   -d '{"code": "await page.goto(\"https://example.com\");\nreturn { title: await page.title(), url: await page.url() };"}'
 ```
 
-```json
+```json Response
 {
   "success": true,
   "output": "",
@@ -27,18 +31,11 @@ curl -X POST https://api.stophy.dev/v1/browser/$SESSION_ID/execute \
 
 A failed run still answers `200`. Check `exitCode` and `error` before you trust `result`. Running code does not raise the session price. See [Pricing](/account/pricing).
 
-## Request fields
+`code` is 1 to 200,000 characters. `timeout` is the seconds the call may run, 1 to 300, `30` by default.
 
-Send `code` or `prompt`. A body with neither returns `400 invalidRequest`.
+## Pick a language
 
-| Field | Default | Meaning |
-| - | - | - |
-| `code` | none | Code to run, 1 to 200,000 characters |
-| `prompt` | none | What to do, in plain words, 1 to 10,000 characters. Ignored when `code` is also sent. Stophy clicks and types for you, up to 50 steps. |
-| `language` | `node` | `node`, `python` or `bash`. Used with `code`. |
-| `timeout` | `30` for code, `120` for a prompt | Seconds the call may run, 1 to 300 |
-
-`url` and `zeroDataRetention` are not accepted here. Open the page with `page.goto`, and set zero data retention when you open the session.
+`language` is `node` by default, or `python` or `bash`. It applies to `code`.
 
 | `language` | Write | Return a value with |
 | - | - | - |
@@ -46,7 +43,19 @@ Send `code` or `prompt`. A body with neither returns `400 invalidRequest`.
 | `python` | `page.goto(url)`. `page.url` is a property, not a call. | Set a variable named `result` |
 | `bash` | `page goto https://example.com`, one command a line | Print it. There is no `result`. |
 
-## Response fields
+`url` and `zeroDataRetention` are not accepted here. Open the page with `page.goto`, and set zero data retention when you open the session.
+
+## Run a prompt
+
+Send `prompt` instead, what to do in plain words, 1 to 10,000 characters. Stophy clicks and types for you, up to 50 steps. `timeout` is `120` by default. A `prompt` is ignored when `code` is also sent.
+
+```json
+{ "prompt": "Open the first link on the page" }
+```
+
+The response has `steps`, the steps taken, and `page`, the page it ended on. A prompt raises the price of the whole session. Run code when you know the steps.
+
+## Read the result
 
 | Field | Meaning |
 | - | - |
@@ -56,13 +65,12 @@ Send `code` or `prompt`. A body with neither returns `400 invalidRequest`.
 | `exitCode` | `0` when it worked. A prompt that could not finish returns `1`. |
 | `killed` | `true` when the call ran out of `timeout` |
 | `error` | The last line of `stderr` when `exitCode` is not `0` |
-| `steps`, `page` | Prompt only: the steps taken and the page it ended on |
 | `cdpUrl`, `liveViewUrl`, `interactiveLiveViewUrl` | The session's links |
 
 ## Errors
 
-* Code past `timeout`: `killed: true` and `error` `The code ran out of time.`
-* The first call right after a session opens can return `503 internalError`. Send it again.
-* A session that has ended: `410 notFound`.
+- Code past `timeout`: `killed: true` and `error` `The code ran out of time.`
+- The first call right after a session opens can return `503 internalError`. Send it again.
+- A session that has ended: `410 notFound`.
 
-A prompt raises the price of the whole session. Run code when you know the steps. To upload a file first, see [Files](/browser/files).
+To upload a file first, see [Files](/browser/files).

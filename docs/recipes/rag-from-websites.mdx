@@ -3,10 +3,10 @@ title: "RAG from websites"
 description: "Crawl a docs section, split each page into chunks that keep their source URL and heading, and load them into a search index you can cite from."
 ---
 
-Crawl a section, split pages at headings and keep the URL on every chunk so your app can link to the source. You need `STOPHY_API_KEY`. See the [Quickstart](/quickstart).
+Crawl a section, split pages at headings and keep the URL on every chunk, so your app can link to the source. You end with chunks, each with a `url`, `title`, `heading` and `text`, ready to embed. You need `STOPHY_API_KEY`. See the [Quickstart](/quickstart).
 
-## 1. Crawl and read the section
-
+<Steps>
+<Step title="Crawl and read the section">
 Crawl follows links from the start URL and reads what it finds within `limit`. This request stops after 3 pages, enough to build the pipeline. Raise `limit` for the whole section. The `crawlResults` helper polls until the crawl ends and yields each page as it finishes.
 
 <CodeGroup>
@@ -45,10 +45,9 @@ for page in stophy.crawl_results(job["id"]):
 </CodeGroup>
 
 With cURL, poll `GET /v1/crawl/{id}` and follow `next`. See [Read a crawl](/crawl/async). Pages are kept for 24 hours. `errors` lists pages that failed. To keep a crawl to one part of a site, use `includePaths` and `excludePaths`. See [Scope and limits](/crawl/overview#scope).
-
-## 2. Cut each page into chunks
-
-Split at headings and keep fenced code whole, so a shell comment that starts with `#` is not read as a heading. A chunk ends at the first blank line after about 1,200 characters, so a chunk can run longer. Every chunk keeps the `url`, page `title` and `heading`. Save this as `chunk.ts`.
+</Step>
+<Step title="Cut each page into chunks">
+Split at headings and keep fenced code whole, so a shell comment that starts with `#` is not read as a heading. A chunk ends at the first blank line after it reaches 1,200 characters, so a chunk can run longer. Every chunk keeps the `url`, page `title` and `heading`. Save this as `chunk.ts`.
 
 ````typescript
 export interface Page {
@@ -95,14 +94,14 @@ export function chunkPage({ url, title, markdown }: Page): Chunk[] {
   return chunks;
 }
 ````
-
-## 3. Index with the source
-
+</Step>
+<Step title="Index with the source">
 Embed `text` with your model and store the whole chunk next to the vector. The `id` is the page URL plus the chunk number. When you crawl a page again, delete the chunks with its `url` first, so none stay behind. When retrieval returns a chunk, show `title`, `heading` and a link to `url`, and put the `url` in the prompt so the model cites it.
-
-## 4. Keep it fresh
-
+</Step>
+<Step title="Keep it fresh">
 Crawl again to rebuild the index. To re-read only what changed, create a [monitor](/monitors/targets#crawl-targets) with a `crawl` target on the same section. It sends a `monitor.page` event for each page that changed or appeared. Read those pages with [Scrape](/scrape/overview) and replace their chunks.
+</Step>
+</Steps>
 
 ## Check it
 
@@ -112,4 +111,16 @@ Crawl again to rebuild the index. To re-read only what changed, create a [monito
 - Open the `url` of three chunks and find the text. If you cannot, fix the chunker before you embed.
 - Ask three questions you know the answer to. The right page should come back in the top results.
 
-See [Pricing](/account/pricing) for crawl and monitor costs. See [Page content](/crawl/overview#page-content) for what each page returns.
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Crawl" icon="spider" href="/crawl/overview#page-content">
+    What each crawled page returns, and how to scope a crawl.
+  </Card>
+  <Card title="Website change digest" icon="bell" href="/recipes/website-change-digest">
+    Get told when a page you indexed changes.
+  </Card>
+  <Card title="Pricing" icon="gauge" href="/account/pricing">
+    What a crawl and a monitor cost.
+  </Card>
+</CardGroup>

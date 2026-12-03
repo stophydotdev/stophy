@@ -4,7 +4,13 @@ sidebarTitle: "Browser"
 description: "Open a cloud browser, drive it over CDP or run code in it, record it, then close it. Covers lifetime, options, recordings, replay and errors."
 ---
 
-A browser session is a cloud browser that keeps its pages, tabs and login across your calls. For one page read without clicks, use [Scrape](/scrape/overview).
+A browser session is a cloud browser that keeps its pages, tabs and login across your calls.
+
+Use it to:
+
+- Click through a site, sign in or fill a form across several calls
+- Drive a real browser from Playwright or Puppeteer
+- Record a session and replay the pages it visited
 
 <CodeGroup>
 ```bash cURL
@@ -40,9 +46,7 @@ print(session["id"], session["cdpUrl"])
 ```
 </CodeGroup>
 
-The session closes after `activityTtl` seconds with no call (default 300, from 10) or `ttl` seconds after it opens (default 600, from 30), whichever comes first. Both go up to 21,600. It bills for the time it is open, so close it when you finish.
-
-```json
+```json Response
 {
   "id": "f39685c4-c706-4b7d-b08d-86e33b8c66fd",
   "timeoutAt": "2026-11-20T20:52:21.160Z",
@@ -54,12 +58,18 @@ The session closes after `activityTtl` seconds with no call (default 300, from 1
 
 Keep `id`: every other call on the session uses it. `cdpUrl` carries a token, so keep it private. `liveViewUrl` lets you watch the session and `interactiveLiveViewUrl` lets you control it. `timeoutAt` moves forward with each call, and `expiresAt` is `ttl` after opening.
 
-To recover a session after a dropped answer, send the same `Idempotency-Key` header, key and body within 24 hours. A different body or an ended session returns `409`. On `503` with `Retry-After`, retry with the same key.
+<Note>
+The session closes after `activityTtl` seconds with no call (default 300, from 10) or `ttl` seconds after it opens (default 600, from 30), whichever comes first. Both go up to 21,600. It bills for the time it is open, so close it when you finish.
+</Note>
 
-## Drive it
+## Drive it from your code
 
-* Over CDP: `chromium.connectOverCDP(cdpUrl)` in Playwright, or `puppeteer.connect({ browserWSEndpoint: cdpUrl })`. Use the page that is already open. CDP activity counts as a call for `activityTtl`, and disconnecting does not close the session.
-* Over HTTP: [run code or a prompt](/browser/execute) in it.
+- Over CDP: `chromium.connectOverCDP(cdpUrl)` in Playwright, or `puppeteer.connect({ browserWSEndpoint: cdpUrl })`. Use the page that is already open. CDP activity counts as a call for `activityTtl`, and disconnecting does not close the session.
+- Over HTTP: [run code or a prompt](/browser/execute) in it.
+
+## Recover a session after a dropped answer
+
+Send the same `Idempotency-Key` header, key and body within 24 hours. A different body or an ended session returns `409`. On `503` with `Retry-After`, retry with the same key.
 
 ## Close, read and list
 
@@ -69,7 +79,7 @@ To recover a session after a dropped answer, send the same `Idempotency-Key` hea
 
 `GET /v1/browser` is free and lists sessions, newest first. Run `?status=active` before you stop work to confirm none is open. Filter with `status` (`active` or `destroyed`) and `metadata` (`key` or `key=value`, repeat to narrow). Page with `limit` (50, up to 100) and `cursor`, set to `nextCursor` while `hasMore` is `true`.
 
-## Options
+## Open a session with options
 
 Every field of `POST /v1/browser` is optional.
 
@@ -96,9 +106,14 @@ Both are free. A recording is a video of every tab. A replay lists the pages the
 
 Open the session with `"recording": true`. `recordingStatus` is `recording` while the session runs and `processing` while the video is made after it closes, then `ready` or `failed` (never made). `none` means not recorded, or deleted.
 
-* `GET /v1/browser/{session_id}/recording` returns the status and, when `ready`, `recordingUrl`: an MP4 that needs no key for 15 minutes. Read it again for a new link. The video is kept 7 days. `recordingTruncated: true` means it ends early.
-* `DELETE /v1/browser/{session_id}/recording` removes the video at once. The replay stays.
-* `GET /v1/browser/{session_id}/replay` returns `pages`, each with `pageId`, `url`, `title`, `at` (milliseconds since 1970) and `steps` (the calls your code made). `GET /v1/browser/{session_id}/replay/{page_id}` adds `screenshot`, a Base64 JPEG. `maxTextLength` cuts text values.
+- `GET /v1/browser/{session_id}/recording` returns the status and, when `ready`, `recordingUrl`: an MP4 that needs no key for 15 minutes. Read it again for a new link. The video is kept 7 days. `recordingTruncated: true` means it ends early.
+- `DELETE /v1/browser/{session_id}/recording` removes the video at once. The replay stays.
+- `GET /v1/browser/{session_id}/replay` returns `pages`, each with `pageId`, `url`, `title`, `at` (milliseconds since 1970) and `steps` (the calls your code made). `GET /v1/browser/{session_id}/replay/{page_id}` adds `screenshot`, a Base64 JPEG. `maxTextLength` cuts text values.
+
+## Considerations
+
+- For one page read without clicks, use [Scrape](/scrape/overview).
+- For a few steps on a public site with no session of your own, use [Tasks](/browser/tasks).
 
 ## Errors
 
@@ -109,12 +124,23 @@ Open the session with `"recording": true`. `recordingStatus` is `recording` whil
 | `404 notFound` | An unknown session or replay page, or no video to delete | Check the ID. |
 | `409 invalidRequest` | A call that needs a running session, or deleting a video still being made | Open a new session, or wait for `ready` or `failed`. |
 | `410 notFound` | `This browser session has ended.` | Open a new session. |
-| `429 rateLimited` | Over the open-session limit. The message says how many are open. | Close one. See [Rate limits](/production/rate-limits). |
+| `429 rateLimited` | Over the open-session limit. The message gives the number open. | Close one. See [Rate limits](/production/rate-limits). |
 
 Other codes are on [Errors](/api-reference/errors).
 
-## Next
+## Next steps
 
-- [Execute](/browser/execute): run code or a prompt in the session.
-- [Tasks](/browser/tasks): do a few steps on a public site with no session of yours.
-- [Interact](/scrape/interact): open a session on a page you scraped.
+<CardGroup cols={2}>
+  <Card title="Execute" icon="terminal" href="/browser/execute">
+    Run code or a prompt in the session.
+  </Card>
+  <Card title="Tasks" icon="keyboard" href="/browser/tasks">
+    Do a few steps on a public site with no session of yours.
+  </Card>
+  <Card title="Profiles" icon="user" href="/browser/profiles">
+    Keep a login between sessions.
+  </Card>
+  <Card title="Interact" icon="hand-pointer" href="/scrape/interact">
+    Open a session on a page you scraped.
+  </Card>
+</CardGroup>

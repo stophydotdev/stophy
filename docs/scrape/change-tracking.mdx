@@ -5,6 +5,8 @@ description: "Compare a page with the last time your API key read it. Get a stat
 
 `changeTracking` compares a read with the last read of the same page by the same API key. To run the check on a schedule, use [Monitors](/monitors/overview). It needs an API key. Without one the call returns `400 invalidRequest`.
 
+## Compare a page with your last read
+
 ```bash
 curl -X POST https://api.stophy.dev/v1/scrape \
   -H "Authorization: Bearer $STOPHY_API_KEY" \
@@ -17,7 +19,7 @@ curl -X POST https://api.stophy.dev/v1/scrape \
 
 The first read returns `changeStatus: "new"`, `previousScrapeAt: null` and no diff. Send the request again:
 
-```json
+```json Response
 {
   "success": true,
   "data": {
@@ -33,18 +35,29 @@ The first read returns `changeStatus: "new"`, `previousScrapeAt: null` and no di
 
 `changeStatus` is `new`, `changed` or `same`. A `same` read has no `diff`. Every read replaces the stored one, so the next call compares with this call.
 
-## Fields of the format
+## Compare fields instead of text
+
+`modes` is `["git-diff"]` by default. `git-diff` returns a unified diff of the Markdown. Add `json` to compare fields between this read and the last, or send only `json`.
+
+```json
+"formats": [{ "type": "changeTracking", "modes": ["json"], "prompt": "the price and the stock" }]
+```
+
+`changeTracking.json` holds each field with its `previous` and `current` value. A field with no earlier value has `null` as `previous`.
 
 | Field | Default | Effect |
 | - | - | - |
 | `type` | none | `"changeTracking"`. Required. |
-| `modes` | `["git-diff"]` | `git-diff` returns a unified diff of the Markdown. `json` compares fields between this read and the last. Send both to get both. |
-| `schema`, `prompt` | none | With `json` mode: the fields to compare, as a JSON Schema (up to 100 top-level fields and 32 KB) or in plain words such as `the price and the stock`. Without either, the model compares the page's main facts. |
-
-With `json` mode, `changeTracking.json` holds each field with its `previous` and `current` value. A field with no earlier value has `null` as `previous`.
-
-- A read is compared with the last read of the same URL with the same `location.country`, `onlyMainContent`, `includeTags`, `excludeTags` and `actions`. Change any of them and you start a new history. The comparison is kept for 30 days after the last read.
-- A diff is cut at 20,000 characters.
-- The page is always read live, whatever `maxAge` says.
+| `modes` | `["git-diff"]` | `git-diff`, `json`, or both. |
+| `schema`, `prompt` | none | With `json` mode: the fields to compare, as a JSON Schema (up to 100 top-level fields and 32 KB) or in plain words. Without either, the model compares the page's main facts. |
 
 `json` mode adds a model fee when it returns something. See [Pricing](/account/pricing).
+
+## Keep one history per page
+
+A read is compared with the last read of the same URL with the same `location.country`, `onlyMainContent`, `includeTags`, `excludeTags` and `actions`. Change any of them and you start a new history. The comparison is kept for 30 days after the last read.
+
+## Considerations
+
+- A diff is cut at 20,000 characters.
+- The page is always read live, whatever `maxAge` says.

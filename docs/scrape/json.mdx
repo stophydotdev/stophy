@@ -6,7 +6,8 @@ description: "Get named fields from a page with a JSON Schema, a prompt, CSS rul
 
 Use `json` when your code reads fields rather than text. A `schema` fixes the names and types. A `prompt` lets the model choose names, so they can differ between calls. `schema` and `prompt` need an API key.
 
-```bash
+<CodeGroup>
+```bash cURL
 curl -X POST https://api.stophy.dev/v1/scrape \
   -H "Authorization: Bearer $STOPHY_API_KEY" \
   -H "Content-Type: application/json" \
@@ -25,8 +26,50 @@ curl -X POST https://api.stophy.dev/v1/scrape \
     }]
   }'
 ```
+```typescript TypeScript
+import { Stophy } from "stophy";
 
-```json
+const stophy = new Stophy();
+
+const schema = {
+  type: "object",
+  properties: {
+    configFile: { type: "string" },
+    globalPaths: { type: "array", items: { type: "string" } },
+    hasTelemetryOption: { type: "boolean" },
+  },
+};
+const { data } = await stophy.scrape({
+  url: "https://bun.com/docs/runtime/bunfig",
+  formats: [{ type: "json", schema }],
+});
+console.log(data.json);
+```
+```python Python
+from stophy import Stophy
+
+stophy = Stophy()
+
+schema = {
+    "type": "object",
+    "properties": {
+        "configFile": {"type": "string"},
+        "globalPaths": {"type": "array", "items": {"type": "string"}},
+        "hasTelemetryOption": {"type": "boolean"},
+    },
+}
+data = stophy.scrape(
+    url="https://bun.com/docs/runtime/bunfig",
+    formats=[{"type": "json", "schema": schema}],
+)["data"]
+print(data["json"])
+```
+```bash CLI
+stophy scrape https://bun.com/docs/runtime/bunfig --formats '[{"type":"json","schema":{"type":"object","properties":{"configFile":{"type":"string"},"globalPaths":{"type":"array","items":{"type":"string"}},"hasTelemetryOption":{"type":"boolean"}}}}]'
+```
+</CodeGroup>
+
+```json Response
 {
   "success": true,
   "data": {
@@ -39,31 +82,58 @@ curl -X POST https://api.stophy.dev/v1/scrape \
 }
 ```
 
-A field the page does not state comes back `null`, and each value is checked against the page text.
+The object is in `data.json`. A field the page does not state comes back `null`, and each value is checked against the page text.
 
-## Fields of the json format
+<Note>
+The model reads the first 50,000 characters of the Markdown. `schema`, `prompt`, `product` and `menu` add a fee when they return something, and `rules`, `parser` and `attributes` add none. See [Pricing](/account/pricing).
+</Note>
 
-| Field | Effect |
-| - | - |
-| `type` | `"json"`. Required. |
-| `schema` | A JSON Schema (draft-07 or 2020-12) with `properties`. Up to 100 top-level fields and 32 KB. Pydantic's `model_json_schema()` and zod's `toJSONSchema()` output work as they are. `enum`, `const`, `anyOf`, `oneOf`, nullable types, `$ref` with `$defs`, `required` and `description` are read. |
-| `prompt` | What to pull, in plain words, 1 to 10,000 characters. The model returns up to 20 fields. |
-| `rules` | CSS rules, no model. Each field is a selector such as `"h1"` or `"a@href"`. Up to 100 fields, 5 levels deep. Not with `schema`, `prompt` or `parser`. |
-| `parser`, `options` | A site's own data, and extra inputs such as `{ "page": 2 }`. See [Pre-built parsers](/scrape/prebuilt-parsers). |
+## Choose how fields are found
 
-- The model reads the first 50,000 characters of the Markdown.
-- A `json` format with none of `schema`, `prompt`, `rules` or `parser` returns `400 invalidRequest`. So does `rules` with `schema`, `prompt` or `parser`.
-- When the page states none of your fields, the model fee is not charged.
+Send one of these in the `json` format object, next to `"type": "json"`.
 
-## Rules and attributes
+| You have | Send | Limits |
+| - | - | - |
+| Names and types you need | `schema`: a JSON Schema (draft-07 or 2020-12) with `properties` | Up to 100 top-level fields and 32 KB. Pydantic's `model_json_schema()` and zod's `toJSONSchema()` output work as they are. `enum`, `const`, `anyOf`, `oneOf`, nullable types, `$ref` with `$defs`, `required` and `description` are read. |
+| A rough idea of the fields | `prompt`: what to pull, in plain words | 1 to 10,000 characters. The model returns up to 20 fields. |
+| CSS selectors | `rules`: one selector per field, no model | Up to 100 fields, 5 levels deep. Not with `schema`, `prompt` or `parser`. |
+| A site with its own data | `parser` and `options` such as `{ "page": 2 }` | See [Pre-built parsers](/scrape/prebuilt-parsers). |
 
-`"formats": [{ "type": "json", "rules": { "title": "h1", "links": { "selector": "a", "type": "list", "output": "@href" } } }]` reads the page with CSS and no model. A missing item is `null`, an unmatched list is `[]`, and relative links become absolute. It works without a key.
+A `json` format with none of `schema`, `prompt`, `rules` or `parser` returns `400 invalidRequest`. So does `rules` with `schema`, `prompt` or `parser`.
 
-`{ "type": "attributes", "selectors": [{ "selector": "a", "attribute": "href" }] }` reads attribute values. Send 1 to 50 entries. `data.attributes` has one entry per selector with its `selector`, `attribute` and the `values` it found.
+## Let the model choose the fields
 
-## Product and menu
+```json
+"formats": [{ "type": "json", "prompt": "List the top-level sections" }]
+```
 
-`"formats": ["product"]` reads a product page. `data.product` has `title`, `brand`, `category`, `url`, `description` and `variants`. Price, sale, stock and images belong to a variant, and a product with no options has one.
+The names come from the model, so read them from `data.json` and don't hard code them. When the page states none of your fields, the model fee is not charged.
+
+## Pick values with CSS selectors
+
+`rules` reads the page with CSS and no model. Each field is a selector such as `"h1"` or `"a@href"`. It works without a key.
+
+```json
+"formats": [{ "type": "json", "rules": { "title": "h1", "links": { "selector": "a", "type": "list", "output": "@href" } } }]
+```
+
+A missing item is `null`, an unmatched list is `[]`, and relative links become absolute.
+
+To read attribute values, use the `attributes` format. Send 1 to 50 entries.
+
+```json
+"formats": [{ "type": "attributes", "selectors": [{ "selector": "a", "attribute": "href" }] }]
+```
+
+`data.attributes` has one entry per selector with its `selector`, `attribute` and the `values` it found.
+
+## Read a product page
+
+```json
+"formats": ["product"]
+```
+
+`data.product` has `title`, `brand`, `category`, `url`, `description` and `variants`. Price, sale, stock and images belong to a variant, and a product with no options has one.
 
 | `variants[]` field | Holds |
 | - | - |
@@ -73,8 +143,12 @@ A field the page does not state comes back `null`, and each value is checked aga
 | `availability` | `inStock` and `text`. |
 | `images` | Each with `url` and `alt` when the page has it. |
 
-`"formats": ["menu"]` reads a restaurant menu. `data.menu` has `isMenu`, `confidence` (0 to 1), `merchant` (`name`, `type`), `currency` and `sections`. Each section has `name`, `description` and `items`. An item has `name`, `description`, `price`, `availability`, `dietary`, `calories`, `images`, `url` and `optionGroups`, each group a `name` with `options` that have a `name` and a `price`.
+## Read a restaurant menu
 
-A field the page does not state is left out. When the page is not a product page, `product` is left out and `data.warning` says why. The same holds for `menu`. The model reads the first 50,000 characters of the Markdown.
+```json
+"formats": ["menu"]
+```
 
-`schema`, `prompt`, `product` and `menu` add a fee when they return something. `rules`, `parser` and `attributes` add none. See [Pricing](/account/pricing).
+`data.menu` has `isMenu`, `confidence` (0 to 1), `merchant` (`name`, `type`), `currency` and `sections`. Each section has `name`, `description` and `items`. An item has `name`, `description`, `price`, `availability`, `dietary`, `calories`, `images`, `url` and `optionGroups`, each group a `name` with `options` that have a `name` and a `price`.
+
+A field the page does not state is left out. When the page is not a product page, `product` is left out and `data.warning` says why. The same holds for `menu`.

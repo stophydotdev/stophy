@@ -6,6 +6,8 @@ description: "Save a browser session's cookies and logins under a name to reuse 
 
 A profile keeps cookies and local storage under a name, so a later session starts signed in. It saves when the session closes. A scrape and a batch take the same `profile` field, so a login saved here also works there.
 
+## Save a login
+
 ```bash
 curl -X POST https://api.stophy.dev/v1/browser \
   -H "Authorization: Bearer $STOPHY_API_KEY" \
@@ -13,7 +15,9 @@ curl -X POST https://api.stophy.dev/v1/browser \
   -d '{"ttl": 300, "profile": {"name": "shop-login"}}'
 ```
 
-A name that does not exist is created. Sign in with [Execute](/browser/execute) or your own CDP client, then [close the session](/browser/overview#close-read-and-list) to save. Open the next session with the same name to load it. A profile also keeps the country it first used. A different `location.country` opens in the profile's country and returns a `warning`.
+A name that does not exist is created. Sign in with [Execute](/browser/execute) or your own CDP client, then [close the session](/browser/overview#close-read-and-list) to save. Open the next session with the same name to load it.
+
+A profile also keeps the country it first used. A different `location.country` opens in the profile's country and returns a `warning`.
 
 | Field | Default | Meaning |
 | - | - | - |
@@ -46,19 +50,19 @@ The answer is `201` with `id`, `name` and `version`, read from `manifest.json`. 
 
 Open a session with `"extensionIds": ["<id>"]`, up to 3, each once. They load before the first page opens and cannot change while the session runs. The answer lists each `id`, `runtimeId` and `version` in the order you sent them. Use `runtimeId` in `chrome-extension://{runtimeId}/` addresses. An extension runs only in sessions that load it, and changes what sites can see.
 
+You can keep 100 extensions.
+
 | Action | Call |
 | - | - |
 | List | `GET /v1/browser/extensions`, newest first. `pageSize` 1 to 100, default 10. `pageNumber` from 1. `items` is empty with none. |
 | Read | `GET /v1/browser/extensions/{extension_id}` |
 | Delete | `DELETE /v1/browser/extensions/{extension_id}`. Open sessions keep it until they close. |
 
-You can keep 100 extensions.
-
 ## Errors
 
-* A second session saving to the same profile: `409 profileBusy`, retryable. Wait for the first to close, or send `saveChanges: false`.
-* A profile too large to save: `413 profileTooLarge`.
-* A taken name on create or rename, or a rename while a session saves: `409 invalidRequest`. An unknown name: `404 notFound`.
-* `profile` with `zeroDataRetention`: `400 invalidRequest`.
-* A manifest with a `key` field, or the `debugger`, `proxy`, `processes`, `dns`, `experimental` or `enterprise.*` permission: `400 prohibitedPermission`.
-* An unknown or deleted extension id: `404 notFound`. More than 3 ids, or the same id twice: `400 invalidRequest`.
+- A second session saving to the same profile: `409 profileBusy`, retryable. Wait for the first to close, or send `saveChanges: false`.
+- A profile too large to save: `413 profileTooLarge`.
+- A taken name on create or rename, or a rename while a session saves: `409 invalidRequest`. An unknown name: `404 notFound`.
+- `profile` with `zeroDataRetention`: `400 invalidRequest`.
+- A manifest with a `key` field, or the `debugger`, `proxy`, `processes`, `dns`, `experimental` or `enterprise.*` permission: `400 prohibitedPermission`.
+- An unknown or deleted extension id: `404 notFound`. More than 3 ids, or the same id twice: `400 invalidRequest`.

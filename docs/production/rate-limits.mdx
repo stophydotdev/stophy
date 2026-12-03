@@ -48,10 +48,21 @@ Read the message as well as the code. Every case is `429`.
 
 | Code | Cause | What to do |
 | - | - | - |
-| `rateLimited` | Too many calls this minute | Wait `retryAfterSeconds` (also the `Retry-After` header), then retry |
-| `rateLimited` | Too many calls at once | `retryAfterSeconds` is 1. Wait for a call to finish or lower concurrency. |
-| `rateLimited` | Too many browser sessions or tasks open | Close one, or wait for a task to end |
+| `rateLimited` | More calls than the minute allows | Wait `retryAfterSeconds` (also the `Retry-After` header), then retry |
+| `rateLimited` | More calls running than allowed | `retryAfterSeconds` is 1. Wait for a call to finish or lower concurrency. |
+| `rateLimited` | More browser sessions or tasks open than allowed | Close one, or wait for a task to end |
 | `rateLimited` | Over the signups a day | Wait `retryAfterSeconds`, or sign up at [stophy.dev/signup](https://stophy.dev/signup) |
 | `freeLimit` | Over the keyless minute or day limit | Get a key at `signupUrl`, or wait `retryAfterSeconds`. A daily wait can be hours. |
 
 Wait as long as the answer says and add random jitter. Retry rules are in [Troubleshooting](/production/troubleshooting).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Pricing" icon="book" href="/account/pricing#balance">
+    Top up to move to the next step.
+  </Card>
+  <Card title="Troubleshooting" icon="gauge" href="/production/troubleshooting">
+    Retry a `429` with backoff and jitter.
+  </Card>
+</CardGroup>

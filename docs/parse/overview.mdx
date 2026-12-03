@@ -3,7 +3,13 @@ title: "Parse"
 description: "Turn a PDF, Word, Excel, PowerPoint or HTML file, or a picture of text, into Markdown. Send the file as base64, up to 36 MB, and get its text."
 ---
 
-Parse turns a file you have into Markdown. For a file at a public URL, use [Scrape](/scrape/pdfs-and-documents).
+Parse turns a file you have into Markdown.
+
+Use it to:
+
+- Give a model the text of a PDF, Word, Excel or PowerPoint file
+- Read the text in a picture
+- Get each PDF page, or the blocks on it, with their position
 
 <CodeGroup>
 ```bash cURL
@@ -35,11 +41,12 @@ file = base64.b64encode(b"<h1>How tides work</h1>").decode()
 data = stophy.parse(file=file, filename="tides.html")["data"]
 print(data["markdown"])
 ```
+```bash CLI
+stophy parse --file "PGgxPkhvdyB0aWRlcyB3b3JrPC9oMT4=" --filename tides.html
+```
 </CodeGroup>
 
-Send the bytes as base64 in `file`, up to 36 MB. Encode a file from disk with `base64 -w0 report.pdf`, or send raw bytes with [Large files](/parse/large-files). Small files also parse without a key, within the [keyless limits](/production/rate-limits#without-a-key).
-
-```json
+```json Response
 {
   "success": true,
   "data": {
@@ -51,34 +58,33 @@ Send the bytes as base64 in `file`, up to 36 MB. Encode a file from disk with `b
 
 The text is in `data.markdown`. `metadata.contentType` is the type read from the bytes, whatever the name says. For a PDF, `numPages` is the page count and `ocrPages` counts pages read from their picture. `data.warning` is `The file text was cut short.` when the file had more pages than `maxPages`.
 
-## Fields
+<Note>
+Send the bytes as base64 in `file`, up to 36 MB. Read at most 100 PDF pages, sheets or slides. Small files also parse without a key, within the [keyless limits](/production/rate-limits#without-a-key).
+</Note>
 
-| Field | Default | What it does |
-| - | - | - |
-| `file` | none | The bytes as base64. A `data:` prefix is accepted. Send `file` or `uploadRef`. |
-| `uploadRef` | none | The `uploadId` from [Large files](/parse/large-files). |
-| `filename` | none | A name such as `report.docx`. |
-| `formats` | none | Up to 8 besides `markdown`: `summary`, `links`, `images`, `html` and `rawHtml` (HTML files only), and `json` with `schema` or `prompt`. See [Formats](/scrape/formats) and [JSON](/scrape/json). |
-| `maxPages` | `100` | Most PDF pages, sheets or slides to read, 1 to 100. |
-| `parsers` | none | One PDF entry. See [Read a PDF](#read-a-pdf). |
-| `zeroDataRetention` | `false` | Keep nothing from the call. See [Zero data retention](/production/zero-data-retention). |
+## Parse a file from disk
 
-These fields can also sit inside an `options` object. The full list is in the [API reference](/api-reference/endpoint/parse).
+Encode it with `base64 -w0 report.pdf` and send the result as `file`. A `data:` prefix is accepted. `filename` is a name such as `report.docx`.
 
-## File types
+To send raw bytes instead of base64, use [Large files](/parse/large-files) and pass the `uploadId` as `uploadRef`. Send `file` or `uploadRef`.
 
-`GET /v1/parse/formats` is free and lists each type with the `options` that apply.
+## Choose what comes back
 
-| You have | You get |
-| - | - |
-| `.pdf` | Text of up to 100 pages. A page with no text layer is read from its picture, up to 20 pages. |
-| `.docx`, `.odt` | The document text. |
-| `.xlsx` | Each sheet. |
-| `.pptx` | Each slide. |
-| `.html`, `.htm` | The page as Markdown. |
-| `.png`, `.jpg`, `.jpeg`, `.webp` | The text in the picture. |
+`formats` takes up to 8 besides `markdown`: `summary`, `links`, `images`, `html` and `rawHtml` (HTML files only), and `json` with `schema` or `prompt`. See [Formats](/scrape/formats) and [JSON](/scrape/json).
 
-`.doc`, `.xls`, `.ppt`, `.ods` and `.odp` are not read. Save them in a listed format.
+```json
+"formats": ["links"]
+```
+
+The links are in `data.links`.
+
+## Read part of a file
+
+`maxPages` is the most PDF pages, sheets or slides to read, 1 to 100.
+
+```json
+"maxPages": 10
+```
 
 ## Read a PDF
 
@@ -100,6 +106,29 @@ These fields can also sit inside an `options` object. The full list is in the [A
 | `includeTags`, `excludeTags` | none | Keep or drop what these CSS selectors match, up to 50. |
 | `removeBase64Images` | `true` | `false` keeps images that carry their data in the address. |
 
+## Keep nothing from a call
+
+`zeroDataRetention: true` keeps nothing. See [Zero data retention](/production/zero-data-retention).
+
+## File types
+
+`GET /v1/parse/formats` is free and lists each type with the `options` that apply.
+
+| You have | You get |
+| - | - |
+| `.pdf` | Text of up to 100 pages. A page with no text layer is read from its picture, up to 20 pages. |
+| `.docx`, `.odt` | The document text. |
+| `.xlsx` | Each sheet. |
+| `.pptx` | Each slide. |
+| `.html`, `.htm` | The page as Markdown. |
+| `.png`, `.jpg`, `.jpeg`, `.webp` | The text in the picture. |
+
+## Considerations
+
+- Parse reads a file you send. For a file at a public URL, use [Scrape](/scrape/pdfs-and-documents).
+- `.doc`, `.xls`, `.ppt`, `.ods` and `.odp` are not read. Save them in a listed format.
+- These fields can also sit inside an `options` object. The full list is in the [API reference](/api-reference/endpoint/parse).
+
 ## Errors
 
 | Code | Cause | Fix |
@@ -110,8 +139,19 @@ These fields can also sit inside an `options` object. The full list is in the [A
 
 Other codes are on [Errors](/api-reference/errors).
 
-## Next
+## Next steps
 
-- [Large files](/parse/large-files): upload raw bytes.
-- [PDFs and documents](/scrape/pdfs-and-documents): read a file at a URL.
-- [JSON](/scrape/json): get named fields from the text.
+<CardGroup cols={2}>
+  <Card title="Large files" icon="file-arrow-up" href="/parse/large-files">
+    Upload raw bytes instead of base64.
+  </Card>
+  <Card title="PDFs and documents" icon="file-pdf" href="/scrape/pdfs-and-documents">
+    Read a file at a URL.
+  </Card>
+  <Card title="JSON" icon="brackets-curly" href="/scrape/json">
+    Get named fields from the text.
+  </Card>
+  <Card title="Formats" icon="list" href="/scrape/formats">
+    Links, images and the other formats you can add.
+  </Card>
+</CardGroup>

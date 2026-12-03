@@ -3,7 +3,7 @@ title: "Papers"
 description: "Search research papers by title and abstract, read one by id, DOI or arXiv id, and find similar papers. Needs an API key."
 ---
 
-Use these endpoints for scholarly papers. All three need an API key. To mix papers into a web search, use `"categories": ["research"]` instead. See [Options](/search/options#sources).
+These endpoints search scholarly papers, read one paper and find similar ones. All three need an API key. To mix papers into a web search, use `"categories": ["research"]` instead. See [Options](/search/options#sources).
 
 ```bash cURL
 curl -X POST https://api.stophy.dev/v1/search/research/papers \
@@ -17,9 +17,7 @@ curl -X POST https://api.stophy.dev/v1/search/research/papers \
   }'
 ```
 
-`GET /v1/search/research/papers` takes the same fields as query parameters.
-
-```json
+```json Response
 {
   "success": true,
   "results": [
@@ -38,29 +36,48 @@ curl -X POST https://api.stophy.dev/v1/search/research/papers \
 
 `paperId` names the paper. `primaryId` is its best outside id: `arxiv:<id>`, else `doi:<DOI>`, else `openalex:<id>`. `ids` lists every known id. `year`, `venue` and `openAccessUrl` appear when known. `abstract` is an empty string when none exists.
 
-| Field | Default | Effect |
-| - | - | - |
-| `query` | required | What to search for. |
-| `k` | 40 | How many papers, 1 to 500. Not `limit`. |
-| `authors` | none | Keep papers with an author whose name contains this text. |
-| `from`, `to` | none | Keep papers from this year on, or up to this year, as `YYYY-MM-DD`. Only the year counts. `from` after `to` returns `400`. |
-| `sort` | `relevance` | `relevance`, or `date_desc` for newest year first. |
+<Note>
+You get 40 papers. Set `k` from 1 to 500. It is `k`, not `limit`. `query` is required. See [Pricing](/account/pricing).
+</Note>
+
+## Search by author or date
+
+`GET /v1/search/research/papers` takes the same fields as query parameters.
+
+`authors` keeps papers with an author whose name contains that text. `from` and `to` keep papers from that year on, or up to that year, as `YYYY-MM-DD`. Only the year counts, and `from` after `to` returns `400`.
+
+```json
+"authors": "Lewis", "from": "2020-01-01", "to": "2024-12-31"
+```
+
+## Sort newest first
+
+`sort` is `relevance` by default. `date_desc` puts the newest year first.
 
 `categories` returns `400`: the index has no categories.
 
 ## Read one paper
 
-`GET /v1/search/research/papers/{id}` takes a `paperId`, `doi:<DOI>`, `arxiv:<id>` or `openalex:<id>`. A paper that is not found returns `404 notFound`. Add `query` to get the passage that matches it, and `k` (1 to 50, only with `query`). The index holds titles and abstracts, so the passage is the abstract and `note` says so. The answer has `paper`, and `passages` with the text and score. Without `query`, it has only `paper`.
+`GET /v1/search/research/papers/{id}` takes a `paperId`, `doi:<DOI>`, `arxiv:<id>` or `openalex:<id>`. A paper that is not found returns `404 notFound`.
+
+Add `query` to get the passage that matches it, and `k` (1 to 50, only with `query`). The index holds titles and abstracts, so the passage is the abstract and `note` says so. The answer has `paper`, and `passages` with the text and score. Without `query`, it has only `paper`.
 
 ## Find similar papers
 
-`GET /v1/search/research/papers/{id}/similar?intent=evaluating+retrieval+augmented+generation&k=5` ranks papers by your `intent` and the title of the paper. Citations do not count. The paper you start from is left out of `results`, and `poolSize` is how many papers came back.
+`GET /v1/search/research/papers/{id}/similar` ranks papers by your `intent` and the title of the paper. Citations do not count.
 
-| Field | Default | Effect |
+```bash
+curl "https://api.stophy.dev/v1/search/research/papers/W4411630045/similar?intent=evaluating+retrieval+augmented+generation&k=5" \
+  -H "Authorization: Bearer $STOPHY_API_KEY"
+```
+
+The paper you start from is left out of `results`, and `poolSize` is the number of papers that came back.
+
+| Field | Default | What it does |
 | - | - | - |
 | `intent` | required | What the papers should be about. |
-| `k` | 40 | How many papers, 1 to 500. |
+| `k` | 40 | Papers to return, 1 to 500. |
 | `anchor` | none | Another paper id to find papers like. Repeat for each. |
 | `mode` | `similar` | Only `similar` works. `citers` and `references` return `400`: the index holds no citations. |
 
-Walk through a literature search in [Research papers](/recipes/research-papers). See [Pricing](/account/pricing).
+Walk through a literature search in [Research papers](/recipes/research-papers).

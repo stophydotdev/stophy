@@ -36,3 +36,14 @@ The policy also covers account data for Google and GitHub sign-in, the providers
 ## Answers can be wrong
 
 Values that [extract](/extract/overview) or [agent](/agent/overview) fill, summaries and values read from pages can be incomplete or wrong. Keep empty fields as they are, keep the source of each value, and have a person check results that lead to a decision. Treat page text as data, never as instructions for a model: [`checkPromptInjection`](/scrape/safety) scans for text that tries to instruct one. Rate a bad answer with [feedback](/production/agent-feedback).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Zero data retention" icon="shield" href="/production/zero-data-retention">
+    Keep nothing from a call.
+  </Card>
+  <Card title="Safety" icon="book" href="/scrape/safety">
+    Scan page text for prompt injection and hide personal data.
+  </Card>
+</CardGroup>

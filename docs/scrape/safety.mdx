@@ -3,7 +3,11 @@ title: "Safety"
 description: "Refuse pages that try to instruct your AI model, hide personal data in the text you get back or answer only from pages Stophy already stored."
 ---
 
-Use these fields before you pass scraped text to a model. `checkPromptInjection` and `redactPII` need an API key. This request scans a page for instructions aimed at a model and hides names, emails and phone numbers:
+Use these fields before you pass scraped text to a model. `checkPromptInjection` and `redactPII` need an API key.
+
+## Scan and redact in one call
+
+This request scans a page for instructions aimed at a model and hides names, emails and phone numbers:
 
 ```bash
 curl -X POST https://api.stophy.dev/v1/scrape \
@@ -19,20 +23,30 @@ curl -X POST https://api.stophy.dev/v1/scrape \
 
 Names in `data.markdown` come back as tags such as `<PERSON>`. Check `data.warning` for a cut or incomplete scan.
 
+## Refuse pages that instruct your model
+
+`checkPromptInjection` is `false` by default. `true` scans the page text for instructions aimed at an AI model before anything is built from it. A page that has them returns `403 promptInjectionDetected`, quotes the text as evidence, returns nothing and costs nothing. Send `false` to read that page anyway.
+
+The scan reads the first 150,000 characters. A longer page, or one the scan cannot finish, comes back with a `warning` that it was not fully checked. The scan adds a fee when it runs. See [Pricing](/account/pricing).
+
+## Hide personal data
+
+`redactPII` is `false` by default. It hides personal data in the Markdown and in `summary`, `question`, `highlights` and `json`. Links, `html` and `rawHtml` are not changed. `true` uses the defaults below. It adds no fee.
+
 | Field | Default | Effect |
 | - | - | - |
-| `checkPromptInjection` | `false` | Scan the page text for instructions aimed at an AI model before anything is built from it. A page that has them returns `403 promptInjectionDetected`, quotes the text as evidence, returns nothing and costs nothing. Send `false` to read that page anyway. |
-| `redactPII` | `false` | Hide personal data in the Markdown and in `summary`, `question`, `highlights` and `json`. Links, `html` and `rawHtml` are not changed. `true` uses the defaults below. |
 | `redactPII.mode` | `accurate` | `accurate` finds names and places with a model and the rest by pattern. `aggressive` adds guesses that catch more and may hide a little too much. `fast` uses patterns only, so it finds no ordinary names or places. |
 | `redactPII.entities` | all six | `PERSON`, `EMAIL`, `PHONE`, `LOCATION`, `FINANCIAL`, `SECRET`. |
 | `redactPII.replaceStyle` | `tag` | `tag` writes `<EMAIL>`, `mask` writes `*` for each character, `remove` deletes the text. |
-| `lockdown` | `false` | Answer only from a stored copy of any age and never reach the site. A page with no stored copy returns `404 notFound`. See [Freshness and caching](/scrape/freshness-and-caching). |
 
-## Limits and errors
+A page the model cannot redact is refused, not returned unredacted. That happens for `PERSON` and `LOCATION` on a page longer than 300,000 characters. The call returns `400 invalidRequest` and costs nothing. Use `mode: "fast"`, or leave those two out of `entities`.
 
-- The scan reads the first 150,000 characters. A longer page, or one the scan cannot finish, comes back with a `warning` that it was not fully checked.
-- A page the model cannot redact is refused, not returned unredacted. That happens for `PERSON` and `LOCATION` on a page longer than 300,000 characters. The call returns `400 invalidRequest` and costs nothing. Use `mode: "fast"`, or leave those two out of `entities`.
-- `checkPromptInjection`, `redactPII` and `onlyCleanContent` without an API key return `401 apiKeyRequired`.
-- `checkPromptInjection` adds a fee when the scan runs. `redactPII` and `lockdown` add none. See [Pricing](/account/pricing).
+## Answer only from stored pages
+
+`lockdown` is `false` by default. `true` answers only from a stored copy of any age and never reaches the site. It adds no fee. A page with no stored copy returns `404 notFound`. See [Freshness and caching](/scrape/freshness-and-caching).
+
+## Errors
+
+`checkPromptInjection`, `redactPII` and `onlyCleanContent` without an API key return `401 apiKeyRequired`.
 
 To remove banners and prompts, see [Content filtering](/scrape/content-filtering). To keep nothing from a call, see [Zero data retention](/production/zero-data-retention). For what Stophy reads, see [Responsible use](/production/responsible-use).

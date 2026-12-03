@@ -5,6 +5,12 @@ description: "Read a list of up to 10,000 URLs in the background with scrape opt
 
 A batch reads a list of URLs in the background, with the same scrape options for every page.
 
+Use it to:
+
+- Read a list of URLs you already have
+- Give every page the same formats and options
+- Collect the pages as they finish, without one call per URL
+
 <CodeGroup>
 ```bash cURL
 curl -X POST https://api.stophy.dev/v1/batch/scrape \
@@ -32,32 +38,25 @@ stophy = Stophy()
 batch = stophy.batch.scrape(urls=["https://example.com", "ftp://example.com/file.txt"])
 print(batch["id"], batch["invalidURLs"])
 ```
+```bash CLI
+stophy batch scrape --urls https://example.com,ftp://example.com/file.txt
+```
 </CodeGroup>
 
-Send 1 to 10,000 URLs of at most 2,048 characters each. Each page comes back as Markdown, and an address sent twice is read once. Batches need an API key, see [Get credentials](/get-credentials).
-
-```json
+```json Response
 {
   "success": true,
-  "id": "job_wfE0hfue0Xn7yNS-9kq-Ng",
-  "url": "https://api.stophy.dev/v1/batch/scrape/job_wfE0hfue0Xn7yNS-9kq-Ng",
+  "id": "3ac87b55-f0b8-4b0c-980a-fecb0a3d452f",
+  "url": "https://api.stophy.dev/v1/batch/scrape/3ac87b55-f0b8-4b0c-980a-fecb0a3d452f",
   "invalidURLs": ["ftp://example.com/file.txt"]
 }
 ```
 
-The call answers at once. `invalidURLs` lists the addresses that are not public website URLs: they are skipped and the rest runs. A batch that waits for a free place also has `status` and `queuePosition`. Read the pages from `url` as they finish, see [Batch results](/batches/results). If you want the URLs found for you, use [Crawl](/crawl/overview).
+The call answers at once. `invalidURLs` lists the addresses that are not public website URLs: they are skipped and the rest runs. A batch that waits for a free place also has `status` and `queuePosition`. Read the pages from `url` as they finish, see [Batch results](/batches/results).
 
-## Fields
-
-| Field | Default | What it does |
-| - | - | - |
-| Any [Scrape](/scrape/overview) field but `url` and `offset` | | Applies to every page, such as `"formats": ["markdown", "links"]`. |
-| `ignoreInvalidURLs` | `true` | `false` refuses the whole batch when one address is invalid. |
-| `maxConcurrency` | none | Pages read at once, 1 to 100. A batch reads at most 4 at once. |
-| `webhook` | none | Be told as each page finishes and at the end. See [Webhooks](/webhooks). |
-| `appendToId` | none | Add `urls` to a running batch, see below. |
-
-The [API reference](/api-reference/endpoint/batch-scrape) has every field.
+<Note>
+Send 1 to 10,000 URLs of at most 2,048 characters each. Each page comes back as Markdown, and an address sent twice is read once. Batches need an API key, see [Get credentials](/get-credentials).
+</Note>
 
 ## Add URLs to a running batch
 
@@ -67,6 +66,25 @@ Send the batch `id` in `appendToId` and the new addresses in `urls`. The batch k
 
 Send an `Idempotency-Key` header with any text. The same key and body within 24 hours return the first answer with `idempotent-replayed: true`. The same key with a different body starts a new batch.
 
+## Fields
+
+Every option sits next to `urls`.
+
+| Field | Default | What it does |
+| - | - | - |
+| Any [Scrape](/scrape/overview) field but `url` and `offset` | | Applies to every page, such as `"formats": ["markdown", "links"]`. |
+| `ignoreInvalidURLs` | `true` | `false` refuses the whole batch when one address is invalid. |
+| `maxConcurrency` | none | Pages read at once, 1 to 100. A batch reads at most 4 at once. |
+| `webhook` | none | Be told as each page finishes and at the end. See [Webhooks](/webhooks). |
+| `appendToId` | none | Add `urls` to a running batch. |
+
+The [API reference](/api-reference/endpoint/batch-scrape) has every field.
+
+## Considerations
+
+- A batch reads the URLs you send. To find them from a site, use [Map](/map/overview) to list them or [Crawl](/crawl/overview) to follow links.
+- A batch ends with `status: "failed"` when your balance runs out or no page could be read. `completed` means every page was tried, so check `errors`.
+
 ## Errors
 
 | Code | Cause | Fix |
@@ -75,10 +93,21 @@ Send an `Idempotency-Key` header with any text. The same key and body within 24 
 | `409 jobFinished` | `appendToId` names a batch that ended | Start a new batch |
 | `429 rateLimited` | More jobs running or waiting than your tier allows | Wait `retryAfterSeconds`. See [Rate limits](/production/rate-limits). |
 
-A batch ends with `status: "failed"` when your balance runs out or no page could be read. `completed` means every page was tried, so check `errors`. Every code is in [Errors](/api-reference/errors).
+Every other code is in [Errors](/api-reference/errors).
 
-## Next
+## Next steps
 
-- [Batch results](/batches/results): read, retry, cancel and list batches.
-- [Scrape](/scrape/overview): the options every page takes.
-- [Map](/map/overview): list a site's URLs to send.
+<CardGroup cols={2}>
+  <Card title="Batch results" icon="layer-group" href="/batches/results">
+    Read, retry, cancel and list batches.
+  </Card>
+  <Card title="Scrape" icon="file-lines" href="/scrape/overview">
+    The options every page takes.
+  </Card>
+  <Card title="Map" icon="sitemap" href="/map/overview">
+    List a site's URLs to send.
+  </Card>
+  <Card title="Crawl" icon="spider" href="/crawl/overview">
+    Find the URLs by following links.
+  </Card>
+</CardGroup>
