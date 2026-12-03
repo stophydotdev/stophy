@@ -3,7 +3,13 @@ title: "Targets"
 description: "Choose what a monitor watches: a list of pages, a site section found again on each check, or a search. Add a goal so a model judges each change."
 ---
 
-`targets` holds 1 to 50 entries. Each has a `type` of `scrape` (fixed URLs), `crawl` (pages found under a start page on every check) or `search` (new results for queries). One monitor can mix types, and every check reads every target. Pages in a check name their target by `id`, which you can set (1 to 64 characters) or let Stophy make.
+A monitor's `targets` say what it watches. Send 1 to 50, each with a `type`:
+
+- `scrape`: fixed URLs.
+- `crawl`: pages found under a start page on every check.
+- `search`: new results for queries.
+
+One monitor can mix types, and every check reads every target. Pages in a check name their target by `id`, which you can set (1 to 64 characters) or let Stophy make.
 
 ```json
 {
@@ -20,7 +26,7 @@ Send this in the create request on [Monitors](/monitors/overview). A search targ
 
 ## Scrape targets
 
-| Field | Default | Effect |
+| Field | Default | What it does |
 | --- | --- | --- |
 | `urls` | none | Required. 1 to 100 public addresses. An address sent twice is read once. |
 | `scrapeOptions` | `{}` | How each page is read. Takes the options of [Scrape](/scrape/overview) except `url`. |
@@ -33,7 +39,7 @@ A monitor always reads live, so `maxAge` and `minAge` are ignored. `zeroDataRete
 
 `url` is the start page (required). Every check finds the pages under it again and reads each one, so a page that appears later is a `new` change. A check that finds no pages fails, with the reason in `error`. A crawl target takes `scrapeOptions` too.
 
-| `crawlOptions` | Default | Effect |
+| `crawlOptions` | Default | What it does |
 | --- | --- | --- |
 | `limit` | 100 | Most pages per check, 1 to 500. You are billed for the pages found, up to this. |
 | `maxDepth` | 3 | Path levels below the start page, 0 to 10. `maxDiscoveryDepth` is the same. |
@@ -48,7 +54,7 @@ A monitor always reads live, so `maxAge` and `minAge` are ignored. `zeroDataRete
 
 A search target has no baseline: a meaningful result is reported the first time it is found.
 
-| Field | Default | Effect |
+| Field | Default | What it does |
 | --- | --- | --- |
 | `queries` | none | Required. 1 to 12 queries of up to 256 characters. |
 | `searchWindow` | `24h` | Only results published within `5m`, `15m`, `1h`, `6h`, `24h` or `7d`. Under `24h` returns the past day's results. |
@@ -79,3 +85,14 @@ Account limits are on [Monitors](/monitors/overview#limits). Codes are on [Error
 - `targets.0.scrapeOptions.zeroDataRetention: zeroDataRetention is not available for monitors, which keep a snapshot to compare`.
 - `goal: a search target needs a goal to judge results against, or judgeEnabled set to false`.
 - The older `url`, `urls`, `interval`, `formats` and `changeTracking` fields work only without `targets` and `schedule`. Mixing them returns this error.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Checks, changes and webhooks" icon="bell" href="/monitors/checks-and-changes">
+    Read each diff, or get it by webhook or email.
+  </Card>
+  <Card title="Monitors" icon="clock" href="/monitors/overview">
+    Create a monitor and set its schedule.
+  </Card>
+</CardGroup>

@@ -4,7 +4,7 @@ description: "Search READMEs, issues, pull requests, releases, API operations an
 sidebarTitle: "Developer"
 ---
 
-Use Developer search for a passage you can cite from a README, issue, pull request, release, API operation or docs page. Needs an API key.
+Developer search returns passages you can cite from a README, issue, pull request, release, API operation or docs page. It needs an API key.
 
 ```bash cURL
 curl -X POST https://api.stophy.dev/v1/search/developer \
@@ -18,9 +18,7 @@ curl -X POST https://api.stophy.dev/v1/search/developer \
   }'
 ```
 
-`GET /v1/search/developer` takes the same fields as query parameters, with lists as comma-separated values: `?query=memory+leak&types=issue,pull_request&repos=oven-sh/bun`.
-
-```json
+```json Response
 {
   "results": [
     {
@@ -37,16 +35,45 @@ curl -X POST https://api.stophy.dev/v1/search/developer \
 }
 ```
 
-Results are best first. Cite `passages[].citation_url`. Each result also has `id`, `url`, `title`, `type`, and `repo`, `stars`, `language`, `date` and `state` (such as `open`), each `null` when unknown. `repos` in the response has one entry per repo you sent, and `indexed` says whether we have items for it.
+Results are best first. Cite `passages[].citation_url`. Each result also has `id`, `url`, `title`, `type`, and `repo`, `stars`, `language`, `date` and `state` (such as `open`), each `null` when unknown. `repos` in the response has one entry per repo you sent, and `indexed` says whether Stophy has items for it.
 
-| Field | Default | Effect |
-| - | - | - |
-| `query` | required | What to search for. |
-| `k` | 10 | How many results, 1 to 100. |
-| `types` | all | `readme`, `issue`, `pull_request`, `release`, `operation` or `doc`. |
-| `repos` | none | Search only these repos as `owner/name`, up to 5. |
-| `language` | none | Keep repos written in this language, such as `Rust`. |
-| `min_stars`, `max_stars` | none | Keep repos with at least or at most this many stars. `min_stars` above `max_stars` returns `400`. `operation` and `doc` results have no stars, so these filters drop them. |
-| `passages` | `true` | `false` returns links and titles with an empty `passages` list. |
+<Note>
+You get 10 results. Set `k` from 1 to 100. `query` is required. See [Pricing](/account/pricing).
+</Note>
 
-See [Pricing](/account/pricing).
+## Search one kind of item
+
+`types` takes `readme`, `issue`, `pull_request`, `release`, `operation` or `doc`. It is all of them by default.
+
+```json
+"types": ["release"]
+```
+
+## Search only some repos
+
+`repos` takes up to 5 repos as `owner/name`.
+
+```json
+"repos": ["oven-sh/bun", "nodejs/node"]
+```
+
+## Filter by language or stars
+
+`language` keeps repos written in that language, such as `Rust`. `min_stars` and `max_stars` keep repos with at least or at most that number of stars. `min_stars` above `max_stars` returns `400`. `operation` and `doc` results have no stars, so these filters drop them.
+
+```json
+"language": "Rust", "min_stars": 1000
+```
+
+## Get links without passages
+
+`passages: false` returns links and titles with an empty `passages` list. It is `true` by default.
+
+## Send the same call as a GET
+
+`GET /v1/search/developer` takes the same fields as query parameters, with lists as comma-separated values.
+
+```bash
+curl "https://api.stophy.dev/v1/search/developer?query=memory+leak&types=issue,pull_request&repos=oven-sh/bun" \
+  -H "Authorization: Bearer $STOPHY_API_KEY"
+```

@@ -5,13 +5,15 @@ description: "The deadline each Stophy endpoint accepts, what happens when it ru
 
 Set an API deadline for the work, and a longer client timeout for the response. If your client gives up first, the call may still be running.
 
+To set the deadline, send `timeout` on the call. To set the client timeout, use your HTTP client or the [SDK](/sdks).
+
 ## Deadlines
 
 `timeout` is in milliseconds unless the table says seconds. A call that times out costs nothing.
 
 | Endpoint | Default | Range | When it runs out |
 | - | - | - | - |
-| [Scrape](/scrape/overview#timeouts-warnings-and-errors) | 60,000 | 1,000 to 300,000 | The read is an error |
+| [Scrape](/scrape/overview#errors) | 60,000 | 1,000 to 300,000 | The read is an error |
 | [Batches](/batches/overview#fields) | 60,000 | 1,000 to 300,000 | That page is an error |
 | [Search](/search/overview) | 3,000, or 60,000 with `scrapeOptions.formats` | 1,000 to 120,000. More is read as 120,000. | A source that has not answered is left out with a warning. If none has, the call fails. |
 | [Extract](/extract/overview) | 30,000 | 1,000 to 300,000 | A page not read is skipped and named in `warning` |
@@ -37,3 +39,14 @@ Results are kept for 24 hours: a scrape you read again with `GET /v1/scrape/{id}
 Most calls answer within 15 seconds. A slow page, a long PDF or a transcript can take a minute, and a scrape with the default `timeout` can take 60 seconds. Set your client timeout to at least 65 seconds, or longer than the `timeout` you send plus a few seconds.
 
 The [SDKs](/sdks) wait 70 seconds for each attempt. If a write may have run and cannot be replayed safely, the SDK stops and marks the outcome unknown. Before you resend after a timeout, check whether the first call finished. If the error carries an idempotency key, resend with the same key and body to recover the original result. Retry rules are in [Troubleshooting](/production/troubleshooting#retry).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Troubleshooting" icon="book" href="/production/troubleshooting">
+    Retry a timeout the right way.
+  </Card>
+  <Card title="Production checklist" icon="gauge" href="/production/checklist">
+    Bound every call before you ship.
+  </Card>
+</CardGroup>

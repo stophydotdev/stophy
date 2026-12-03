@@ -6,14 +6,14 @@ description: "Choose the country a browser session appears in, use your own prox
 
 Set the route when you open a session, or change it while the session runs. Tabs and logins stay. Traffic is billed by the network that carried it. See [Pricing](/account/pricing).
 
+## Choose a country or your own proxy
+
 ```bash
 curl -X POST https://api.stophy.dev/v1/browser \
   -H "Authorization: Bearer $STOPHY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"ttl": 300, "location": {"country": "DE"}}'
 ```
-
-## Options
 
 | Field | Default | Meaning |
 | - | - | - |
@@ -62,7 +62,15 @@ This allowlist blocks everything except those two sites. To block a few sites in
 | `defaultAction` | `allow` | `allow` or `block`, for a domain no entry matches |
 | `allow.domains`, `block.domains` | none | Domains the session may or may not reach |
 
-Open a session with `"networkPolicyId": "<id>"`. It returns `networkPolicyVersion`, the version it enforces. The policy checks every request, not only the page address. For a short list that belongs to one session, send `"allowedDomains": ["example.com"]` instead, up to 100 domains, and not with `networkPolicyId`.
+A policy holds at most 10,000 domains in `allow` and `block` together. An account holds at most 100 policies.
+
+## Apply a policy to a session
+
+Open a session with `"networkPolicyId": "<id>"`. It returns `networkPolicyVersion`, the version it enforces. The policy checks every request, not only the page address.
+
+For a short list that belongs to one session, send `"allowedDomains": ["example.com"]` instead, up to 100 domains, and not with `networkPolicyId`.
+
+## Manage policies
 
 | Action | Call |
 | - | - |
@@ -74,16 +82,14 @@ Open a session with `"networkPolicyId": "<id>"`. It returns `networkPolicyVersio
 
 A change reaches running sessions within seconds. The answer has `runningSessions`, `appliedSessions`, and `pendingSessionIds` for sessions not reached yet, which keep the old policy until their `networkPolicyVersion` catches up. A change that blocks a host closes its open connections, counted in `closedConnections`.
 
-A policy holds at most 10,000 domains in `allow` and `block` together. An account holds at most 100 policies.
-
 ## Errors
 
 All return `400 invalidRequest` unless noted.
 
-* `location.country` with `proxy` set to `direct` or a URL. A country needs `residential`.
-* A country that is not two letters, a `proxy` that is not `residential`, `direct` or a public URL, or a `customProxy.host` that is not public, such as `localhost`.
-* A URL, path, port, IP address, other wildcard, or a domain in both lists in a policy.
-* `allowedDomains` with `networkPolicyId`.
-* A session that is not running: `409 invalidRequest`.
-* Deleting a policy a running session uses: `409 invalidRequest`. Close the session first.
-* An unknown policy: `404 notFound`.
+- `location.country` with `proxy` set to `direct` or a URL. A country needs `residential`.
+- A country that is not two letters, a `proxy` that is not `residential`, `direct` or a public URL, or a `customProxy.host` that is not public, such as `localhost`.
+- A URL, path, port, IP address, other wildcard, or a domain in both lists in a policy.
+- `allowedDomains` with `networkPolicyId`.
+- A session that is not running: `409 invalidRequest`.
+- Deleting a policy a running session uses: `409 invalidRequest`. Close the session first.
+- An unknown policy: `404 notFound`.

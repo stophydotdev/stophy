@@ -1,9 +1,15 @@
 ---
 title: "Scrape"
-description: "Read one web page, PDF or file as Markdown, HTML, links, a screenshot, a summary or JSON. Pick the formats and choose how the page is read."
+description: "Read one web page, PDF or file as Markdown, HTML, links, a summary or JSON. Pick the formats and choose how the page is read."
 ---
 
 Scrape reads one URL and returns it in the formats you ask for.
+
+Use it to:
+
+- Give a model the text of one page
+- Collect the links or images on a page
+- Pull fields from a page as JSON
 
 <CodeGroup>
 ```bash cURL
@@ -37,26 +43,31 @@ data = stophy.scrape(
 )["data"]
 print(data["markdown"])
 ```
+```bash CLI
+stophy scrape https://bun.com/docs/runtime/bunfig --formats '["markdown","links"]'
+```
 </CodeGroup>
 
-Without `formats` you get the page's main content as Markdown. Send 1 to 20 formats. A read gives up after `timeout`: 60,000 ms by default, at most 300,000. Calls without a key have lower limits and fewer fields, see [Without a key](/production/rate-limits#without-a-key).
-
-```json
+```json Response
 {
   "success": true,
   "data": {
     "markdown": "# bunfig.toml\n\nConfigure Bun's behavior using its configuration file bunfig.toml\n\n…",
-    "links": ["https://bun.com/docs/runtime/bunfig", "https://bun.com/"],
-    "metadata": { "title": "bunfig.toml | Bun Docs", "statusCode": 200, "scrapeId": "170c0c1f-5a19-4f8f-8c32-8fef39c8035e" }
+    "links": ["https://bun.com/docs/runtime/bunfig", "https://bun.com/", "…"],
+    "metadata": { "title": "bunfig.toml | Bun Docs", "statusCode": 200, "scrapeId": "f85f2ad7-1541-47c0-a0e1-b9975e60e226" }
   }
 }
 ```
 
-`data` has one field per format. `data.metadata` describes the page, see [Page metadata](/scrape/page-metadata). To read the result again, send `GET /v1/scrape/{id}` with `metadata.scrapeId`.
+`data` has one field per format. `data.metadata` describes the page, see [Page metadata](/scrape/page-metadata).
 
-## Formats
+<Note>
+Without `formats` you get the page's main content as Markdown. Send 1 to 20 formats. A read gives up after `timeout`: 60,000 ms by default, at most 300,000. Calls without a key have lower limits and fewer fields, see [Without a key](/production/rate-limits#without-a-key).
+</Note>
 
-A format is a name, or an object with its fields: `{ "type": "highlights", "query": "refund policy" }`.
+## Choose what comes back
+
+A format is a name, or an object with its fields: `{ "type": "json", "prompt": "List the top-level sections" }`.
 
 | Format | What you get | Page |
 | - | - | - |
@@ -72,7 +83,53 @@ A format is a name, or an object with its fields: `{ "type": "highlights", "quer
 
 `summary`, `highlights`, `question`, `product`, `menu` and `json` with `schema` or `prompt` use a model and add a fee, see [Scrape add-ons](/account/pricing#scrape-add-ons).
 
-## Options
+## Get fields as JSON
+
+Describe what you want in `prompt`, or send a JSON Schema in `schema`. The object is in `data.json`.
+
+```json
+"formats": [{ "type": "json", "prompt": "List the top-level sections" }]
+```
+
+```json
+"json": { "topLevelSections": ["Global vs. local", "Runtime", "Serve", "Test runner", "…"] }
+```
+
+[JSON](/scrape/json) covers schemas, selector rules and the fee.
+
+## Keep only the part you need
+
+`onlyMainContent` is on by default and drops menus, headers, footers and ads. To keep only some elements, list them in `includeTags`. This returns only the page's section headings:
+
+```json
+"includeTags": ["h2"]
+```
+
+`excludeTags` drops elements the same way. See [Content filtering](/scrape/content-filtering).
+
+## Read a long page in parts
+
+Set `maxChars` from 500 to 1,000,000 to cut the Markdown. When the cut happens, `data.isTruncated` is `true` and `data.nextOffset` says where to read on. Send the same call with `offset` set to it, and repeat until there is no `nextOffset`.
+
+## Read a page from another country
+
+`location` picks the country the page is read from and the languages the site sees.
+
+```json
+"location": { "country": "DE", "languages": ["de"] }
+```
+
+See [Rendering and location](/scrape/rendering-and-location).
+
+## Accept a stored copy
+
+`maxAge` accepts a stored read up to that many milliseconds old, at most 30 days. `data.metadata.cacheState` says whether the answer came from the store. See [Freshness and caching](/scrape/freshness-and-caching).
+
+## Read the result again
+
+Send `GET /v1/scrape/{id}` with `data.metadata.scrapeId`. See [Get a scrape result](/api-reference/endpoint/scrape-result).
+
+## Every option
 
 Every option sits next to `url`. The [API reference](/api-reference/endpoint/scrape) has every field.
 
@@ -87,23 +144,37 @@ Every option sits next to `url`. The [API reference](/api-reference/endpoint/scr
 | `checkPromptInjection`, `redactPII` | Scan or clean text before a model reads it | [Safety](/scrape/safety) |
 | `zeroDataRetention` | Keep nothing from the call | [Zero data retention](/production/zero-data-retention) |
 
-## Errors and warnings
+## Considerations
+
+- Scrape reads one URL per call. A body with `urls` returns `400 invalidRequest`. Read a list with [Batch scrape](/batches/overview) and a whole site with [Crawl](/crawl/overview).
+- Some sites are read only through their own data. For those, use a [pre-built parser](/scrape/prebuilt-parsers).
+- A page that answers 404 or 410 comes back with that `metadata.statusCode` and a `metadata.error`, at no cost.
+- A problem that does not fail the call adds a `warning`: a browser action failed, `maxChars` cut the text, or `onlyCleanContent` or `checkPromptInjection` did not finish.
+
+## Errors
 
 | Code | Cause | Fix |
 | - | - | - |
 | `504 sourceTimeout` | The read ran past `timeout`. It costs nothing. | Raise `timeout`. A page that needs a browser needs at least 5,000 ms. See [Timeouts](/production/timeouts). |
 | `403 siteNotRead` | Stophy does not read that site as a page | Use a [parser](/scrape/prebuilt-parsers) or [Search](/search/overview) |
-| `400 invalidRequest` | The body has `urls` | Read a list of URLs with [Batches](/batches/overview) |
+| `400 invalidRequest` | The body has `urls` | Read a list of URLs with [Batch scrape](/batches/overview) |
 | `400 invalidRequest` | The page is over 8 MB of text, or the file over 20 MB | Read a smaller page or file |
-
-- A page that answers 404 or 410 comes back with that `metadata.statusCode` and a `metadata.error`, at no cost.
-- A problem that does not fail the call adds a `warning`: a browser action failed, `maxChars` cut the text, or `onlyCleanContent` or `checkPromptInjection` did not finish.
 
 Every other code is in [Errors](/api-reference/errors).
 
-## Next
+## Next steps
 
-- [Interact](/scrape/interact): keep working on the page in a browser.
-- [Map](/map/overview): list a site's URLs.
-- [Crawl](/crawl/overview): read a whole site.
-- [Batches](/batches/overview): read a list of URLs.
+<CardGroup cols={2}>
+  <Card title="JSON" icon="brackets-curly" href="/scrape/json">
+    Get fields from a page in the shape you describe.
+  </Card>
+  <Card title="Interact" icon="hand-pointer" href="/scrape/interact">
+    Keep working on the page in a browser.
+  </Card>
+  <Card title="Crawl" icon="sitemap" href="/crawl/overview">
+    Read every page on a site.
+  </Card>
+  <Card title="Batch scrape" icon="layer-group" href="/batches/overview">
+    Read a list of URLs as one job.
+  </Card>
+</CardGroup>

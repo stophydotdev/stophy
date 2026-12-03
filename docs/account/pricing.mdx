@@ -40,9 +40,9 @@ Starting a crawl, a batch or an agent run is free. You pay as pages and steps fi
 
 `GET /v1/endpoints` lists the same prices: `costUsd` is the least a call can cost and `maxCostUsd` the most.
 
-## Options add to the price
+## Scrape add-ons
 
-Options add to a scrape when they return something. They also apply to crawl, batches and search page reads. [Browser actions](/scrape/browser-actions) and CSS rules add nothing.
+An option adds to a scrape when it returns something. The same add-ons apply to crawl, batches and search page reads. [Browser actions](/scrape/browser-actions) and CSS rules add nothing.
 
 | Option | Adds per 1,000 pages |
 | - | - |
@@ -173,7 +173,7 @@ The error body has `availableUsd` (your balance), `requiredUsd` (the most the ca
 
 ## Free
 
-- A call that fails, a page that returns 404 or 410, a page you cannot read, and an extract that finds no field.
+- A call that fails, a page you cannot read, an extract that finds no field, and the page price of a 404 or 410. See [When you are charged](#when-you-are-charged).
 - Status, results, cancel and list calls for jobs and monitors, and webhook delivery reads.
 - Account calls: [limits, usage, history and logs](/account/usage), `GET /v1/endpoints`, `GET /v1/parsers`, `GET /v1/status`, sign-up and sign-in.
 - Creating, listing and reading browser profiles, extensions, network policies, recordings and replays. Only session time and traffic cost.
@@ -185,3 +185,17 @@ The error body has `availableUsd` (your balance), `requiredUsd` (the most the ca
 - `data.metadata.costUsd` on scrape and parse. Job status, account, browser and monitor calls put `costUsd` at the top level of the body.
 - `GET /v1/limits` shows your balance.
 - `GET /v1/logs` shows what each recent call cost. See [Usage and logs](/account/usage).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Usage and logs" icon="gauge" href="/account/usage">
+    Read your balance, spend and billed calls.
+  </Card>
+  <Card title="Rate limits" icon="clock" href="/production/rate-limits">
+    See the limits each top-up step raises.
+  </Card>
+  <Card title="Zero data retention" icon="shield" href="/production/zero-data-retention">
+    Keep nothing from a call, and see what it adds.
+  </Card>
+</CardGroup>

@@ -3,10 +3,10 @@ title: "Structured datasets"
 description: "Turn a list of URLs into rows with a JSON schema. Submit a batch, read one object per page, handle missing fields and write a CSV."
 ---
 
-Use a batch to read many pages in the background with one schema, then turn each page's fields into a CSV row. You need `STOPHY_API_KEY`. See the [Quickstart](/quickstart).
+Read a list of pages in the background with one schema, then turn each page's fields into a CSV row. You end with a CSV with one row per page. You need `STOPHY_API_KEY`. See the [Quickstart](/quickstart).
 
-## 1. Submit the batch
-
+<Steps>
+<Step title="Submit the batch">
 The `json` format takes a `schema`. Use `required` to ask for fields on every page, and `description` to fix a format. See [JSON](/scrape/json). The call answers at once with an `id` and a `url` to poll.
 
 ```bash
@@ -36,9 +36,8 @@ curl -X POST https://api.stophy.dev/v1/batch/scrape \
 ```
 
 `invalidURLs` lists addresses that are not public pages. They are left out.
-
-## 2. Read the answers
-
+</Step>
+<Step title="Read the answers">
 Read `url` until `status` is `completed`. Each page in `data` has its object in `json` and its address in `metadata.url`. This row has no `topics`: the field was optional and the page lists none.
 
 ```json
@@ -52,9 +51,8 @@ Read `url` until `status` is `completed`. Each page in `data` has its object in 
 ```
 
 A long batch comes back in parts. Follow `next` until it is missing, and read failed pages from `errors`. See [Batch results](/batches/results).
-
-## 3. Write the rows
-
+</Step>
+<Step title="Write the rows">
 Flatten each `json` object into a row. Fill a missing field with an empty string, or skip the row if your app needs it. Join `topics` with `; `.
 
 ```typescript
@@ -67,6 +65,8 @@ export function toCsv(rows: Record<string, string>[]): string {
   return [columns.join(","), ...lines].join("\n");
 }
 ```
+</Step>
+</Steps>
 
 ## Check it
 
@@ -75,4 +75,18 @@ export function toCsv(rows: Record<string, string>[]): string {
 - Dates share one format. If not, tighten the `description`.
 - Store `url` and the read time with each row, so you can tell how old it is.
 
-Test the schema on 3 to 5 pages before you send the list. See [Pricing](/account/pricing). To fill one row from several pages, use [Extract](/extract/overview).
+Test the schema on 3 to 5 pages before you send the list.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Extract" icon="table-list" href="/extract/overview">
+    Fill one row from several pages.
+  </Card>
+  <Card title="Batch results" icon="layer-group" href="/batches/results">
+    Page through a long batch and read its errors.
+  </Card>
+  <Card title="Pricing" icon="gauge" href="/account/pricing">
+    What a batch with a schema costs.
+  </Card>
+</CardGroup>

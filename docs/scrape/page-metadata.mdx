@@ -5,7 +5,7 @@ description: "Read data.metadata for the page status, title, dates, cache state 
 
 `data.metadata` is an object on every successful scrape. A field is left out when the page does not have it, so check that it is there before you use it. A page with no meta tags still has `sourceURL`, `url`, `statusCode`, `contentType` and `cacheState`.
 
-```json
+```json Response
 {
   "success": true,
   "data": {
@@ -20,6 +20,8 @@ description: "Read data.metadata for the page status, title, dates, cache state 
 }
 ```
 
+## Find a field
+
 | Field | Holds |
 | - | - |
 | `title`, `description`, `language` | From the page. `language` is such as `en-US`. |
@@ -32,6 +34,16 @@ description: "Read data.metadata for the page status, title, dates, cache state 
 | `error` | Set when the page answered with a status of 400 or more, such as `The page answered with status 403.` |
 | `keywords`, `ogLocaleAlternate`, `publishedTime`, `modifiedTime` | From the page's `keywords`, `og:locale:alternate` and `article:*` time tags. |
 
-Send `"allMetaTags": true` for every other tag too: `ogImage`, `favicon`, the Open Graph and Dublin Core fields under plain names such as `ogTitle` and `dcDate`, and every meta tag under its own name, such as `og:title` or `twitter:card`. A tag that appears several times comes back as an array of strings.
+## Get every meta tag
 
-A YouTube link has no meta tags to read. Its `title` and `description` come from the video, and `ogImage` with `allMetaTags`. A page that answers 404 or 410 has that `statusCode` and an `error`, and costs nothing. [Crawl](/crawl/overview) returns the same object for each crawled page.
+```json
+"allMetaTags": true
+```
+
+This adds every other tag: `ogImage`, `favicon`, the Open Graph and Dublin Core fields under plain names such as `ogTitle` and `dcDate`, and every meta tag under its own name, such as `og:title` or `twitter:card`. A tag that appears several times comes back as an array of strings.
+
+## Read the metadata of other pages
+
+- A YouTube link has no meta tags to read. Its `title` and `description` come from the video, and `ogImage` with `allMetaTags`.
+- A page that answers 404 or 410 has that `statusCode` and an `error`, and costs nothing.
+- [Crawl](/crawl/overview) returns the same object for each crawled page.

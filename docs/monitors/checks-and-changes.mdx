@@ -4,7 +4,13 @@ sidebarTitle: "Checks and webhooks"
 description: "Read what each monitor check found, with the diff of every changed page, or get it by signed webhook or email. Reads and webhooks are free."
 ---
 
-Each check holds one result per page: `same`, `new`, `changed`, `removed` or `error`. A changed page comes with its diff. You can read it by polling, by [webhook](#webhooks) or by [email](#email). Reads are free, and a check is charged when it runs. See [Pricing](/account/pricing).
+Each check holds one result per page: `same`, `new`, `changed`, `removed` or `error`. A changed page comes with its diff. Read it by polling, by [webhook](#webhooks) or by [email](#email). Reads are free, and a check is charged when it runs. See [Pricing](/account/pricing).
+
+Use it to:
+
+- Read what each check found, page by page
+- Get every changed page's diff by webhook
+- Get changes by email with no receiver
 
 ## Checks
 
@@ -15,7 +21,7 @@ curl "https://api.stophy.dev/v1/monitor/$MONITOR_ID/checks?limit=5" \
   -H "Authorization: Bearer $STOPHY_API_KEY"
 ```
 
-```json
+```json Response
 {
   "success": true,
   "data": [
@@ -123,3 +129,17 @@ Codes are on [Errors](/api-reference/errors).
 
 - `404 notFound`: a monitor, check or change id that does not exist, is not yours or has expired.
 - `400 invalidRequest`: a `cursor` that is not the one from the last answer, `webhook.url` not public, or `webhook.events.0: Send one of: monitor.page, monitor.check.completed, monitor.changed, monitor.failed.`
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Webhooks" icon="paper-plane" href="/webhooks">
+    Verify signatures, retry and replay deliveries.
+  </Card>
+  <Card title="Targets" icon="bullseye" href="/monitors/targets">
+    Change what a monitor watches, or add a goal.
+  </Card>
+  <Card title="Website change digest" icon="book" href="/recipes/website-change-digest">
+    A recipe that turns changes into a digest.
+  </Card>
+</CardGroup>
