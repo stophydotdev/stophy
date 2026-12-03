@@ -30,7 +30,6 @@ curl -X POST https://api.stophy.dev/v1/scrape \
 import { Stophy } from "stophy";
 
 const stophy = new Stophy();
-
 const schema = {
   type: "object",
   properties: {
@@ -39,17 +38,14 @@ const schema = {
     hasTelemetryOption: { type: "boolean" },
   },
 };
-const { data } = await stophy.scrape({
-  url: "https://bun.com/docs/runtime/bunfig",
-  formats: [{ type: "json", schema }],
-});
+const url = "https://bun.com/docs/runtime/bunfig";
+const { data } = await stophy.scrape({ url, formats: [{ type: "json", schema }] });
 console.log(data.json);
 ```
 ```python Python
 from stophy import Stophy
 
 stophy = Stophy()
-
 schema = {
     "type": "object",
     "properties": {
@@ -58,10 +54,8 @@ schema = {
         "hasTelemetryOption": {"type": "boolean"},
     },
 }
-data = stophy.scrape(
-    url="https://bun.com/docs/runtime/bunfig",
-    formats=[{"type": "json", "schema": schema}],
-)["data"]
+url = "https://bun.com/docs/runtime/bunfig"
+data = stophy.scrape(url=url, formats=[{"type": "json", "schema": schema}])["data"]
 print(data["json"])
 ```
 ```bash CLI

@@ -12,7 +12,6 @@ html.dark {
   --stophy-yellow-soft: rgba(245, 217, 10, 0.08);
 }
 
-/* Same corners and button finish as stophy.dev (apps/web base.css, buttonVariants). */
 :root:not(#_) {
   --rounded: 10px;
   --rounded-sm: 6px;
