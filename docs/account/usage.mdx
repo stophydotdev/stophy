@@ -73,3 +73,17 @@ Only billed calls are logged. A free call, an error and an empty result have no 
 `GET /v1/team/token-usage` has older field names ending in `Tokens`. The values count billed amounts, not model tokens. Read `tokensUsed`, `byEndpoint` and `usedSince`. `/historical` returns one row per month, split by key with `byApiKey=true`.
 
 Save the `X-Request-ID` of every call you care about. It is on every answer and in every error body, and [feedback](/production/agent-feedback) takes it too. See [Troubleshooting](/production/troubleshooting).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Pricing" icon="book" href="/account/pricing">
+    What each call costs and how a balance works.
+  </Card>
+  <Card title="Rate limits" icon="clock" href="/production/rate-limits">
+    The limits behind the `rateLimit` and `perMinute` fields.
+  </Card>
+  <Card title="Troubleshooting" icon="gauge" href="/production/troubleshooting">
+    Trace a failed call by its request ID.
+  </Card>
+</CardGroup>

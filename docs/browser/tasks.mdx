@@ -1,11 +1,19 @@
 ---
 title: "Tasks"
 description: "Give a public website and a goal in plain words. A browser clicks through it and returns an answer or named fields, with no session of your own."
+icon: "keyboard"
 ---
 
-A task starts a browser on a public page, works toward your goal, and closes the browser for you. It answers at once with an `id`, and the task runs in the background.
+A task starts a browser on a public page, works toward your goal, and closes the browser for you.
 
-```bash
+Use it to:
+
+- Search, filter or fill a form on a public site
+- Get an answer from pages you have to click through to reach
+- Fill named fields from what the task finds
+
+<CodeGroup>
+```bash cURL
 curl -X POST https://api.stophy.dev/v1/browser/task \
   -H "Authorization: Bearer $STOPHY_API_KEY" \
   -H "Content-Type: application/json" \
@@ -17,8 +25,57 @@ curl -X POST https://api.stophy.dev/v1/browser/task \
     "maxCost": 0.05
   }'
 ```
+```typescript TypeScript
+import { Stophy } from "stophy";
 
-The TypeScript SDK has `stophy.browser.task(...)` and `stophy.browser.task.status(...)` with the same fields. Starting a task is free. See [Pricing](/account/pricing).
+const stophy = new Stophy();
+
+const { data } = await stophy.browser.task({
+  url: "https://www.python.org",
+  goal: "Open the Downloads page and find the latest Python release number and its release date.",
+  schema: { type: "object", properties: { version: { type: "string" }, releaseDate: { type: "string" } } },
+  maxSteps: 10,
+  maxCost: 0.05,
+});
+console.log(data.id);
+```
+```python Python
+from stophy import Stophy
+
+stophy = Stophy()
+
+data = stophy.browser.task(
+    url="https://www.python.org",
+    goal="Open the Downloads page and find the latest Python release number and its release date.",
+    schema={"type": "object", "properties": {"version": {"type": "string"}, "releaseDate": {"type": "string"}}},
+    max_steps=10,
+    max_cost=0.05,
+)["data"]
+print(data["id"])
+```
+```bash CLI
+stophy browser task --url https://www.python.org \
+  --goal "Open the Downloads page and find the latest Python release number and its release date." \
+  --schema '{"type":"object","properties":{"version":{"type":"string"},"releaseDate":{"type":"string"}}}' \
+  --maxSteps 10 --maxCost 0.05 --no-wait
+```
+</CodeGroup>
+
+```json Response
+{
+  "success": true,
+  "data": {
+    "id": "0ceb6236-3b40-4d57-aa78-1c281363da45",
+    "status": "running"
+  }
+}
+```
+
+The task answers at once with an `id` and runs in the background. Starting a task is free. See [Pricing](/account/pricing).
+
+<Note>
+A task takes up to 50 steps (`maxSteps`) and 10 minutes. `maxCost` is the most it may spend, in US dollars. A task is kept for 24 hours after it starts.
+</Note>
 
 ## Read the result
 
@@ -42,29 +99,50 @@ curl -X POST https://api.stophy.dev/v1/browser/task/status \
 }
 ```
 
-* `result.done` says whether the goal was met. When it is `false`, `reason` says why.
-* `answer` is the result in words. `steps` lists what the task clicked. `url` and `title` are the page it ended on.
-* With a `schema`, `fields` holds one value per property and `confidence` rates each from 0 to 1. A field no page stated is `null`.
-* `data.costUsd` is what the task cost.
+- `result.done` says whether the goal was met. When it is `false`, `reason` says why.
+- `answer` is the result in words. `steps` lists what the task clicked. `url` and `title` are the page it ended on.
+- `schema` is a JSON Schema object with `properties`. `fields` holds one value per property, checked against the pages the task saw, and `confidence` rates each from 0 to 1. A field no page stated is `null`.
+- `data.costUsd` is what the task cost.
 
-A task is kept for 24 hours after it starts.
+`wait` holds the call for up to 60 seconds until the task ends. The SDKs have `stophy.browser.task.status`, and the CLI has `stophy browser task status`.
 
-## Request fields
+## Give the task values
 
-| Field | Default | Meaning |
-| - | - | - |
-| `url` | none | The public page to start on. Required. |
-| `goal` | none | What to get done, up to 1,000 characters. Required. |
-| `values` | none | Values the steps need, such as `from London, to Istanbul, date 2026-12-01`, up to 1,000 characters. They are typed only on the start page's site. |
-| `schema` | none | A JSON Schema object with `properties`. Each field is checked against the pages the task saw. |
-| `maxSteps` | `50` | The most steps, 1 to 50 |
-| `maxCost` | the full 10 minutes | The most the task may spend, in US dollars. The task stops when it is spent. Starting a task sets that amount aside, and what it does not use comes back. |
+`values` holds what the steps need, such as `from London, to Istanbul, date 2026-12-01`, up to 1,000 characters. They are typed only on the start page's site.
 
-A task stops before anything that pays, books, sends, submits or deletes, and never signs in. It takes up to 50 steps and 10 minutes. For a login or a flow you control, open a [browser session](/browser/overview) and use [Execute](/browser/execute).
+```json
+"values": "from London, to Istanbul, date 2026-12-01"
+```
+
+## Limit steps and spend
+
+`maxSteps` is the most steps, 1 to 50 (default 50). `maxCost` is the most the task may spend, in US dollars. Without it, the cap is the cost of the full 10 minutes. The task stops when it is spent. Starting a task sets that amount aside, and what it does not use comes back.
+
+`url` and `goal` are required. `goal` is up to 1,000 characters.
+
+## Considerations
+
+- A task stops before anything that pays, books, sends, submits or deletes, and never signs in.
+- For a login or a flow you control, open a [browser session](/browser/overview) and use [Execute](/browser/execute).
 
 ## Errors
 
-* Too many tasks open: `429 rateLimited`. See [Rate limits](/production/rate-limits).
-* A `maxCost` below one browser minute, or a `schema` that is not an object with `properties`: `400 invalidRequest`.
-* An unknown id, or one older than 24 hours: `404 notFound`.
-* A balance too low to cover `maxCost`: `402 insufficientFunds`, and the task does not start.
+| Code | Cause | Fix |
+| - | - | - |
+| `429 rateLimited` | More tasks open than your plan allows | Wait for one to end. See [Rate limits](/production/rate-limits). |
+| `400 invalidRequest` | A `maxCost` below one browser minute, or a `schema` that is not an object with `properties` | Raise `maxCost`, or give `schema` its `properties` |
+| `404 notFound` | An unknown id, or one older than 24 hours | Check the id, or start the task again |
+| `402 insufficientFunds` | A balance too low to cover `maxCost`. The task does not start. | Add money, or lower `maxCost` |
+
+Other codes are on [Errors](/api-reference/errors).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Browser sessions" icon="window-maximize" href="/browser/overview">
+    Open a browser you control, for logins and flows.
+  </Card>
+  <Card title="Agent" icon="robot" href="/agent/overview">
+    Find the pages and fill your fields from the web.
+  </Card>
+</CardGroup>

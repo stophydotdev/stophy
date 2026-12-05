@@ -5,6 +5,8 @@ description: "Run ordered steps such as click, scroll, type or screenshot on a p
 
 `actions` runs up to 50 steps in order before the page is read. Use it to load more results, open a tab, fill a search box or capture the page at the right moment. It needs an API key. Without one the call returns `401 apiKeyRequired`.
 
+## Run steps before the read
+
 This request scrolls, clicks "More", waits a second, takes a screenshot, then reads the page it ends on:
 
 ```bash
@@ -23,9 +25,11 @@ curl -X POST https://api.stophy.dev/v1/scrape \
   }'
 ```
 
+## Read the captures
+
 The formats describe the page after the last step. Captures from the middle come back under `data.actions`, in the order the steps ran. `metadata.sourceURL` is the URL you sent and `metadata.url` is where the page ended up.
 
-```json
+```json Response
 {
   "success": true,
   "data": {
@@ -43,7 +47,7 @@ The formats describe the page after the last step. Captures from the middle come
 }
 ```
 
-## Steps
+## Choose a step
 
 | `type` | Fields | What it does |
 | - | - | - |
@@ -59,10 +63,14 @@ The formats describe the page after the last step. Captures from the middle come
 | `pdf` | `format`: `Letter`, `Legal`, `Tabloid`, `Ledger` or `A0` to `A6`. `landscape`. `scale`: 0.1 to 2. | Prints the page. The link comes back in `actions.pdfs`. |
 | `perform` | `action`: a step in plain words, 1 to 500 characters | Does something like `Click the Load more button` in up to 5 browser steps, up to 30 seconds, and never leaves the site. At most 5 per call. |
 
-## Failures and limits
+## Handle a failed step
 
-- When a step fails, the later steps do not run. You still get the page as it stood, with a `warning` that names the step and says why. Always read `warning` when you send actions. To find the right selector, try it in an [Interact](/scrape/interact) session.
-- A step that does not fit the table returns `400 invalidRequest` and names the step.
-- `screenshot` and `pdf` steps with `zeroDataRetention` return `400 invalidRequest`, because they are kept as files.
+When a step fails, the later steps do not run. You still get the page as it stood, with a `warning` that names the step and says why. Always read `warning` when you send actions. To find the right selector, try it in an [Interact](/scrape/interact) session.
+
+A step that does not fit the table returns `400 invalidRequest` and names the step.
+
+## Considerations
+
 - A read with actions is always live. Waits count toward `timeout`.
+- `screenshot` and `pdf` steps with `zeroDataRetention` return `400 invalidRequest`, because they are kept as files.
 - The actions add no fee. See [Pricing](/account/pricing).

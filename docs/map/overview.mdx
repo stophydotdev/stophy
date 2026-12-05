@@ -5,6 +5,12 @@ description: "List the URLs of a website without reading its pages, ranked by a 
 
 Map lists a site's URLs without reading the pages, so you can choose which to read.
 
+Use it to:
+
+- Find the page on a site that covers a topic
+- Pick the URLs to send to Scrape or Batches
+- See what a site holds before you crawl it
+
 <CodeGroup>
 ```bash cURL
 curl -X POST https://api.stophy.dev/v1/map \
@@ -36,11 +42,12 @@ stophy = Stophy()
 result = stophy.map(url="https://bun.com", search="sqlite", limit=5)
 print([link["url"] for link in result["links"]])
 ```
+```bash CLI
+stophy map https://bun.com --search sqlite --limit 5
+```
 </CodeGroup>
 
-You get at most 5,000 URLs, subdomains included. Set `limit` from 1 to 100,000. Calls without a key list one host and have lower limits, see [Without a key](/production/rate-limits#without-a-key).
-
-```json
+```json Response
 {
   "success": true,
   "links": [
@@ -50,19 +57,60 @@ You get at most 5,000 URLs, subdomains included. Set `limit` from 1 to 100,000. 
 }
 ```
 
-The URLs are in `links`, best `search` match first. A row can also have `title` and `description`. A map lists what it finds in the time allowed, so it can miss pages.
+The URLs are in `links`, best `search` match first. A row can also have `title` and `description`.
 
-## Fields
+<Note>
+You get at most 5,000 URLs, subdomains included. Set `limit` from 1 to 100,000. Calls without a key list one host and have lower limits, see [Without a key](/production/rate-limits#without-a-key).
+</Note>
 
-| Field | Default | What it does |
-| - | - | - |
-| `search` | none | Keep only URLs whose address, title or description has these words. |
-| `sitemap` | `include` | `include` uses sitemaps and links, `only` lists what the sitemaps name, `skip` ignores them. |
-| `includeSubdomains` | `true` | `false` lists only the host you sent. |
-| `ignoreQueryParameters` | `true` | `false` keeps the `?query` part of each URL. |
-| `timeout` | none | Stop after this many milliseconds, at least 1,000, and return what was found. |
-| `location` | United States | `country` and `languages` to read the site from. |
-| `ignoreCache` | `false` | `true` builds the list again instead of reusing one from the last 6 hours. |
+## Find pages about a topic
+
+`search` keeps only URLs whose address, title or description has these words, best match first.
+
+```json
+"search": "pricing"
+```
+
+## Choose where the list comes from
+
+`sitemap` is `include` by default: it uses sitemaps and links. `only` lists what the sitemaps name, and `skip` ignores them.
+
+```json
+"sitemap": "only"
+```
+
+## List one host
+
+`includeSubdomains` is `true` by default. `false` lists only the host you sent.
+
+```json
+"includeSubdomains": false
+```
+
+## Keep the query part of each URL
+
+`ignoreQueryParameters` is `true` by default. `false` keeps the `?query` part of each URL.
+
+## Stop early
+
+`timeout` stops the map after the milliseconds you send, at least 1,000, and returns what was found. It has no default.
+
+## Build the list again
+
+A map is reused for 6 hours. `ignoreCache: true` builds the list again.
+
+## Read the site from another country
+
+`location` takes `country` and `languages` to read the site from. It is the United States by default.
+
+```json
+"location": { "country": "DE", "languages": ["de"] }
+```
+
+## Considerations
+
+- A map lists what it finds in the time allowed, so it can miss pages.
+- Map lists URLs and reads no page. To read them, use [Scrape](/scrape/overview), [Batches](/batches/overview) or [Crawl](/crawl/overview).
 
 ## Errors
 
@@ -75,8 +123,16 @@ The URLs are in `links`, best `search` match first. A row can also have `title` 
 
 Every other code is in [Errors](/api-reference/errors).
 
-## Next
+## Next steps
 
-- [Scrape](/scrape/overview): read one of the URLs.
-- [Batches](/batches/overview): read a list of them.
-- [Crawl](/crawl/overview): read pages as links are found.
+<CardGroup cols={2}>
+  <Card title="Scrape" icon="file-lines" href="/scrape/overview">
+    Read one of the URLs.
+  </Card>
+  <Card title="Batches" icon="layer-group" href="/batches/overview">
+    Read a list of them as one job.
+  </Card>
+  <Card title="Crawl" icon="spider" href="/crawl/overview">
+    Read pages as links are found.
+  </Card>
+</CardGroup>

@@ -1,9 +1,16 @@
 ---
 title: "Webhooks"
 description: "Get a signed JSON POST when a batch, crawl, agent, extract or monitor reports. Verify the signature, handle retries and replay missed deliveries."
+icon: "webhook"
 ---
 
-Set `webhook` on a job or monitor to get a JSON `POST` when it reports, instead of polling. Verify the signature before you trust a call. Any `2xx` answer acknowledges it. Everything on this page is free. Webhooks need an API key.
+Set `webhook` on a job or monitor to get a JSON `POST` when it reports, instead of polling. Verify the signature before you trust a call. Any `2xx` answer acknowledges it. Webhooks need an API key, and everything on this page is free.
+
+Use it to:
+
+- Collect crawl, batch, extract and agent results without polling
+- Be told when a monitored page changes
+- Replay a delivery your server missed
 
 ## Events
 
@@ -11,14 +18,14 @@ Every source sends the same top-level fields: `id` is the job or monitor, `event
 
 | Source | Events |
 | --- | --- |
-| [Crawl](/crawl/async#get-told-with-a-webhook), [Batch](/batches/overview) | `started`, `page`, `completed`, `failed`, `cancelled` |
+| [Crawl](/crawl/async), [Batch](/batches/overview) | `started`, `page`, `completed`, `failed`, `cancelled` |
 | [Agent](/agent/overview) | the same, plus `action` for each step |
 | [Extract](/extract/overview) | `completed`, `failed` |
 | [Monitor](/monitors/checks-and-changes#webhooks) | `monitor.page`, `monitor.check.completed`, `monitor.changed`, `monitor.failed` |
 
 A job sends `started` (a crawl gives `total`), then `page` as each page finishes, then one of `completed`, `failed` or `cancelled`. Use the last for final counts and cost.
 
-```json
+```json Payload
 {
   "id": "job_q6vkBosI0L0OennuqYa1iw",
   "event": "completed",
@@ -40,7 +47,7 @@ A job sends `started` (a crawl gives `total`), then `page` as each page finishes
 
 Send `webhook` as a URL, or as an object. For example, `"events": ["completed"]` limits the calls to successful completions.
 
-| Field | Effect |
+| Field | What it does |
 | --- | --- |
 | `url` | Required. A public address that takes a `POST`. |
 | `headers` | Up to 10 headers sent with every call. Names are letters, digits and hyphens up to 64 characters. Values are up to 1,000 characters, no line breaks. `content-type`, `user-agent`, `host`, `content-length` and `stophy-signature` are set by Stophy. Never kept with a delivery. |
@@ -98,3 +105,17 @@ Codes are on [Errors](/api-reference/errors).
 - The payload is kept 7 days, and never for zero data retention jobs or after you delete a batch's results.
 - `404 notFound`: the delivery belongs to another account or is over 30 days old.
 - `400 invalidRequest`: a `webhook.url` that is not public, a `webhook.events` name the source does not send, or a retry when the payload was not kept, is over 7 days old, or the monitor was deleted or has no webhook.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Monitors" icon="bell" href="/monitors/overview">
+    Watch pages and get each change by webhook.
+  </Card>
+  <Card title="Read a crawl" icon="spider" href="/crawl/async">
+    Get a crawl's pages as they finish.
+  </Card>
+  <Card title="Batch scrape" icon="layer-group" href="/batches/overview">
+    Read a list of URLs as one job.
+  </Card>
+</CardGroup>

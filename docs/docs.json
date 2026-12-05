@@ -61,22 +61,48 @@
             "pages": [
               "introduction",
               "quickstart",
-              "get-credentials",
               "agent-quickstart",
-              "sdks",
               "install-mcp",
               "install-skill",
-              "install-cli"
+              "install-cli",
+              "sdks",
+              "get-credentials"
             ]
           },
           {
-            "group": "Web data",
+            "group": "Endpoints",
             "pages": [
               {
+                "group": "Search",
+                "icon": "magnifying-glass",
+                "root": "search/overview",
+                "pages": [
+                  "search/options",
+                  "search/developer",
+                  "search/papers"
+                ]
+              },
+              {
                 "group": "Scrape",
+                "icon": "file-lines",
                 "root": "scrape/overview",
                 "pages": [
                   "scrape/formats",
+                  "scrape/json",
+                  "scrape/summary",
+                  "scrape/change-tracking",
+                  "scrape/page-metadata",
+                  {
+                    "group": "Options",
+                    "pages": [
+                      "scrape/browser-actions",
+                      "scrape/rendering-and-location",
+                      "scrape/content-filtering",
+                      "scrape/pdfs-and-documents",
+                      "scrape/freshness-and-caching",
+                      "scrape/safety"
+                    ]
+                  },
                   {
                     "group": "Pre-built parsers",
                     "root": "scrape/prebuilt-parsers",
@@ -92,31 +118,17 @@
                       "scrape/prebuilt-parsers/ads",
                       "scrape/prebuilt-parsers/business"
                     ]
-                  },
-                  "scrape/summary",
-                  "scrape/json",
-                  "scrape/change-tracking",
-                  "scrape/page-metadata",
-                  {
-                    "group": "Options",
-                    "pages": [
-                      "scrape/browser-actions",
-                      "scrape/interact",
-                      "scrape/rendering-and-location",
-                      "scrape/content-filtering",
-                      "scrape/pdfs-and-documents",
-                      "scrape/freshness-and-caching",
-                      "scrape/safety"
-                    ]
                   }
                 ]
               },
               {
                 "group": "Map",
+                "icon": "sitemap",
                 "root": "map/overview"
               },
               {
                 "group": "Crawl",
+                "icon": "spider",
                 "root": "crawl/overview",
                 "pages": [
                   "crawl/async",
@@ -124,24 +136,26 @@
                 ]
               },
               {
-                "group": "Search",
-                "root": "search/overview",
+                "group": "Batch scrape",
+                "icon": "layer-group",
+                "root": "batches/overview",
                 "pages": [
-                  "search/options",
-                  "search/developer",
-                  "search/papers"
+                  "batches/results"
                 ]
               },
               {
                 "group": "Extract",
+                "icon": "table-list",
                 "root": "extract/overview"
               },
               {
                 "group": "Agent",
+                "icon": "list-check",
                 "root": "agent/overview"
               },
               {
                 "group": "Parse documents",
+                "icon": "file-pdf",
                 "root": "parse/overview",
                 "pages": [
                   "parse/large-files"
@@ -152,8 +166,10 @@
           {
             "group": "Browser",
             "pages": [
+              "scrape/interact",
               {
                 "group": "Browser sessions",
+                "icon": "window-maximize",
                 "root": "browser/overview",
                 "pages": [
                   "browser/execute",
@@ -166,17 +182,11 @@
             ]
           },
           {
-            "group": "Automation",
+            "group": "Monitor",
             "pages": [
               {
-                "group": "Batches",
-                "root": "batches/overview",
-                "pages": [
-                  "batches/results"
-                ]
-              },
-              {
                 "group": "Monitors",
+                "icon": "bell",
                 "root": "monitors/overview",
                 "pages": [
                   "monitors/targets",
@@ -187,10 +197,11 @@
             ]
           },
           {
-            "group": "Account and billing",
+            "group": "Plans and billing",
             "pages": [
               "account/pricing",
-              "account/usage"
+              "account/usage",
+              "production/rate-limits"
             ]
           },
           {
@@ -198,7 +209,6 @@
             "pages": [
               "production/checklist",
               "production/timeouts",
-              "production/rate-limits",
               "production/troubleshooting",
               "production/zero-data-retention",
               "production/agent-feedback",
@@ -421,7 +431,7 @@
         "icon": "code"
       },
       {
-        "tab": "Recipes",
+        "tab": "Guides",
         "icon": "lightbulb",
         "groups": [
           {
@@ -433,13 +443,7 @@
               "recipes/structured-datasets",
               "recipes/research-papers"
             ]
-          }
-        ]
-      },
-      {
-        "tab": "Integrations",
-        "icon": "puzzle-piece",
-        "groups": [
+          },
           {
             "group": "LLM SDKs",
             "pages": [
@@ -1755,7 +1759,7 @@
     },
     {
       "source": "/monitors/schedules",
-      "destination": "/monitors/overview#schedule"
+      "destination": "/monitors/overview#set-the-schedule"
     },
     {
       "source": "/monitors/limits-and-errors",
@@ -1859,7 +1863,7 @@
     },
     {
       "source": "/scrape/timeouts-and-errors",
-      "destination": "/scrape/overview#timeouts-warnings-and-errors"
+      "destination": "/scrape/overview#errors"
     },
     {
       "source": "/sdks/typescript",

@@ -5,6 +5,12 @@ description: "Find web pages, news, images, research papers and videos for a que
 
 Search returns ranked results for a query, one list per source.
 
+Use it to:
+
+- Find pages on a topic before you read them
+- Search news, images, papers or videos in the same call
+- Get each result's page text in one request
+
 <CodeGroup>
 ```bash cURL
 curl -X POST https://api.stophy.dev/v1/search \
@@ -34,11 +40,12 @@ data = stophy.search(query="bun runtime", limit=3)["data"]
 for result in data["web"]:
     print(result["position"], result["url"])
 ```
+```bash CLI
+stophy search "bun runtime" --limit 3
+```
 </CodeGroup>
 
-You get 10 web results. Set `limit` from 1 to 100 results per source, and add `news` or `images` to `sources`. Calls without a key have lower limits and cannot read result pages, see [Without a key](/production/rate-limits#without-a-key).
-
-```json
+```json Response
 {
   "success": true,
   "data": {
@@ -52,24 +59,79 @@ You get 10 web results. Set `limit` from 1 to 100 results per source, and add `n
 
 Each source's list is in `data`, such as `data.web`, ranked by `position`. A web row has `url`, `title` and `description`, plus `date` when known and `category` (`github`, `research` or `pdf`) when the page is one of those. A news row has `snippet` instead of `description`.
 
-## Fields
+<Note>
+You get 10 web results. Set `limit` from 1 to 100 results per source. With `scrapeOptions.formats` the default is 5, and news returns at most 50. `query` is 1 to 500 characters. Calls without a key have lower limits and cannot read result pages, see [Without a key](/production/rate-limits#without-a-key).
+</Note>
 
-| Field | Default | What it does |
-| - | - | - |
-| `query` | required | 1 to 500 characters. Web results take `"exact phrase"`, `-word`, `site:`, `-site:`, `filetype:`, `inurl:`, `allinurl:`, `intitle:` and `allintitle:`. Images take `imagesize:WIDTHxHEIGHT` and `larger:WIDTHxHEIGHT`. |
-| `sources`, `categories` | `["web"]` | `web`, `news` and `images`, or `pdf`, `research` and `videos`. See [Sources](/search/options#sources). |
-| `limit` | 10, or 5 with `scrapeOptions.formats` | Results per source, 1 to 100. News returns at most 50. |
-| `includeDomains`, `excludeDomains`, `tbs`, `location`, `country`, `lang`, `safe` | none | Narrow by site, time, place or language. See [Filters](/search/options#filters). |
-| `scrapeOptions`, `scrapeLimit`, `highlights` | none | Read each result page, or only its matching passages. See [Page content](/search/options#page-content). |
-| `maxAge` | 1 hour, 15 minutes for news | Accept a stored answer this many milliseconds old, at most 30 days. `0` searches live. |
-| `ignoreInvalidURLs` | `false` | Leave out results whose address is not a readable page. |
+## Search news and images
+
+Add `news` or `images` to `sources`. Each source has its own list in `data`.
+
+```json
+"sources": ["web", "news", "images"]
+```
+
+`categories` takes `pdf`, `research` and `videos`. See [Sources](/search/options#sources) for the fields of each row.
+
+## Narrow the query
+
+Web results take these operators in `query`: `"exact phrase"`, `-word`, `site:`, `-site:`, `filetype:`, `inurl:`, `allinurl:`, `intitle:` and `allintitle:`. Image searches take `imagesize:WIDTHxHEIGHT` and `larger:WIDTHxHEIGHT`.
+
+```json
+"query": "sqlite driver site:bun.com -deprecated"
+```
+
+## Filter by site, time or place
+
+`includeDomains`, `excludeDomains`, `tbs`, `location`, `country`, `lang` and `safe` narrow results by site, time, place or language.
+
+```json
+"includeDomains": ["bun.com", "nodejs.org"], "tbs": "qdr:y"
+```
+
+See [Filters](/search/options#filters).
+
+## Read the pages behind results
+
+Add `scrapeOptions` to read each web and news result. Each row read gets the format fields and a `metadata` object. `scrapeLimit` reads only the top results, and `highlights` adds the passages that match `query` to the `description` of web results with a saved copy from the last 30 days.
+
+```json
+"scrapeOptions": { "formats": ["markdown"] }
+```
+
+See [Page content](/search/options#page-content). It needs an API key.
+
+## Accept a stored answer
+
+`maxAge` accepts a stored answer up to this age in milliseconds, at most 30 days. It is 1 hour by default, and 15 minutes for news. Send `0` to search live.
+
+## Leave out unreadable results
+
+`ignoreInvalidURLs: true` leaves out results whose address is not a readable page. It is `false` by default.
+
+## Considerations
+
+- A source that fails, or has not answered within `timeout`, is left out and named in `warning`, and the call still succeeds. If every source fails, the call fails and costs nothing.
+- Search lists pages. To read one in full, use [Scrape](/scrape/overview).
+- To search one kind of content, use [Papers](/search/papers) or [Developer search](/search/developer).
 
 ## Errors
 
-A source that fails, or has not answered within `timeout`, is left out and named in `warning`, and the call still succeeds. Raise `timeout` as in [Timeouts](/production/timeouts). If every source fails, the call fails and costs nothing. Every code is in [Errors](/api-reference/errors).
+Raise `timeout` when a source is left out, as in [Timeouts](/production/timeouts). Every code is in [Errors](/api-reference/errors).
 
-## Next
+## Next steps
 
-- [Search options](/search/options): sources, filters and page text.
-- [Papers](/search/papers) and [Developer search](/search/developer): search one kind of content.
-- [Scrape](/scrape/overview): read one result in full.
+<CardGroup cols={2}>
+  <Card title="Search options" icon="sliders" href="/search/options">
+    Sources, filters and page text.
+  </Card>
+  <Card title="Papers" icon="book" href="/search/papers">
+    Search research papers by title and abstract.
+  </Card>
+  <Card title="Developer search" icon="code" href="/search/developer">
+    Search READMEs, issues and docs for passages to cite.
+  </Card>
+  <Card title="Scrape" icon="file-lines" href="/scrape/overview">
+    Read one result in full.
+  </Card>
+</CardGroup>

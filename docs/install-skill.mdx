@@ -1,27 +1,38 @@
 ---
 title: "Install skills"
 description: "Install the Stophy agent skills so your coding agent picks the right command for a task. One command for any agent, plus Claude Code, Cursor and Gemini."
+icon: "wand-magic-sparkles"
 ---
 
 Each skill is a `SKILL.md` in the `skills` folder of [stophydotdev/stophy](https://github.com/stophydotdev/stophy). It teaches an agent which Stophy command fits a task and how to read the result. A skill is instructions only: it lets the agent run `stophy` and `npx @stophy/cli` shell commands. If `stophy` is missing or old, skills fall back to `npx @stophy/cli@latest`.
 
 ## Install
 
+The repository is also a plugin. Each manifest names the hosted [MCP server](/install-mcp).
+
+<Tabs>
+<Tab title="Any agent">
 ```bash
 npx skills add stophydotdev/stophy
 ```
-
 To install some skills, add `--skill <name>` for each, such as `--skill stophy-web --skill stophy-video`. `stophy init` runs this for you. See [Install the CLI](/install-cli).
-
-The repository is also a plugin. Each manifest names the hosted [MCP server](/install-mcp).
-
-| Agent | Install |
-| - | - |
-| Claude Code | `/plugin marketplace add stophydotdev/stophy`, then `/plugin install stophy@stophy` |
-| Cursor | Add the server to `~/.cursor/mcp.json`. See [MCP server](/install-mcp) |
-| Gemini CLI | `gemini extensions install https://github.com/stophydotdev/stophy` |
-
-The Claude Code plugin brings the skills and the MCP server, and asks you to sign in with your browser the first time.
+</Tab>
+<Tab title="Claude Code" icon="/images/agent-clients/claude-code.svg">
+```text
+/plugin marketplace add stophydotdev/stophy
+/plugin install stophy@stophy
+```
+The plugin brings the skills and the MCP server, and asks you to sign in with your browser the first time.
+</Tab>
+<Tab title="Cursor" icon="/images/agent-clients/cursor.svg">
+Add the server to `~/.cursor/mcp.json`. See [MCP server](/install-mcp).
+</Tab>
+<Tab title="Gemini CLI" icon="google">
+```bash
+gemini extensions install https://github.com/stophydotdev/stophy
+```
+</Tab>
+</Tabs>
 
 ## Sign in
 
@@ -41,3 +52,14 @@ Start with `stophy`. It names the skill and command for your task, and covers se
 ## Check it
 
 In a new session, ask which Stophy command reads `https://bun.com/docs` and tell the agent not to run it. A loaded skill answers `stophy scrape "https://bun.com/docs"`. If it answers with a plain HTTP fetch, check each skill sits in a folder your agent reads as `<name>/SKILL.md`, and restart the session.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="MCP server" icon="plug" href="/install-mcp">
+    Give your agent Stophy tools.
+  </Card>
+  <Card title="Install the CLI" icon="terminal" href="/install-cli">
+    The command the skills call.
+  </Card>
+</CardGroup>

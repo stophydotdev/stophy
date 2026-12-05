@@ -3,11 +3,11 @@ title: "Research papers"
 description: "Find recent papers on a topic, keep the ones with an open PDF, and read their first pages as Markdown with a source for every note."
 ---
 
-Find papers by title and abstract, then read open PDFs for the notes you cite. Paper search needs `STOPHY_API_KEY`. See the [Quickstart](/quickstart).
+Find papers by title and abstract, then read open PDFs for the notes you cite. You end with one note per paper: its `id`, title, year and Markdown text. Paper search needs `STOPHY_API_KEY`. See the [Quickstart](/quickstart).
 
-## 1. Search for papers
-
-This request asks for up to 3 papers from 2024 on, newest first.
+<Steps>
+<Step title="Search for papers">
+This request asks for 3 papers from 2024 on, newest first.
 
 ```bash
 curl -X POST https://api.stophy.dev/v1/search/research/papers \
@@ -17,9 +17,8 @@ curl -X POST https://api.stophy.dev/v1/search/research/papers \
 ```
 
 `results` holds papers with `paperId`, `primaryId` (the best outside ID), `title`, `abstract`, `authors`, `year`, `venue`, `citedByCount` and `openAccessUrl`. The index can return a paper with no abstract, so do not rely on it for claims. `openAccessUrl` may be a PDF or a landing page. Keep the papers whose link ends in `.pdf` or points at `arxiv.org/pdf`. See [Papers](/search/papers) for options.
-
-## 2. Read a paper
-
+</Step>
+<Step title="Read a paper">
 Scrape reads a direct PDF link as Markdown. This request reads the first 2 pages and cuts the text at 2,000 characters.
 
 ```bash
@@ -46,10 +45,11 @@ curl -X POST https://api.stophy.dev/v1/scrape \
 ```
 
 `totalPages` is the pages in the file. Send the same request with `"offset": 1969` to read on, a larger `maxPages` for more pages, and `pageMarkers: true` to see where each page starts. A PDF that comes back empty may need `"mode": "ocr"` in the PDF options. See [PDFs and documents](/scrape/pdfs-and-documents).
-
-## 3. Read every paper
-
-Repeat step 2 for each result with a direct PDF link. Keep the paper's `primaryId` as `id`, with its title, year and Markdown as `text`. Hand each note to a model with the instruction to quote only from `text` and cite `id`. For a paper you hold as a file, [Parse](/parse/overview) gives the same Markdown from an upload.
+</Step>
+<Step title="Read every paper">
+Repeat the read for each result with a direct PDF link. Keep the paper's `primaryId` as `id`, with its title, year and Markdown as `text`. Hand each note to a model with the instruction to quote only from `text` and cite `id`. For a paper you hold as a file, [Parse](/parse/overview) gives the same Markdown from an upload.
+</Step>
+</Steps>
 
 ## Check it
 
@@ -58,4 +58,16 @@ Repeat step 2 for each result with a direct PDF link. Keep the paper's `primaryI
 - Read on with `nextOffset` when the answer needs the methods or results.
 - Every claim in your summary is a quote you can find in `text`. Check three.
 
-See [Pricing](/account/pricing) for search and PDF read costs. To read one paper by id, see [Papers](/search/papers).
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Papers" icon="book" href="/search/papers">
+    Search options, and how to read one paper by id.
+  </Card>
+  <Card title="Parse" icon="file-pdf" href="/parse/overview">
+    Read a paper you hold as a file.
+  </Card>
+  <Card title="Pricing" icon="gauge" href="/account/pricing">
+    What paper search and PDF reads cost.
+  </Card>
+</CardGroup>

@@ -3,7 +3,13 @@ title: "Agent"
 description: "Give a task in plain words and the agent searches, reads pages and fills your fields, with the quote behind each value. You set the most a run may spend."
 ---
 
-Agent finds the pages for you. If you already know the pages, use [Extract](/extract/overview). It answers at once with an `id`, and you read the answer with `GET /v1/agent/{id}`. It needs an API key. See the [Quickstart](/quickstart).
+Agent takes a task in plain words, finds the pages, and fills your fields with the quote behind each value.
+
+Use it to:
+
+- Answer a question when you do not know which pages hold it
+- Fill a schema from the web, with a source for each value
+- Cap what a run may spend
 
 <CodeGroup>
 ```bash cURL
@@ -77,11 +83,28 @@ run_id = response.json()["id"]
 ```
 </CodeGroup>
 
-The start call is free and returns `id`, `url`, `threadId` and `threadTurn` (1 for a first question). Poll `GET /v1/agent/{id}` every few seconds while `status` is `processing`:
+```json Response
+{
+  "success": true,
+  "id": "9f985447-7b84-48b9-9153-cd0d7583aafa",
+  "url": "https://api.stophy.dev/v1/agent/9f985447-7b84-48b9-9153-cd0d7583aafa",
+  "threadId": "9f985447-7b84-48b9-9153-cd0d7583aafa",
+  "threadTurn": 1
+}
+```
+
+Starting a run is free. Read the answer with `GET /v1/agent/{id}`. Agent needs an API key, see [Get credentials](/get-credentials).
+
+<Note>
+`prompt` is 1 to 10,000 characters. `effort` is `high` and `maxCost` is 5 dollars by default. `schema` is a JSON Schema of up to 100 top-level fields and 32 KB, with keywords on [Extract](/extract/overview#schema). Runs, threads, traces and snapshots are kept 24 hours, then `404 notFound`. You read only your own.
+</Note>
+
+## Read the answer
+
+Poll `GET /v1/agent/{id}` every few seconds while `status` is `processing`.
 
 ```json
 {
-  "success": true,
   "status": "completed",
   "data": { "module": "bun:sqlite" },
   "sources": {
@@ -90,61 +113,52 @@ The start call is free and returns `id`, `url`, `threadId` and `threadTurn` (1 f
       "quote": "To use it, import from the built-in bun:sqlite module."
     }
   },
-  "stoppedBy": "done",
-  "expiresAt": "2026-11-18T18:10:05.379Z"
+  "stoppedBy": "done"
 }
 ```
 
-`transactionModes` is missing: the agent did not find it in one round, so the field is left out.
+The fields are in `data`. `sources` has the `url` and the exact `quote` for each, and `includeSources: false` leaves it out. `transactionModes` is missing: the agent did not find it in one round, so the field is left out.
 
-## Run fields
+<Accordion title="Every field of a run">
 
 | Field | Holds |
 | --- | --- |
 | `status` | `processing` while queued or working, `completed` with an answer, `failed` without one or when stopped. |
 | `queuePosition` | Where the run waits, while queued. |
 | `data`, `confidence` | The fields found, and 0 to 1 for each. A field not found is left out. A completed run with nothing found has an empty `data`. |
-| `sources` | For each field, the `url` and the exact `quote`. Absent with `includeSources: false`. |
 | `stoppedBy` | `done`, `rounds` or `maxCost`. |
-| `stopReason`, `partial`, `partialSchemaValid` | With `budget_exhausted`: what the run found before the cap, and whether it fills your schema. |
-| `message` | The reply to a `chat` follow-up. |
 | `error` | Why a run failed. |
 | `steps` | Each step: `n`, `action`, `detail`, `costUsd`. |
 | `skipped` | Pages the run could not read, each with `url` and `error`. |
 | `model`, `mode`, `effort` | What the run used. |
 | `threadId`, `threadTurn` | The thread and the turn in it. |
-| `costUsd` | The cost so far. |
-| `createdAt`, `completedAt`, `expiresAt` | Run times. |
+| `costUsd`, `createdAt`, `completedAt`, `expiresAt` | The cost so far, and run times. |
 
-## Request fields
+</Accordion>
 
-| Field | Default | Effect |
-| --- | --- | --- |
-| `prompt` | none | Required. What to find, 1 to 10,000 characters. |
-| `schema` | none | The fields to fill, as a JSON Schema. Up to 100 top-level fields and 32 KB. Keywords are on [Extract](/extract/overview#schema). |
-| `urls` | none | Up to 20 start pages. An address with `*`, such as `https://qdrant.tech/blog/*`, expands from the site's page list to at most 10 pages. With no `urls` the agent searches the web. |
-| `effort` | `high` | Search-and-read rounds: `low` 1, `medium` 2, `high` 3. |
-| `maxCost` | `5` | The most the run may spend, in dollars. See [Pricing](/account/pricing). |
-| `strictConstrainToURLs` | `false` | Read only the pages in `urls`, in one round, with no searching. Needs `urls`, or a thread that has them. |
-| `mode` | `extract` | `chat` lets a follow-up that needs no new data get a short reply in `message`. Needs `threadId`. |
-| `threadId` | none | Ask a follow-up in the same thread. |
-| `includeSources` | `true` | Send `false` to leave `sources` out. |
-| `location` | none | `{ "country": "DE" }` searches and reads as from that country. |
-| `safe` | `false` | Hide explicit results from the run's web searches. Pages in `urls` and pages the agent opens are not filtered. |
-| `model` | `stophy` | Any name up to 100 characters. Every name runs the same agent, and the name comes back. |
-| `zeroDataRetention` | `false` | Keep nothing, held 1 hour at most. Not with `threadId`. See [Zero data retention](/production/zero-data-retention). |
-| `auditMetadata` | none | `{ "username": "..." }`, kept with the run and returned by the status call. |
-| `webhook` | none | Events `started`, `page`, `action`, `completed`, `failed`, `cancelled`. See [Webhooks](/webhooks). |
+## Start from pages you name
+
+`urls` takes up to 20 start pages. An address with `*`, such as `https://qdrant.tech/blog/*`, expands from the site's page list to at most 10 pages. With no `urls` the agent searches the web. To read pages you already know with no search, use [Extract](/extract/overview).
+
+```json
+"strictConstrainToURLs": true
+```
+
+This reads only the pages in `urls`, in one round, with no searching. It needs `urls`, or a thread that has them.
 
 ## Cap what a run spends
 
-Every step is checked against what is left before it runs, so a run never goes over `maxCost`, and what it spent before it stopped is charged. A run that cannot answer inside the cap ends with `status: "failed"`, `stopReason: "budget_exhausted"` and what it found in `partial`. If the cap cannot cover the first step, `steps` is empty and the run is free. For price, see [Pricing](/account/pricing).
+`maxCost` is the most a run may spend, in dollars. `effort` sets the rounds: `low` 1, `medium` 2, `high` 3. Each step is checked against what is left before it runs, so a run never goes over. What it spent before it stopped is charged.
+
+A run that cannot answer inside the cap ends with `status: "failed"`, `stopReason: "budget_exhausted"` and what it found in `partial`. `partialSchemaValid` says whether that fills your schema. If the cap cannot cover the first step, `steps` is empty and the run is free. For prices, see [Pricing](/account/pricing).
 
 ## Follow up in a thread
 
-Send `threadId` with a new `prompt` to `POST /v1/agent`. The run sees your earlier question and answer. `urls`, `schema`, `effort`, `mode`, `location` and `safe` carry over unless you send new ones. A follow-up is a new run with its own `id`, the same `threadId` and the next `threadTurn`. With `"mode": "chat"`, a follow-up the earlier answer cannot support reads the pages again.
+Send `threadId` with a new `prompt`. The run sees your earlier question and answer, and `urls`, `schema`, `effort`, `mode`, `location` and `safe` carry over unless you send new ones. It is a new run with its own `id`, the same `threadId` and the next `threadTurn`.
 
-`GET /v1/agent/threads/{threadId}` returns every turn, oldest first, with inputs, times and `costUsd`. Add `includeData=true` for each finished run's `data`. A thread `status` is `running` or `idle`. A run's `status` there is `processing`, `succeeded`, `failed`, `cancelled` or `budget_exhausted`.
+With `"mode": "chat"` and a `threadId`, a follow-up that needs no new data gets a short reply in `message`. One the earlier answer cannot support reads the pages again.
+
+`GET /v1/agent/threads/{threadId}` returns every turn, oldest first, with inputs, times and `costUsd`. Add `includeData=true` for each finished run's `data`. A thread `status` is `running` or `idle`; a run's there is `processing`, `succeeded`, `failed`, `cancelled` or `budget_exhausted`.
 
 ## Manage runs
 
@@ -152,14 +166,39 @@ Send `threadId` with a new `prompt` to `POST /v1/agent`. The run sees your earli
 | --- | --- |
 | `GET /v1/agent` | Lists runs from the last 24 hours, newest first. `limit` 1 to 20 (default 20), `before` in unix milliseconds, and `next` for the next page. Rows have `id`, `createdAt`, `status`, `targetHint`, `options`, `origin`, under `agents`. |
 | `DELETE /v1/agent/{id}` | Stops a working run, keeps what it read, and charges what it spent. The answer has `status: "cancelled"`. A run that already ended returns `409 jobFinished`. |
-| `GET /v1/agent/{id}/trace` | Every step in order as `events`. Order them by `producerSequence`. A tool step has `tool_call.started` and `tool_call.finished`, with `result.costUsd`. A page it could not read is `error.occurred`. `run.finished` has an `outcome`: `succeeded`, `failed`, `cancelled` or `budget_exhausted`. |
+| `GET /v1/agent/{id}/trace` | Every step as `events`, ordered by `producerSequence`. A tool step has `tool_call.started` and `tool_call.finished`, with `result.costUsd`. A page it could not read is `error.occurred`. `run.finished` has an `outcome`: `succeeded`, `failed`, `cancelled` or `budget_exhausted`. |
 | `GET /v1/agent/{id}/snapshots/{snapshotId}` | The answer after a round, with `snapshotId` `round-1`, `round-2`, `round-3`. `snapshotData` is the object, `snapshot` the same as a JSON string. |
 
-Every read takes `maxTextLength`, a query parameter that cuts each text value in the response to that many characters.
+Every read takes `maxTextLength`, the length to cut each text value to.
 
-## Limits and errors
+## More options
 
-Codes are on [Errors](/api-reference/errors).
+| Field | Default | What it does |
+| --- | --- | --- |
+| `mode` | `extract` | `chat` lets a follow-up get a short reply. See [Follow up in a thread](#follow-up-in-a-thread). |
+| `location` | none | `{ "country": "DE" }` searches and reads as from that country. |
+| `safe` | `false` | Hides explicit results from the run's web searches. Pages in `urls` and pages the agent opens are not filtered. |
+| `model` | `stophy` | Any name up to 100 characters. Every name runs the same agent, and the name comes back. |
+| `zeroDataRetention` | `false` | Keeps nothing, held 1 hour at most. Not with `threadId`. See [Zero data retention](/production/zero-data-retention). |
+| `auditMetadata` | none | `{ "username": "..." }`, kept with the run and returned by the status call. |
+| `webhook` | none | Events `started`, `page`, `action`, `completed`, `failed`, `cancelled`. See [Webhooks](/webhooks). |
 
-- Runs, threads, traces and snapshots are kept for 24 hours. After that, `404 notFound`. You can read only your own.
-- `400 invalidRequest`: `strictConstrainToURLs` with no `urls` and no thread that has them, or `zeroDataRetention` with `threadId`.
+## Errors
+
+| Code | Cause | Fix |
+| - | - | - |
+| `400 invalidRequest` | `strictConstrainToURLs` with no `urls` and no thread that has them | Send `urls` |
+| `400 invalidRequest` | `zeroDataRetention` with `threadId` | Leave out `threadId`, and `mode: "chat"` with it |
+
+Other codes are on [Errors](/api-reference/errors).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Extract" icon="table-list" href="/extract/overview">
+    Fill a schema from known pages.
+  </Card>
+  <Card title="Webhooks" icon="bell" href="/webhooks">
+    Get told when a run ends.
+  </Card>
+</CardGroup>

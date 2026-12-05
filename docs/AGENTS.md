@@ -6,12 +6,11 @@ Goal: short, exact, cheap to read. Same facts, fewer words. `bun scripts/tokens.
 
 ## Layout
 
-Four tabs, in `docs.json`:
+Three tabs, in `docs.json`:
 
-- Documentation: Get started, Web data (`scrape`, `map`, `crawl`, `search`, `extract`, `agent`, `parse`), Browser, Automation (`batches`, `monitors`, `webhooks`), Account and billing, Production. A product's overview is its group's root page. Merge a page into its overview before adding a new one.
+- Documentation: Get started, Endpoints (`search`, `scrape`, `map`, `crawl`, `batches`, `extract`, `agent`, `parse`), Browser, Monitor (`monitors`, `webhooks`), Plans and billing, Production. An endpoint's overview is its group's root page. Merge a page into its overview before adding a new one.
 - API Reference: `api-reference/{introduction,errors}` (hand-written) and `api-reference/endpoint/*` (generated), one page per operation in the live OpenAPI document.
-- Recipes: `recipes/*`, one goal per page, numbered steps with code.
-- Integrations: `integrations/llm-sdks`.
+- Guides: `recipes/*`, one goal per page with numbered steps and code, and `integrations/*`.
 
 One home per fact. Link, never restate:
 

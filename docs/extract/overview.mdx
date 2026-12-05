@@ -5,6 +5,12 @@ description: "Get the fields you name from up to 25 pages as JSON. Each value is
 
 Extract reads the pages you name and fills your JSON Schema with the values they state.
 
+Use it to:
+
+- Pull the same fields from a list of pages
+- Get values checked against the page text, with a score for each
+- Fill a typed object from a Pydantic or zod schema
+
 <CodeGroup>
 ```bash cURL
 ID=$(curl -s -X POST https://api.stophy.dev/v1/extract \
@@ -54,9 +60,7 @@ print(result["data"])
 ```
 </CodeGroup>
 
-`POST /v1/extract` answers once the fields are filled, with an `id` and the `invalidURLs` it skipped. Send up to 25 `urls`. Each page is read up to 50,000 characters, and all pages together up to 150,000. The call can take `timeout` (30 seconds by default) plus 45 seconds, so set your client timeout above that.
-
-```json
+```json Response
 {
   "success": true,
   "status": "completed",
@@ -66,28 +70,19 @@ print(result["data"])
 }
 ```
 
-The fields are in `data`. `pricePerMonth` is left out because the page does not state it. `confidence` scores each field from 0 to 1, and `warning` names pages that were skipped or cut. `GET /v1/extract/{id}` is free and returns your result for 24 hours, or 1 hour with `zeroDataRetention`.
+`POST /v1/extract` answers once the fields are filled, with an `id` and the `invalidURLs` it skipped. `GET /v1/extract/{id}` returns the result above. The fields are in `data`. `pricePerMonth` is left out because the page does not state it. `confidence` scores each field from 0 to 1, and `warning` names pages that were skipped or cut.
 
-## Request fields
+<Note>
+Send up to 25 `urls`. Each page is read up to 50,000 characters, and all pages together up to 150,000. The call can take `timeout` (30 seconds by default) plus 45 seconds, so set your client timeout above that. `GET /v1/extract/{id}` is free and returns your result for 24 hours, or 1 hour with `zeroDataRetention`.
+</Note>
 
-Send a `schema`, a `prompt`, or both. With only a `prompt`, the model names up to 20 camelCase fields.
+## Describe the fields
 
-| Field | Default | What it does |
-| --- | --- | --- |
-| `urls` | none | Up to 25 pages, filled into one answer. An address ending in `/*` reads the pages under it, found through the sitemap. Leave it out and send a `prompt` to search the web. |
-| `schema` | none | A JSON Schema with `properties`. See [Schema](#schema). |
-| `prompt`, `systemPrompt` | none | What to pull, and standing rules such as units or date format, each up to 10,000 characters. |
-| `showSources` | `false` | Add `sources`: the URLs that state each field. |
-| `timeout` | `30000` | Milliseconds to read the pages, 1,000 to 300,000. A page not read in time is skipped, named in `warning`, and not charged. |
-| `enableWebSearch` | `false` | Also search for your `prompt` and read up to 3 more pages. |
-| `allowExternalLinks` | `false` | Also read up to 5 linked pages on other sites. |
-| `ignoreSitemap`, `includeSubdomains`, `limit` | `false`, `true`, none | For a `/*` address: find pages by links, read subdomains, read at most `limit` pages. |
-| `scrapeOptions` | none | How each page is read, with the options of [Scrape](/scrape/overview). |
-| `ignoreInvalidURLs` | `true` | `false` refuses the call when an address is not a public page. |
-| `zeroDataRetention` | `false` | Keep nothing from the call. See [Zero data retention](/production/zero-data-retention). |
-| `webhook` | none | An address, or an object with `url`, `events`, `headers` and `metadata`, called once with `completed` or `failed`. See [Webhooks](/webhooks). |
+Send a `schema`, a `prompt`, or both. With only a `prompt`, the model names up to 20 camelCase fields. `prompt` says what to pull and `systemPrompt` sets standing rules such as units or date format, each up to 10,000 characters.
 
-`agent` is accepted and ignored. To click through a site, use [Agent](/agent/overview).
+```json
+"prompt": "The module to import", "systemPrompt": "Write dates as YYYY-MM-DD"
+```
 
 ## Schema
 
@@ -102,6 +97,48 @@ Pydantic `model_json_schema()` and zod `toJSONSchema()` output work as they are,
 | `description` | Tells the model what a field means. |
 | `required` | Read, but a field the page does not state is still left out. Parse `data` as partial: `Schema.partial().parse(data)` in zod, defaults on every Pydantic field. |
 
+## Read every page under a path
+
+End an address with `/*` to read the pages under it, found through the sitemap.
+
+```json
+"urls": ["https://bun.com/docs/*"], "limit": 10
+```
+
+`limit` is the most pages to read. `ignoreSitemap: true` finds pages by links instead. `includeSubdomains` is `true` by default.
+
+## Search the web for pages
+
+Leave out `urls` and send a `prompt`. With `urls`, `enableWebSearch: true` also searches for your `prompt` and reads up to 3 more pages, and `allowExternalLinks: true` reads up to 5 linked pages on other sites.
+
+## Show where each value came from
+
+`showSources: true` adds `sources`: the URLs that state each field.
+
+## Choose how pages are read
+
+`scrapeOptions` takes the options of [Scrape](/scrape/overview).
+
+```json
+"scrapeOptions": { "location": { "country": "DE" } }
+```
+
+`timeout` is the time to read the pages, 1,000 to 300,000 milliseconds. A page not read in time is skipped, named in `warning`, and not charged. `ignoreInvalidURLs` is `true` by default and skips addresses that are not public pages. `false` refuses the call when one is not.
+
+## Get told when it ends
+
+`webhook` takes an address, or an object with `url`, `events`, `headers` and `metadata`. It is called once with `completed` or `failed`. See [Webhooks](/webhooks).
+
+## Keep nothing from a call
+
+`zeroDataRetention: true` keeps nothing. See [Zero data retention](/production/zero-data-retention).
+
+## Considerations
+
+- Extract reads the pages you name. To find the pages and click through a site, use [Agent](/agent/overview). The field `agent` is accepted and ignored.
+- For one page in a scrape call, use the [JSON format](/scrape/json).
+- A failed call, and one that finds none of your fields, is free.
+
 ## Errors
 
 | Code | Cause | Fix |
@@ -109,10 +146,21 @@ Pydantic `model_json_schema()` and zod `toJSONSchema()` output work as they are,
 | `400 invalidRequest` | More than 25 `urls`, no `schema` and no `prompt`, no public page in `urls`, no `properties`, or a schema over a limit. | Fix what `error` names. |
 | `notFound`, `siteNotRead`, `sourceTimeout` | No page could be read. The answer has an `id`, and its result has `status: "failed"`, `error` and empty `data`. | Check the address, or raise `timeout`. |
 
-A failed call, and one that finds none of your fields, is free. Other codes are on [Errors](/api-reference/errors).
+Other codes are on [Errors](/api-reference/errors).
 
-## Next
+## Next steps
 
-- [JSON format](/scrape/json): the same fields from one page in a scrape call.
-- [Agent](/agent/overview): navigate a site to find the answer.
-- [Batches](/batches/overview): scrape a list of pages in one job.
+<CardGroup cols={2}>
+  <Card title="Agent" icon="robot" href="/agent/overview">
+    Find the pages and click through a site to the answer.
+  </Card>
+  <Card title="JSON" icon="brackets-curly" href="/scrape/json">
+    Get the same fields from one page in a scrape call.
+  </Card>
+  <Card title="Batch scrape" icon="layer-group" href="/batches/overview">
+    Scrape a list of pages in one job.
+  </Card>
+  <Card title="Webhooks" icon="bell" href="/webhooks">
+    Get told when a job ends.
+  </Card>
+</CardGroup>

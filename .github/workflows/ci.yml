@@ -44,14 +44,19 @@ jobs:
               - 'cli/README.md'
               - 'cli/LICENSE'
             rust:
-              - '**'
+              - 'crates/**'
+              - 'cli/**'
+              - '.cargo/**'
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'sdk/openapi.json'
+              - 'sdk/test/typescript/windows-installer.ps1'
+              - '.github/workflows/ci.yml'
               - '!**/*.md'
               - '!**/*.mdx'
               - '!**/*.txt'
               - '!**/LICENSE'
               - '!LICENSE'
-              - '!**/*.ts'
-              - '!**/*.tsx'
 
   lint:
     name: Lint and format
@@ -176,6 +181,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo +stable fmt --all --check
       - run: python3 crates/stophy/generate.py --check
       - run: cargo +stable clippy --locked --workspace --all-targets -- -D warnings
@@ -184,7 +192,7 @@ jobs:
   cli-binary:
     name: CLI binary (${{ matrix.platform }})
     needs: changes
-    if: github.event_name == 'pull_request' && needs.changes.outputs.rust == 'true'
+    if: needs.changes.outputs.rust == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -235,6 +243,9 @@ jobs:
           fi
           if [[ "$RUNNER_OS" == Linux ]]; then sudo apt-get update -qq && sudo apt-get install -y musl-tools; fi
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Build Stophy
         shell: bash
         run: dist build --artifacts=local --target "$NATIVE_TARGET"

@@ -5,6 +5,12 @@ description: "Watch pages, a site section or a search on a schedule. Each change
 
 A monitor checks your targets on a schedule and records what changed.
 
+Use it to:
+
+- Be told when a page's text or fields change, with the diff
+- Find pages that appear under a site section
+- Get new search results for a topic
+
 <CodeGroup>
 ```bash cURL
 curl -X POST https://api.stophy.dev/v1/monitor \
@@ -51,9 +57,7 @@ print(data["id"], data["nextRunAt"])
 ```
 </CodeGroup>
 
-`name`, `targets` and `schedule` are required. Creating is free, but every check bills for each page it reads until you pause or delete the monitor. See [Pricing](/account/pricing).
-
-```json
+```json Response
 {
   "success": true,
   "data": {
@@ -68,6 +72,12 @@ print(data["id"], data["nextRunAt"])
 ```
 
 The monitor is in `data`. The first check starts at once: page targets record a baseline and report no change, and a search target can report results. To be told about changes, add a [`webhook`](/monitors/checks-and-changes#webhooks).
+
+<Warning>
+`name`, `targets` and `schedule` are required. Creating is free, but every check bills for each page it reads until you pause or delete the monitor. See [Pricing](/account/pricing).
+</Warning>
+
+## Read a monitor
 
 | Field | Holds |
 | --- | --- |
@@ -140,6 +150,11 @@ Checks of one monitor never overlap: a check that falls due while the last one r
 
 `GET /v1/monitor/usage` totals what checks cost per monitor, highest first, including deleted ones (`deleted: true`). Send `from` and `to` as an ISO date or time, with `to` excluded and at most 366 days between them. The default is the last 30 days.
 
+## Considerations
+
+- A monitor always reads live and keeps a snapshot to compare, so it refuses `zeroDataRetention`. See [Zero data retention](/production/zero-data-retention).
+- To read a page once, use [Scrape](/scrape/overview). To read a list of URLs once, use [Batch scrape](/batches/overview).
+
 ## Errors
 
 Each `error` below is `400 invalidRequest` unless its code says otherwise. A failed call is free.
@@ -156,8 +171,19 @@ Each `error` below is `400 invalidRequest` unless its code says otherwise. A fai
 
 Other codes are on [Errors](/api-reference/errors). Target and webhook errors are on [Targets](/monitors/targets#limits-and-errors) and [Checks, changes and webhooks](/monitors/checks-and-changes#limits-and-errors).
 
-## Next
+## Next steps
 
-- [Targets](/monitors/targets): watch a site section or a search.
-- [Checks, changes and webhooks](/monitors/checks-and-changes): read diffs.
-- [Website change digest](/recipes/website-change-digest): a recipe.
+<CardGroup cols={2}>
+  <Card title="Targets" icon="bullseye" href="/monitors/targets">
+    Watch a site section or a search, and add a goal.
+  </Card>
+  <Card title="Checks, changes and webhooks" icon="bell" href="/monitors/checks-and-changes">
+    Read each diff, or get it by webhook or email.
+  </Card>
+  <Card title="Webhooks" icon="paper-plane" href="/webhooks">
+    Verify signatures and replay missed deliveries.
+  </Card>
+  <Card title="Website change digest" icon="book" href="/recipes/website-change-digest">
+    A recipe that turns changes into a digest.
+  </Card>
+</CardGroup>

@@ -2,6 +2,7 @@
 title: "Stophy API documentation"
 sidebarTitle: "Introduction"
 description: "Stophy is one API to search the web, read any page as Markdown or JSON, crawl a site, pull fields from pages and drive a cloud browser."
+icon: "house"
 ---
 
 Search, read, and act on the web. Send a URL or a query to one API and get Markdown, JSON or a finished task back. A failed call costs nothing.
@@ -31,11 +32,12 @@ stophy = Stophy()
 result = stophy.scrape(url="https://example.com", formats=["markdown"])
 print(result["data"]["markdown"])
 ```
+```bash CLI
+stophy scrape https://example.com
+```
 </CodeGroup>
 
-The page text is in `data.markdown`. `data.metadata` has the title, the site's status code and `costUsd`, what the call cost.
-
-```json
+```json Response
 {
   "success": true,
   "data": {
@@ -45,38 +47,72 @@ The page text is in `data.markdown`. `data.metadata` has the title, the site's s
 }
 ```
 
-## Other ways to start
+The page text is in `data.markdown`. `data.metadata` has the title, the site's status code and `costUsd`, what the call cost.
 
-| You want | Start here |
-| - | - |
-| Your coding agent to sign up and set it up | [Agent quickstart](/agent-quickstart) |
-| Stophy tools in Claude, Codex, Cursor or another MCP client | [MCP server](/install-mcp) |
-| Commands in a terminal or CI | [CLI](/install-cli) |
-| Your coding agent to pick the right call | [Skills](/install-skill) |
+## Use Stophy from your agent
+
+<CardGroup cols={2}>
+  <Card title="Agent quickstart" icon="robot" href="/agent-quickstart">
+    Your coding agent signs up and sets Stophy up.
+  </Card>
+  <Card title="MCP server" icon="plug" href="/install-mcp">
+    Stophy tools in Claude, Codex, Cursor or another MCP client.
+  </Card>
+  <Card title="Skills" icon="wand-magic-sparkles" href="/install-skill">
+    Your coding agent picks the right call.
+  </Card>
+  <Card title="CLI" icon="terminal" href="/install-cli">
+    Commands in a terminal or CI.
+  </Card>
+</CardGroup>
 
 Agents can read [llms.txt](https://docs.stophy.dev/llms.txt) for the page index or [llms-full.txt](https://docs.stophy.dev/llms-full.txt) for every page. Any page is Markdown at its URL plus `.md`.
 
 ## Choose an API
 
-Crawl follows links from one URL to find pages. A batch reads a list of URLs you already have. Extract reads the pages you name. Agent finds the pages itself.
+<CardGroup cols={2}>
+  <Card title="Search" icon="magnifying-glass" href="/search/overview">
+    A query in, ranked web, news, image, video or research results out.
+  </Card>
+  <Card title="Scrape" icon="file-lines" href="/scrape/overview">
+    A URL in, the page as Markdown, links or JSON out.
+  </Card>
+  <Card title="Pre-built parsers" icon="brackets-curly" href="/scrape/prebuilt-parsers">
+    A video, listing or profile URL in, the site's own data as JSON out.
+  </Card>
+  <Card title="Map" icon="sitemap" href="/map/overview">
+    A site in, every URL on it out.
+  </Card>
+  <Card title="Crawl" icon="spider" href="/crawl/overview">
+    A site in, the content of its pages out.
+  </Card>
+  <Card title="Batch scrape" icon="layer-group" href="/batches/overview">
+    A list of URLs in, their content out, as a background job.
+  </Card>
+  <Card title="Extract" icon="table-list" href="/extract/overview">
+    Pages and the fields you want in, values checked against the page out.
+  </Card>
+  <Card title="Agent" icon="list-check" href="/agent/overview">
+    A task in plain words in, an answer with a quote for each field out.
+  </Card>
+  <Card title="Parse" icon="file-pdf" href="/parse/overview">
+    A PDF, Word, Excel or PowerPoint file in, its text as Markdown out.
+  </Card>
+  <Card title="Browser" icon="window-maximize" href="/browser/overview">
+    A cloud browser you control, for clicks, logins and forms.
+  </Card>
+  <Card title="Browser tasks" icon="keyboard" href="/browser/tasks">
+    A site with a search box or a form in, what the form returns out.
+  </Card>
+  <Card title="Monitors" icon="bell" href="/monitors/overview">
+    A page that changes in, a record of each change out.
+  </Card>
+</CardGroup>
 
-| You have | You want | Use |
-| - | - | - |
-| A URL | The page as Markdown, links, a screenshot or JSON | [Scrape](/scrape/overview) |
-| A URL on a site with its own data | A video, listing or profile as JSON | [Scrape with a parser](/scrape/prebuilt-parsers) |
-| A site | Every URL on it | [Map](/map/overview) |
-| A site | The content of its pages | [Crawl](/crawl/overview) |
-| A list of URLs | Their content, as a background job | [Batches](/batches/overview) |
-| A query | Ranked web, news, image, video or research results | [Search](/search/overview) |
-| Pages and the fields you want | The values, each checked against the page | [Extract](/extract/overview) |
-| A task in plain words | An answer with a quote for each field | [Agent](/agent/overview) |
-| A PDF, Word, Excel or PowerPoint file | Its text as Markdown | [Parse](/parse/overview) |
-| A site that needs clicks or a login | A browser you control | [Browser sessions](/browser/overview) |
-| A site with a search box or a form | What the form returns | [Browser tasks](/browser/tasks) |
-| A page that changes | A record of each change | [Monitors](/monitors/overview) |
+Crawl follows links from one URL to find pages. Batch scrape reads a list of URLs you already have. Extract reads the pages you name. Agent finds the pages itself.
 
-## Next
+## Before you ship
 
-- [Pricing](/account/pricing) and [Rate limits](/production/rate-limits) before you ship.
+- [Pricing](/account/pricing) and [Rate limits](/production/rate-limits).
 - [Errors](/api-reference/errors): every code and its fix.
 - [API reference](/api-reference/introduction) for every field.

@@ -4,46 +4,66 @@ sidebarTitle: "Summary and answers"
 description: "Get a summary, the passages that match a query, or one answer from a page instead of all its text. Each is a scrape format with its own limits."
 ---
 
-Use these three formats when you need less than the full text. They read the page's Markdown after [content filtering](/scrape/content-filtering), and with `redactPII` they read the redacted text. This request asks for all three:
+Use these three formats when you need less than the full text. They read the page's Markdown after [content filtering](/scrape/content-filtering), and with `redactPII` they read the redacted text.
+
+## Get a summary
 
 ```bash
 curl -X POST https://api.stophy.dev/v1/scrape \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "url": "https://bun.com/docs/runtime/bunfig",
-    "formats": [
-      "summary",
-      { "type": "highlights", "query": "global config file location", "count": 3 },
-      { "type": "question", "question": "What is the name of the configuration file?" }
-    ]
+    "formats": ["summary"]
   }'
 ```
 
-```json
+```json Response
 {
   "success": true,
   "data": {
-    "summary": "The page documents Bun's optional bunfig.toml file, which configures runtime, testing and package manager behavior. …",
-    "highlights": "Set it in the global `.bunfig.toml` (see Global vs. local) or in a file passed with `--config`. …\n\nWhen `XDG_CONFIG_HOME` is set to an absolute path, Bun reads the file there. …",
-    "answer": "bunfig.toml"
+    "summary": "The page documents Bun’s optional bunfig.toml configuration file, including where local and global files are read and how local settings and CLI flags take precedence. …"
   }
 }
 ```
 
-| Format | Field in `data` | Send |
-| - | - | - |
-| `summary` | `summary`, a string | `"summary"` |
-| `highlights` | `highlights`, one Markdown string with passages separated by a blank line | `type`, `query` (1 to 10,000 characters, required), `count` (1 to 20, default `5`, best first) |
-| `question` | `answer`, one to four sentences | `type`, `question` (1 to 10,000 characters, required) |
+`summary` is a string in `data.summary`. It reads the first 50,000 characters of the Markdown, so a longer page is summarized from its start. A PDF can be summarized.
 
-- `summary` and `question` read the first 50,000 characters of the Markdown. `summary` of a longer page covers its start.
-- `highlights` with no matching text returns `""`. A `highlights` or `question` object without its `query` or `question` returns `400 invalidRequest`.
+When no summary can be made, the call returns `503 sourceUnavailable`. Retry after a few seconds.
+
+## Ask one question
+
+```json
+"formats": [{ "type": "question", "question": "What is the name of the configuration file?" }]
+```
+
+```json
+"answer": "The configuration file is named `bunfig.toml`."
+```
+
+`question` is required, 1 to 10,000 characters. The answer is one to four sentences in `data.answer`. It reads the first 50,000 characters of the Markdown, and its text comes from the format object only.
+
+- A `question` object without its `question` returns `400 invalidRequest`.
 - When the page does not state an answer, `answer` is left out of `data` and `data.warning` says `The page does not state an answer to the question.` Check that `answer` is there before you use it.
-- When no summary can be made, the call returns `503 sourceUnavailable`. Retry after a few seconds.
-- Each `question` request answers one question. To ask several, send several requests or use [JSON](/scrape/json) with one field per question.
-- The `query` inside a `highlights` object is not the top-level `query` field, which shortens the Markdown of a long page. `question` takes its text from the format object only.
-- A PDF can be summarized.
+- Each request answers one question. To ask several, send several requests or use [JSON](/scrape/json) with one field per question.
 
-A fee applies to each of these when it returns something, and not when it comes back empty or fails. See [Pricing](/account/pricing).
+## Get the passages that match a query
 
-For fields your code reads by name, use [JSON](/scrape/json). To pull fields from many pages and check each against its page, use [Extract](/extract/overview).
+```json
+"formats": [{ "type": "highlights", "query": "global config file location", "count": 3 }]
+```
+
+`highlights` is one Markdown string in `data.highlights`, with passages separated by a blank line, best first.
+
+| Field | Default | Effect |
+| - | - | - |
+| `query` | none | Required, 1 to 10,000 characters. |
+| `count` | `5` | Passages to return, 1 to 20. |
+
+- `highlights` with no matching text returns `""`. A `highlights` object without its `query` returns `400 invalidRequest`.
+- The `query` inside a `highlights` object is not the top-level `query` field, which shortens the Markdown of a long page.
+
+## Considerations
+
+- A fee applies to each of these when it returns something, and not when it comes back empty or fails. See [Pricing](/account/pricing).
+- For fields your code reads by name, use [JSON](/scrape/json). To pull fields from a list of pages and check each against its page, use [Extract](/extract/overview).
