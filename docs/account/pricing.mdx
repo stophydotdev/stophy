@@ -38,7 +38,7 @@ Pay for what you call, in dollars. No plans, no subscription, no monthly minimum
 
 Starting a crawl, a batch or an agent run is free. You pay as pages and steps finish.
 
-`GET /v1/endpoints` lists the same prices: `costUsd` is the least a call can cost and `maxCostUsd` the most.
+The catalog in `/openapi.json` lists the same prices: `costUsd` is the least a call can cost and `maxCostUsd` the most.
 
 ## Scrape add-ons
 
@@ -139,7 +139,7 @@ Traffic adds to the time:
 
 ### Parsers
 
-A [parser](/scrape/prebuilt-parsers) costs $1 per 1,000 calls unless listed. `GET /v1/parsers` returns each `price`.
+A [parser](/scrape/prebuilt-parsers) costs $1 per 1,000 calls unless listed. The parser catalog in `/openapi.json` returns each `price`.
 
 | Parser | Price |
 | - | - |
@@ -175,7 +175,7 @@ The error body has `availableUsd` (your balance), `requiredUsd` (the most the ca
 
 - A call that fails, a page you cannot read, an extract that finds no field, and the page price of a 404 or 410. See [When you are charged](#when-you-are-charged).
 - Status, results, cancel and list calls for jobs and monitors, and webhook delivery reads.
-- Account calls: [limits, usage, history and logs](/account/usage), `GET /v1/endpoints`, `GET /v1/parsers`, `GET /v1/status`, sign-up and sign-in.
+- Account calls: [limits, usage, history and logs](/account/usage), `GET /openapi.json`, `GET /health`, sign-up and sign-in.
 - Creating, listing and reading browser profiles, extensions, network policies, recordings and replays. Only session time and traffic cost.
 - [Feedback](/production/agent-feedback). A bad rating refunds that call, up to $0.10 a day.
 
