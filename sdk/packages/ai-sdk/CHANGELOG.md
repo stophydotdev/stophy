@@ -1,5 +1,14 @@
 # @stophy/ai-sdk
 
+## 1.3.4
+
+### Patch Changes
+
+- Updated dependencies [a1bed5c]
+- Updated dependencies [9ca1579]
+- Updated dependencies [157ea1c]
+  - stophy@2.0.0
+
 ## 1.3.3
 
 ### Patch Changes

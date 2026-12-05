@@ -1,5 +1,16 @@
 # stophy
 
+## 2.0.0
+
+### Major Changes
+
+- a1bed5c: Use dollar amounts in API responses. Read what a call cost from `x-cost-usd` and handle `insufficientFunds` for a balance too low to cover the call.
+
+### Patch Changes
+
+- 9ca1579: Read endpoint and parser catalogs from OpenAPI.
+- 157ea1c: Remove `isTruncated` from scrape, parse, crawl and batch results. A cut page still has `nextOffset` and a `warning`.
+
 ## 1.5.0
 
 ### Minor Changes
