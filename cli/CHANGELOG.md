@@ -1,5 +1,15 @@
 # @stophy/cli
 
+## 2.3.0
+
+### Minor Changes
+
+- 6a9b826: Run the Stophy CLI and local MCP from one native binary. Discover site parsers with `stophy endpoints` and `stophy describe`.
+
+### Patch Changes
+
+- 157ea1c: Remove `isTruncated` from scrape, parse, crawl and batch results. A cut page still has `nextOffset` and a `warning`.
+
 ## 2.2.0
 
 ### Minor Changes
