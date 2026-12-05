@@ -109,7 +109,7 @@ Describe what you want in `prompt`, or send a JSON Schema in `schema`. The objec
 
 ## Read a long page in parts
 
-Set `maxChars` from 500 to 1,000,000 to cut the Markdown. When the cut happens, `data.isTruncated` is `true` and `data.nextOffset` says where to read on. Send the same call with `offset` set to it, and repeat until there is no `nextOffset`.
+Set `maxChars` from 500 to 1,000,000 to cut the Markdown. When the cut happens, `data.nextOffset` says where to read on. Send the same call with `offset` set to it, and repeat until there is no `nextOffset`.
 
 ## Read a page from another country
 

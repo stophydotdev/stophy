@@ -101,7 +101,7 @@ function errorsSection(op: Operation): string[] {
   return [
     "## Failed pages",
     "",
-    `Lists up to 1,000 failed pages with \`url\`, \`code\`, \`message\`, \`retryable\` and \`at\`. \`isTruncated\` is \`true\` when there are more. Retry a page when \`retryable\` is \`true\`. ${robots}`,
+    `Lists up to 1,000 failed pages with \`url\`, \`code\`, \`message\`, \`retryable\` and \`at\`. Retry a page when \`retryable\` is \`true\`. ${robots}`,
     "",
   ];
 }

@@ -304,7 +304,7 @@ export type ListEndpoints26Schema0 =
 export type IdempotencyKey = string;
 
 /**
- * Cut every text value in the response to this many characters. A value that was cut ends with …, and a page whose text was cut has isTruncated set to true. A screenshot is never cut. Leave it out to get the full text.
+ * Cut every text value in the response to this many characters. A value that was cut ends with …. A screenshot is never cut. Leave it out to get the full text.
  */
 export type MaxTextLength = number;
 
@@ -1347,7 +1347,7 @@ export type SearchData = {
        */
       zeroDataRetention?: boolean;
       /**
-       * Most characters of each page's markdown, 4,000 by default. A longer page comes back as the passages that match the query, in page order, with isTruncated true. The description is picked from the whole page either way.
+       * Most characters of each page's markdown, 4,000 by default. A longer page comes back as the passages that match the query, in page order. The description is picked from the whole page either way.
        */
       maxChars?: number;
     };
@@ -1361,7 +1361,7 @@ export type SearchData = {
   path?: never;
   query?: {
     /**
-     * Cut every text value in the response to this many characters. A value that was cut ends with …, and a page whose text was cut has isTruncated set to true. A screenshot is never cut. Leave it out to get the full text.
+     * Cut every text value in the response to this many characters. A value that was cut ends with …. A screenshot is never cut. Leave it out to get the full text.
      */
     maxTextLength?: number;
   };
@@ -1601,10 +1601,6 @@ export type SearchResponses = {
         description?: string;
         position: number;
         markdown?: string;
-        /**
-         * true when the page text is cut to scrapeOptions.maxChars, so markdown holds the passages that match the query. Scrape the url for the whole page.
-         */
-        isTruncated?: true;
         metadata?: {
           [key: string]: string | number | Array<string>;
         };
@@ -1839,10 +1835,6 @@ export type SearchResponses = {
         imageUrl?: string;
         position: number;
         markdown?: string;
-        /**
-         * true when the page text is cut to scrapeOptions.maxChars, so markdown holds the passages that match the query. Scrape the url for the whole page.
-         */
-        isTruncated?: true;
         metadata?: {
           [key: string]: string | number | Array<string>;
         };
@@ -2299,7 +2291,7 @@ export type ScrapeData = {
      */
     linkStyle?: "inline" | "numbered" | "none";
     /**
-     * Cut the markdown at this many characters; isTruncated says when that happened and nextOffset where to read on. With query, how much of the page to keep, 8000 by default.
+     * Cut the markdown at this many characters; nextOffset says where to read on. With query, how much of the page to keep, 8000 by default.
      */
     maxChars?: number;
     /**
@@ -2320,7 +2312,7 @@ export type ScrapeData = {
   path?: never;
   query?: {
     /**
-     * Cut every text value in the response to this many characters. A value that was cut ends with …, and a page whose text was cut has isTruncated set to true. A screenshot is never cut. Leave it out to get the full text.
+     * Cut every text value in the response to this many characters. A value that was cut ends with …. A screenshot is never cut. Leave it out to get the full text.
      */
     maxTextLength?: number;
   };
@@ -2361,7 +2353,6 @@ export type ScrapeResponses = {
       screenshot?: string;
       json?: ScrapeSchema0;
       highlights?: string;
-      isTruncated: boolean;
       nextOffset?: number;
       changeTracking?: {
         previousScrapeAt?: string;
@@ -2743,7 +2734,7 @@ export type ExtractData = {
   path?: never;
   query?: {
     /**
-     * Cut every text value in the response to this many characters. A value that was cut ends with …, and a page whose text was cut has isTruncated set to true. A screenshot is never cut. Leave it out to get the full text.
+     * Cut every text value in the response to this many characters. A value that was cut ends with …. A screenshot is never cut. Leave it out to get the full text.
      */
     maxTextLength?: number;
   };
@@ -2815,7 +2806,7 @@ export type BrowserTaskData = {
   path?: never;
   query?: {
     /**
-     * Cut every text value in the response to this many characters. A value that was cut ends with …, and a page whose text was cut has isTruncated set to true. A screenshot is never cut. Leave it out to get the full text.
+     * Cut every text value in the response to this many characters. A value that was cut ends with …. A screenshot is never cut. Leave it out to get the full text.
      */
     maxTextLength?: number;
   };
@@ -2871,7 +2862,7 @@ export type BrowserTaskStatusData = {
   path?: never;
   query?: {
     /**
-     * Cut every text value in the response to this many characters. A value that was cut ends with …, and a page whose text was cut has isTruncated set to true. A screenshot is never cut. Leave it out to get the full text.
+     * Cut every text value in the response to this many characters. A value that was cut ends with …. A screenshot is never cut. Leave it out to get the full text.
      */
     maxTextLength?: number;
   };
@@ -3066,7 +3057,7 @@ export type ParseData = {
      */
     filename?: string;
     /**
-     * Read at most this many PDF pages, sheets or slides; isTruncated says when the file had more. Pages of a PDF with no text layer are read from their picture, up to 20 of them, at $2.50 per 1,000 pages.
+     * Read at most this many PDF pages, sheets or slides. Pages of a PDF with no text layer are read from their picture, up to 20 of them, at $2.50 per 1,000 pages.
      */
     maxPages?: number;
     /**
@@ -3198,7 +3189,7 @@ export type ParseData = {
   path?: never;
   query?: {
     /**
-     * Cut every text value in the response to this many characters. A value that was cut ends with …, and a page whose text was cut has isTruncated set to true. A screenshot is never cut. Leave it out to get the full text.
+     * Cut every text value in the response to this many characters. A value that was cut ends with …. A screenshot is never cut. Leave it out to get the full text.
      */
     maxTextLength?: number;
   };
@@ -3319,7 +3310,7 @@ export type MapData = {
   path?: never;
   query?: {
     /**
-     * Cut every text value in the response to this many characters. A value that was cut ends with …, and a page whose text was cut has isTruncated set to true. A screenshot is never cut. Leave it out to get the full text.
+     * Cut every text value in the response to this many characters. A value that was cut ends with …. A screenshot is never cut. Leave it out to get the full text.
      */
     maxTextLength?: number;
   };
@@ -3828,7 +3819,7 @@ export type CrawlData = {
   path?: never;
   query?: {
     /**
-     * Cut every text value in the response to this many characters. A value that was cut ends with …, and a page whose text was cut has isTruncated set to true. A screenshot is never cut. Leave it out to get the full text.
+     * Cut every text value in the response to this many characters. A value that was cut ends with …. A screenshot is never cut. Leave it out to get the full text.
      */
     maxTextLength?: number;
   };
@@ -3870,7 +3861,7 @@ export type CrawlCancelData = {
   };
   query?: {
     /**
-     * Cut every text value in the response to this many characters. A value that was cut ends with …, and a page whose text was cut has isTruncated set to true. A screenshot is never cut. Leave it out to get the full text.
+     * Cut every text value in the response to this many characters. A value that was cut ends with …. A screenshot is never cut. Leave it out to get the full text.
      */
     maxTextLength?: number;
   };
@@ -3910,7 +3901,7 @@ export type CrawlStatusData = {
   };
   query?: {
     /**
-     * Cut every text value in the response to this many characters. A value that was cut ends with …, and a page whose text was cut has isTruncated set to true. A screenshot is never cut. Leave it out to get the full text.
+     * Cut every text value in the response to this many characters. A value that was cut ends with …. A screenshot is never cut. Leave it out to get the full text.
      */
     maxTextLength?: number;
     /**
@@ -3983,7 +3974,6 @@ export type CrawlStatusResponses = {
       screenshot?: string;
       json?: CrawlStatusSchema0;
       highlights?: string;
-      isTruncated: boolean;
       nextOffset?: number;
       changeTracking?: {
         previousScrapeAt?: string;
@@ -4455,7 +4445,7 @@ export type BatchScrapeData = {
      */
     linkStyle?: "inline" | "numbered" | "none";
     /**
-     * Cut the markdown at this many characters; isTruncated says when that happened and nextOffset where to read on. With query, how much of the page to keep, 8000 by default.
+     * Cut the markdown at this many characters; nextOffset says where to read on. With query, how much of the page to keep, 8000 by default.
      */
     maxChars?: number;
     /**
@@ -4472,7 +4462,7 @@ export type BatchScrapeData = {
   path?: never;
   query?: {
     /**
-     * Cut every text value in the response to this many characters. A value that was cut ends with …, and a page whose text was cut has isTruncated set to true. A screenshot is never cut. Leave it out to get the full text.
+     * Cut every text value in the response to this many characters. A value that was cut ends with …. A screenshot is never cut. Leave it out to get the full text.
      */
     maxTextLength?: number;
   };
@@ -4516,7 +4506,7 @@ export type BatchScrapeCancelData = {
   };
   query?: {
     /**
-     * Cut every text value in the response to this many characters. A value that was cut ends with …, and a page whose text was cut has isTruncated set to true. A screenshot is never cut. Leave it out to get the full text.
+     * Cut every text value in the response to this many characters. A value that was cut ends with …. A screenshot is never cut. Leave it out to get the full text.
      */
     maxTextLength?: number;
   };
@@ -4557,7 +4547,7 @@ export type BatchScrapeStatusData = {
   };
   query?: {
     /**
-     * Cut every text value in the response to this many characters. A value that was cut ends with …, and a page whose text was cut has isTruncated set to true. A screenshot is never cut. Leave it out to get the full text.
+     * Cut every text value in the response to this many characters. A value that was cut ends with …. A screenshot is never cut. Leave it out to get the full text.
      */
     maxTextLength?: number;
     /**
@@ -4630,7 +4620,6 @@ export type BatchScrapeStatusResponses = {
       screenshot?: string;
       json?: BatchScrapeStatusSchema0;
       highlights?: string;
-      isTruncated: boolean;
       nextOffset?: number;
       changeTracking?: {
         previousScrapeAt?: string;

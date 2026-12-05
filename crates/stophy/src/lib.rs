@@ -291,18 +291,14 @@ pub fn agent_answer(operation: &str, mut answer: Value) -> Value {
     }
     if matches!(operation, "scrape" | "parse")
         && let Some(data) = fields.get_mut("data").and_then(Value::as_object_mut)
+        && let Some(metadata) = data.get_mut("metadata").and_then(Value::as_object_mut)
     {
-        if data.get("isTruncated") == Some(&Value::Bool(false)) {
-            data.remove("isTruncated");
-        }
-        if let Some(metadata) = data.get_mut("metadata").and_then(Value::as_object_mut) {
-            metadata.retain(|key, value| {
-                matches!(key.as_str(), "title" | "sourceURL" | "url")
-                    && value.as_str().is_some_and(|value| !value.is_empty())
-            });
-            if metadata.is_empty() {
-                data.remove("metadata");
-            }
+        metadata.retain(|key, value| {
+            matches!(key.as_str(), "title" | "sourceURL" | "url")
+                && value.as_str().is_some_and(|value| !value.is_empty())
+        });
+        if metadata.is_empty() {
+            data.remove("metadata");
         }
     }
     if fields.len() == 1

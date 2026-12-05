@@ -15,7 +15,7 @@ Run this list top to bottom before you ship.
 
 - [ ] Check `success` before reading `data`. Handle missing optional fields and empty lists. An empty result is not a failure.
 - [ ] Keep any `warning` with the result. Do not store partial data as complete.
-- [ ] When `isTruncated` is `true`, read on with `nextOffset` where available. See [Content filtering](/scrape/content-filtering).
+- [ ] When the text was cut, send `nextOffset` as `offset` to read on. See [Content filtering](/scrape/content-filtering).
 - [ ] Log `x-cost-usd` and `X-Request-ID` to trace a request and its charge.
 - [ ] Send `maxAge: 0` when a scrape must be a new read. `metadata.cacheState` says whether you got a stored copy. See [Freshness and caching](/scrape/freshness-and-caching).
 - [ ] Ask for only the formats you need. Add `?maxTextLength=<characters>` to cut every text value in an answer. Longer text ends with `…`.

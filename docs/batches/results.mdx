@@ -41,11 +41,11 @@ A page that answers `404` or `410` counts as `completed`, with `metadata.error` 
 
 `GET /v1/batch/scrape/{id}` returns the counts and up to 100 finished pages or 2 MB, with `next`.
 
-`GET /v1/batch/scrape/{id}/results` returns pages in parts. Send `limit` (20 by default, at most 100) and `cursor` with the same `limit` until `data.cursor` is missing. `data.results` holds the pages, `isTruncated` marks cut text, and failed pages appear in `data.errors` of the part where they landed. An error's `at` is Unix milliseconds here.
+`GET /v1/batch/scrape/{id}/results` returns pages in parts. Send `limit` (20 by default, at most 100) and `cursor` with the same `limit` until `data.cursor` is missing. `data.results` holds the pages, and failed pages appear in `data.errors` of the part where they landed. An error's `at` is Unix milliseconds here.
 
 ## Read failed pages
 
-`GET /v1/batch/scrape/{id}/errors` lists failed pages, up to 1,000, with `isTruncated`. Each has `id`, `url`, `code`, `message`, `retryable`, and `at` and `timestamp` as date strings. `robotsBlocked` is always empty.
+`GET /v1/batch/scrape/{id}/errors` lists failed pages, up to 1,000. Each has `id`, `url`, `code`, `message`, `retryable`, and `at` and `timestamp` as date strings. `robotsBlocked` is always empty.
 
 ## Retry failed pages
 

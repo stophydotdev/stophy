@@ -3,7 +3,7 @@
   "info": {
     "title": "Stophy API",
     "version": "1",
-    "description": "Each operation shows its method and its input: a JSON object body, path and query parameters, or a file upload.\n\nResponses leave out empty values: null, empty strings, empty objects and empty nested lists are not sent.\n\nText comes back whole. To get shorter responses, add ?maxTextLength=<characters> to the URL. Every text value longer than that is cut and ends with …. A screenshot is never cut, and a page whose text was cut has isTruncated set to true.\n\nThe x-cost-usd response header is what the request cost in dollars. An operation's description gives its pricing units and add-ons. The OpenAPI fields x-cost-usd and x-cost-usd-max are list-price estimates, not receipts or spending limits. When a call starts a job, check the job result for its total cost.\n\nWhen a response has a cursor, send it back unchanged with the same input to get the next page. When it has a page, send the next page number.\n\nEndpoints whose security includes {} also work without an API key: 10 requests a minute and 50 a day per IP, and no paging."
+    "description": "Each operation shows its method and its input: a JSON object body, path and query parameters, or a file upload.\n\nResponses leave out empty values: null, empty strings, empty objects and empty nested lists are not sent.\n\nText comes back whole. To get shorter responses, add ?maxTextLength=<characters> to the URL. Every text value longer than that is cut and ends with …. A screenshot is never cut.\n\nThe x-cost-usd response header is what the request cost in dollars. An operation's description gives its pricing units and add-ons. The OpenAPI fields x-cost-usd and x-cost-usd-max are list-price estimates, not receipts or spending limits. When a call starts a job, check the job result for its total cost.\n\nWhen a response has a cursor, send it back unchanged with the same input to get the next page. When it has a page, send the next page number.\n\nEndpoints whose security includes {} also work without an API key: 10 requests a minute and 50 a day per IP, and no paging."
   },
   "servers": [
     {
@@ -894,7 +894,7 @@
         "name": "maxTextLength",
         "in": "query",
         "required": false,
-        "description": "Cut every text value in the response to this many characters. A value that was cut ends with …, and a page whose text was cut has isTruncated set to true. A screenshot is never cut. Leave it out to get the full text.",
+        "description": "Cut every text value in the response to this many characters. A value that was cut ends with …. A screenshot is never cut. Leave it out to get the full text.",
         "schema": {
           "type": "integer",
           "minimum": 1
@@ -3172,7 +3172,7 @@
                         "type": "boolean"
                       },
                       "maxChars": {
-                        "description": "Most characters of each page's markdown, 4,000 by default. A longer page comes back as the passages that match the query, in page order, with isTruncated true. The description is picked from the whole page either way.",
+                        "description": "Most characters of each page's markdown, 4,000 by default. A longer page comes back as the passages that match the query, in page order. The description is picked from the whole page either way.",
                         "type": "integer",
                         "minimum": 500,
                         "maximum": 1000000
@@ -3872,11 +3872,6 @@
                               },
                               "markdown": {
                                 "type": "string"
-                              },
-                              "isTruncated": {
-                                "description": "true when the page text is cut to scrapeOptions.maxChars, so markdown holds the passages that match the query. Scrape the url for the whole page.",
-                                "type": "boolean",
-                                "const": true
                               },
                               "metadata": {
                                 "type": "object",
@@ -4582,11 +4577,6 @@
                               },
                               "markdown": {
                                 "type": "string"
-                              },
-                              "isTruncated": {
-                                "description": "true when the page text is cut to scrapeOptions.maxChars, so markdown holds the passages that match the query. Scrape the url for the whole page.",
-                                "type": "boolean",
-                                "const": true
                               },
                               "metadata": {
                                 "type": "object",
@@ -5722,7 +5712,7 @@
                     ]
                   },
                   "maxChars": {
-                    "description": "Cut the markdown at this many characters; isTruncated says when that happened and nextOffset where to read on. With query, how much of the page to keep, 8000 by default.",
+                    "description": "Cut the markdown at this many characters; nextOffset says where to read on. With query, how much of the page to keep, 8000 by default.",
                     "type": "integer",
                     "minimum": 500,
                     "maximum": 1000000
@@ -5848,9 +5838,6 @@
                         },
                         "highlights": {
                           "type": "string"
-                        },
-                        "isTruncated": {
-                          "type": "boolean"
                         },
                         "nextOffset": {
                           "type": "integer",
@@ -6009,7 +5996,6 @@
                         }
                       },
                       "required": [
-                        "isTruncated",
                         "metadata"
                       ]
                     }
@@ -7415,7 +7401,7 @@
                   },
                   "maxPages": {
                     "default": 100,
-                    "description": "Read at most this many PDF pages, sheets or slides; isTruncated says when the file had more. Pages of a PDF with no text layer are read from their picture, up to 20 of them, at $2.50 per 1,000 pages.",
+                    "description": "Read at most this many PDF pages, sheets or slides. Pages of a PDF with no text layer are read from their picture, up to 20 of them, at $2.50 per 1,000 pages.",
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 100
@@ -9345,9 +9331,6 @@
                           "highlights": {
                             "type": "string"
                           },
-                          "isTruncated": {
-                            "type": "boolean"
-                          },
                           "nextOffset": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -9505,7 +9488,6 @@
                           }
                         },
                         "required": [
-                          "isTruncated",
                           "metadata"
                         ]
                       }
@@ -10604,7 +10586,7 @@
                     ]
                   },
                   "maxChars": {
-                    "description": "Cut the markdown at this many characters; isTruncated says when that happened and nextOffset where to read on. With query, how much of the page to keep, 8000 by default.",
+                    "description": "Cut the markdown at this many characters; nextOffset says where to read on. With query, how much of the page to keep, 8000 by default.",
                     "type": "integer",
                     "minimum": 500,
                     "maximum": 1000000
@@ -10933,9 +10915,6 @@
                           "highlights": {
                             "type": "string"
                           },
-                          "isTruncated": {
-                            "type": "boolean"
-                          },
                           "nextOffset": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -11093,7 +11072,6 @@
                           }
                         },
                         "required": [
-                          "isTruncated",
                           "metadata"
                         ]
                       }

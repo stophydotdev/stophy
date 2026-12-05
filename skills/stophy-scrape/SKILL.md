@@ -20,7 +20,7 @@ stophy scrape "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dum
 ```
 
 - `--formats` takes `markdown`, `summary`, `links`, `images`, `html`, `rawHtml`, `screenshot` and `changeTracking`. A screenshot is a JPEG link kept for 7 days.
-- `--maxChars` cuts long text, and `isTruncated` says it did. Or save with `-o page.md` and read the file.
+- `--maxChars` cuts long text, and `nextOffset` says where to read on. Or save with `-o page.md` and read the file.
 - A page that loads late: add `--waitFor 3000`. To click or type first: `--actions`, listed in `stophy describe scrape`.
 - When a read fails or comes back thin, try once with `--waitFor`, then a parser, then [stophy-browser](../stophy-browser/SKILL.md). Stop after that and report what failed.
 
@@ -47,7 +47,7 @@ stophy extract status <id>
 stophy parse --file "$(base64 < notes.docx | tr -d '\n')" --filename notes.docx --maxPages 10
 ```
 
-The file goes on the command line, so keep it under 96 KB. For a file online, scrape its URL. `isTruncated` says the file had more pages than `--maxPages`.
+The file goes on the command line, so keep it under 96 KB. For a file online, scrape its URL. `--maxPages` reads that many pages, and a `warning` says the file had more.
 
 ## Changes since the last read
 
