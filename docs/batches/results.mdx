@@ -6,6 +6,8 @@ sidebarTitle: "Results"
 
 Batches are read like crawls: polling, `next` paging, the status fields, `errors`, `maxTextLength` and webhooks work as in [Read a crawl](/crawl/async), at `/v1/batch/scrape`. A batch and its pages are kept for 24 hours, then reading it returns `404 notFound`. These calls are not charged.
 
+## Check a batch
+
 <CodeGroup>
 ```bash cURL
 curl https://api.stophy.dev/v1/batch/scrape/$BATCH_ID \
@@ -29,24 +31,38 @@ print(batch["status"], batch["completed"], "of", batch["total"])
 ```
 </CodeGroup>
 
-```json
+```json Response
 { "success": true, "status": "completed", "total": 2, "completed": 1, "failed": 1, "costUsd": 0.001 }
 ```
 
 A page that answers `404` or `410` counts as `completed`, with `metadata.error` and no charge. `failed` counts pages that could not be read. Each page in `data` is a [scrape](/scrape/overview) answer.
 
-## Calls
+## Read pages in parts
 
-| Call | What it does |
-| - | - |
-| `GET /v1/batch/scrape/{id}` | Counts and up to 100 finished pages or 2 MB, with `next`. |
-| `GET /v1/batch/scrape/{id}/results` | Pages in parts. Send `limit` (20 by default, at most 100) and `cursor` with the same `limit` until `data.cursor` is missing. `data.results` holds the pages, and failed pages appear in `data.errors` of the part where they landed. An error's `at` is Unix milliseconds here. |
-| `GET /v1/batch/scrape/{id}/errors` | Failed pages, up to 1,000. Each has `id`, `url`, `code`, `message`, `retryable`, and `at` and `timestamp` as date strings. `robotsBlocked` is always empty. |
-| `DELETE /v1/batch/scrape/{id}` | Cancel. The pages already read are kept and charged. A batch that ended returns `409 jobFinished`. |
-| `DELETE /v1/batch/scrape/{id}/results` | Remove stored pages early, once the batch is `completed`, `failed` or `cancelled`. `data.deletedPages` counts them, and reads then return an empty `results` with `message`. A running batch returns `400 invalidRequest`. |
-| `GET /v1/batch/scrape` | Your batches, newest first, as `data.batches`. Send `status`, `limit` (1 to 100, default 20) and `cursor` until it is missing. |
+`GET /v1/batch/scrape/{id}` returns the counts and up to 100 finished pages or 2 MB, with `next`.
 
+`GET /v1/batch/scrape/{id}/results` returns pages in parts. Send `limit` (20 by default, at most 100) and `cursor` with the same `limit` until `data.cursor` is missing. `data.results` holds the pages, and failed pages appear in `data.errors` of the part where they landed. An error's `at` is Unix milliseconds here.
+
+## Read failed pages
+
+`GET /v1/batch/scrape/{id}/errors` lists failed pages, up to 1,000. Each has `id`, `url`, `code`, `message`, `retryable`, and `at` and `timestamp` as date strings. `robotsBlocked` is always empty.
 
 ## Retry failed pages
 
-Read `/errors` and take the `url` of each row with `retryable: true`. Send them in `urls` to a new `POST /v1/batch/scrape` with the same options, or to the running batch with `appendToId`. Wait a few seconds before retrying `sourceUnavailable` and `sourceRefused`. Do not retry a row with `retryable: false`, such as `notFound`, `siteNotRead` or `promptInjectionDetected`. Codes are in [Errors](/api-reference/errors) and retry timing in [Troubleshooting](/production/troubleshooting). Batches share job limits with crawls: see [Rate limits](/production/rate-limits).
+Read `/errors` and take the `url` of each row with `retryable: true`. Send them in `urls` to a new `POST /v1/batch/scrape` with the same options, or to the running batch with `appendToId`.
+
+Wait a few seconds before retrying `sourceUnavailable` and `sourceRefused`. Do not retry a row with `retryable: false`, such as `notFound`, `siteNotRead` or `promptInjectionDetected`. Codes are in [Errors](/api-reference/errors) and retry timing in [Troubleshooting](/production/troubleshooting).
+
+## Cancel a batch
+
+`DELETE /v1/batch/scrape/{id}` cancels it. The pages already read are kept and charged. A batch that ended returns `409 jobFinished`.
+
+## Delete stored pages
+
+`DELETE /v1/batch/scrape/{id}/results` removes stored pages early, once the batch is `completed`, `failed` or `cancelled`. `data.deletedPages` counts them, and reads then return an empty `results` with `message`. A running batch returns `400 invalidRequest`.
+
+## List your batches
+
+`GET /v1/batch/scrape` returns your batches, newest first, as `data.batches`. Send `status`, `limit` (1 to 100, default 20) and `cursor` until it is missing.
+
+Batches share job limits with crawls: see [Rate limits](/production/rate-limits).

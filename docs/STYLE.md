@@ -13,19 +13,29 @@ Developers read these pages, and so do their coding agents, which load the `.md`
 
 ## Page anatomy
 
-Keep this order. Drop a part a page doesn't need.
+Every endpoint page has the same shape, so a reader who knows one page knows them all. Keep this order and drop a part a page doesn't need.
 
 1. **Title**: the product or the task, in a word or two: "Scrape", "Get credentials".
 2. **Description** (frontmatter): what the reader gets, 120 to 160 characters, no price.
 3. **Opener**: one sentence on what it does for the reader.
-4. **First request**, in the first screen.
-5. **Defaults and limits**, one or two sentences under the request: the default, the maximum, the field that changes it. "You get 10 results. Set `limit` up to 100."
+4. **Use it to**: two to four bullets, each a job a reader has: "Give a model the text of one page". Endpoint pages only.
+5. **First request**, in the first screen. Nothing above it but the opener and the bullets.
 6. **Response**: one sample, then where the answer is: "The text is in `data.markdown`."
-7. **Choices**: one table per decision the reader makes.
-8. **Errors** this call is known for, each with its fix. Link [Errors](/api-reference/errors) for the rest.
-9. **Next**: two to four links.
+7. **Defaults and limits** in one `<Note>`: the default, the maximum, the field that changes it. "You get 10 results. Set `limit` up to 100."
+8. **Task sections**: one h2 per thing a reader does, named for the task: "Get only the main content", "Read a page in another country". Each has one or two sentences, a fragment or a short request, and what changes in the response. A table only when the reader picks one row from many, like formats.
+9. **Considerations**: what this call does not do and the call to use instead.
+10. **Errors** this call is known for, each with its fix. Link [Errors](/api-reference/errors) for the rest.
+11. **Next steps**: two to four `<Card>`s in a `<CardGroup cols={2}>`.
 
-A quickstart is numbered steps: get a key, install, make a request, next. A feature page skips the opener's request when a fragment shows the field.
+An option page (under Scrape options, Search options) starts at the task sections: opener, then one section per task. A quickstart is `<Steps>`: get a key, install, make a request, next.
+
+## Components
+
+- `<CodeGroup>` for the same request in several languages. Never one tab.
+- `<Note>` for a default, a limit or what a call costs you. `<Warning>` for a trap that loses money, data or a request. `<Tip>` for a cheaper or quicker path to the same result. One callout per section at most.
+- `<CardGroup cols={2}>` with `<Card title="…" icon="…" href="…">` and one line of text, for next steps and the introduction's endpoint grid. Icons are Font Awesome names.
+- `<Steps>` for numbered setup only.
+- `<Accordion>` for a detail most readers skip, such as a long response. Never for a required step.
 
 ## Voice
 
@@ -41,7 +51,7 @@ A quickstart is numbered steps: get a key, install, make a request, next. A feat
 
 ## Examples
 
-- Overview pages and quickstarts: one `<CodeGroup>` with `bash cURL`, `typescript TypeScript` and `python Python`, in that order, using only methods the published SDK has. Feature pages: cURL, and only when the shape isn't obvious.
+- Endpoint pages and quickstarts: one `<CodeGroup>` with `bash cURL`, `typescript TypeScript`, `python Python` and `bash CLI`, in that order, using only methods the published SDK and `stophy --help` have. Drop the CLI tab when the CLI has no command for the call. Option pages: cURL or a JSON fragment, and only when the shape isn't obvious.
 - Every tab sends the same request with the same values, to a URL that answers today.
 - cURL sends `-H "Authorization: Bearer $STOPHY_API_KEY"`. The SDK's `new Stophy()` reads `STOPHY_API_KEY`. Print the one field the text names.
 - 5 to 15 lines per tab. No comments in code: the sentence above says what it does.

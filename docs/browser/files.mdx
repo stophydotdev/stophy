@@ -5,7 +5,7 @@ description: "Put a file in an open browser session for a page's file field, and
 
 Both calls are free and need a session that is still running. Uploads and downloads are removed when the session closes, so fetch what you need first.
 
-## Upload
+## Upload a file
 
 `POST /v1/browser/{session_id}/uploads` puts a file in the session under `name`. Send the bytes as `base64`, or a `url` for Stophy to fetch.
 
@@ -16,23 +16,23 @@ curl -X POST https://api.stophy.dev/v1/browser/$SESSION_ID/uploads \
   -d '{"name": "notes.txt", "base64": "SGVsbG8gZnJvbSBTdG9waHk="}'
 ```
 
-The answer has `name` and `size`. A `url` must open the file without signing in, and Stophy waits up to 30 seconds. Without `name`, the last part of the address is used.
-
-To fill a file field, run [Execute](/browser/execute) code that calls `setInputFiles('notes.txt')` on the file locator. A running session lists its uploads when you [read it](/browser/overview#close-read-and-list).
+The answer has `name` and `size`. A file is at most 20 MB, and a session takes at most 100 MB of uploads.
 
 | Field | Meaning |
 | - | - |
-| `name` | The name the page sees. Required with `base64`. |
+| `name` | The name the page sees. Required with `base64`. Without it, the last part of a `url` is used. |
 | `base64` | The file's bytes, Base64 encoded |
-| `url` | A public `http` or `https` address. Not with `base64`. |
+| `url` | A public `http` or `https` address that opens the file without signing in. Stophy waits up to 30 seconds. Not with `base64`. |
 
-A file is at most 20 MB, and a session takes at most 100 MB of uploads.
+## Fill a file field
 
-## Download
+Run [Execute](/browser/execute) code that calls `setInputFiles('notes.txt')` on the file locator. A running session lists its uploads when you [read it](/browser/overview#close-read-and-list).
+
+## Download files
 
 `GET /v1/browser/{session_id}/downloads` lists the files, sorted by name.
 
-```json
+```json Response
 {
   "success": true,
   "files": [
@@ -60,7 +60,7 @@ The link needs no API key, so a browser or download tool can use it. It stops wo
 
 All return `400 invalidRequest` unless noted.
 
-* A file over 20 MB.
-* Both `base64` and `url`, or neither, or `base64` with no `name`.
-* A `url` that does not answer with a success status. The message gives the status it got.
-* A session that has ended: `410 notFound` on upload, and `409 invalidRequest` on the download list.
+- A file over 20 MB.
+- Both `base64` and `url`, or neither, or `base64` with no `name`.
+- A `url` that does not answer with a success status. The message gives the status it got.
+- A session that has ended: `410 notFound` on upload, and `409 invalidRequest` on the download list.

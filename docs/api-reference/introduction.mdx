@@ -25,13 +25,33 @@ Check `success` before you read the result. A job start answers with its job `id
 
 Headers on an answer:
 
-* `X-Request-ID` names the request. Quote it to support.
-* `x-cost-usd` is what the call cost, in dollars. See [Pricing](/account/pricing#read-what-a-call-cost).
-* `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`. See [Rate limits](/production/rate-limits#headers).
-* `x-cache` and `x-cache-age` on some operations: whether the result came from a stored copy.
+- `X-Request-ID` names the request. Quote it to support.
+- `x-cost-usd` is what the call cost, in dollars. See [Pricing](/account/pricing#read-what-a-call-cost).
+- `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`. See [Rate limits](/production/rate-limits#headers).
+- `x-cache` and `x-cache-age` on some operations: whether the result came from a stored copy.
+
+## Cut long text
 
 Add `?maxTextLength=<characters>` to cut long text. A cut value ends with `…`. A screenshot is never cut.
 
+## Page through results
+
 When an answer has a `cursor`, send it back unchanged with the same input for the next page. Where it has a `page`, send the next number. Crawl and batch status answers use `next`. Paging needs a key.
 
+## Errors
+
 A failed call returns an error status and a flat body, `{ "success": false, "error": "...", "code": "..." }`. See [Errors](/api-reference/errors).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Errors" icon="triangle-exclamation" href="/api-reference/errors">
+    Every code, whether to retry, and the fix.
+  </Card>
+  <Card title="Rate limits" icon="clock" href="/production/rate-limits">
+    Limits, headers and what to do when you go over.
+  </Card>
+  <Card title="Pricing" icon="gauge" href="/account/pricing">
+    Prices, add-ons and your balance.
+  </Card>
+</CardGroup>

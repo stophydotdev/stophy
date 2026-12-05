@@ -1,6 +1,7 @@
 ---
 title: "SDKs"
 description: "Install the Stophy TypeScript or Python SDK, set your API key, call each endpoint and handle errors and retries. Both call the same API."
+icon: "code"
 ---
 
 Each SDK method sends one call to the [API](/api-reference/introduction) and returns its JSON. For terminal commands, use the [CLI](/install-cli).
@@ -19,7 +20,7 @@ Without a key, `scrape`, `search`, `map` and `parse` work within the [free limit
 ## Make a request
 
 <Tabs>
-<Tab title="TypeScript">
+<Tab title="TypeScript" icon="/images/icons/typescript.svg">
 ```ts
 import { Stophy } from "stophy";
 
@@ -29,7 +30,7 @@ console.log(page.data.metadata.title, page.data.markdown);
 ```
 Pass the parser name and URL to `stophy.parsed()` to read a site's data at `data.json`. Parser options are the third argument, for example `{ page: 2 }`.
 </Tab>
-<Tab title="Python">
+<Tab title="Python" icon="python">
 ```python
 from stophy import Stophy
 
@@ -61,18 +62,24 @@ There are no methods for [agent](/agent/overview), [browser sessions](/browser/o
 
 `crawl`, `batch.scrape` and `extract` answer with an `id`. Pass it to `.status` or `.result`. See [Read a crawl](/crawl/async).
 
-## Errors and retries
+## Handle an error
 
 Catch `StophyError`. It has `code`, `message`, `retryable`, `status`, `details`, plus `retryAfterSeconds` and `requestId` in TypeScript or `retry_after_seconds` and `request_id` in Python. The message says what to do. The codes are the API's own. See [Errors](/api-reference/errors).
 
-Each attempt waits up to 70 seconds, and eligible calls retry twice with a backoff or the delay the API returns. The SDK throws instead of waiting more than 60 seconds. A `DELETE` is not retried.
+## Retry a call
 
-If a write may have run and cannot be replayed safely, the error carries `outcomeUnknown` (`outcome_unknown` in Python). Check whether the work finished before you send it again. To recover a replayable write, reuse its idempotency key and the same body. Pass your own as `idempotencyKey` (`idempotency_key` in Python) and read it back from `error.details.idempotencyKey`. See [Timeouts](/production/timeouts).
+Each attempt waits up to 70 seconds, and eligible calls retry twice with a backoff or the delay the API returns. The SDK throws instead of waiting more than 60 seconds. A `DELETE` is not retried. [Client options](#client-options) change the count and the waits.
+
+## Recover a write that may have run
+
+If a write may have run and cannot be replayed safely, the error carries `outcomeUnknown` (`outcome_unknown` in Python). Check whether the work finished before you send it again.
+
+To recover a replayable write, reuse its idempotency key and the same body. Pass your own as `idempotencyKey` (`idempotency_key` in Python) and read it back from `error.details.idempotencyKey`. See [Timeouts](/production/timeouts).
 
 ## Client options
 
 <Tabs>
-<Tab title="TypeScript">
+<Tab title="TypeScript" icon="/images/icons/typescript.svg">
 | Option | Default | What it does |
 | - | - | - |
 | `apiKey` | `STOPHY_API_KEY` | Your API key |
@@ -85,7 +92,7 @@ If a write may have run and cannot be replayed safely, the error carries `outcom
 
 Pass `signal` as a method's second argument to cancel the request.
 </Tab>
-<Tab title="Python">
+<Tab title="Python" icon="python">
 | Option | Default | What it does |
 | - | - | - |
 | `api_key` | `STOPHY_API_KEY` | Your API key |
@@ -98,3 +105,17 @@ Pass `signal` as a method's second argument to cancel the request.
 Use `with Stophy() as stophy:` or `async with AsyncStophy() as client:` to close the client.
 </Tab>
 </Tabs>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Errors" icon="shield" href="/api-reference/errors">
+    Every code and its fix.
+  </Card>
+  <Card title="API reference" icon="book" href="/api-reference/introduction">
+    Every field of every call.
+  </Card>
+  <Card title="Install the CLI" icon="terminal" href="/install-cli">
+    The same calls from a terminal.
+  </Card>
+</CardGroup>

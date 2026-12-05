@@ -3,10 +3,13 @@ title: "LLM SDKs"
 description: "Give an Anthropic, OpenAI or Vercel AI SDK model live web search. Save one Stophy search function, then register it as a tool in your SDK."
 ---
 
-Your app gives the model a `web_search` tool. When the model asks to search, your code calls Stophy and returns the results. Install `stophy` with `npm install stophy` and set `STOPHY_API_KEY` to go past the free limits. See [Rate limits](/production/rate-limits).
+Give an Anthropic, OpenAI or Vercel AI SDK model live web search through a `web_search` tool. When the model asks to search, your code calls Stophy and returns the results. You end with a model that answers from live search results.
 
-## The search function
-
+<Steps>
+<Step title="Install Stophy and set your key">
+Run `npm install stophy` and set `STOPHY_API_KEY` to go past the free limits. See [Rate limits](/production/rate-limits).
+</Step>
+<Step title="Save the search function">
 Save this as `stophy.ts`. It returns up to 5 web results as JSON, and a failed search throws a `StophyError`.
 
 ```ts stophy.ts
@@ -19,11 +22,10 @@ export async function stophySearch(query: string): Promise<string> {
   return JSON.stringify(data?.web);
 }
 ```
-
-## Register it as a tool
-
+</Step>
+<Step title="Register it as a tool">
 <Tabs>
-<Tab title="Anthropic">
+<Tab title="Anthropic" icon="/images/agent-clients/claude.svg">
 Run `npm install @anthropic-ai/sdk zod` and set `ANTHROPIC_API_KEY`. The tool runner calls your function and returns the final message.
 
 ```ts
@@ -128,3 +130,19 @@ console.log(text);
 ```
 </Tab>
 </Tabs>
+</Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Live web context for agents" icon="robot" href="/recipes/live-web-context-for-agents">
+    Add a page reader so the model cites what it read.
+  </Card>
+  <Card title="Search" icon="magnifying-glass" href="/search/overview">
+    Sources, filters and the fields in each result.
+  </Card>
+  <Card title="SDKs" icon="terminal" href="/sdks">
+    Methods in the Stophy TypeScript and Python SDKs.
+  </Card>
+</CardGroup>

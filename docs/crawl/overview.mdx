@@ -5,6 +5,12 @@ description: "Start from one URL, follow its links in the background, and collec
 
 Crawl reads a site's pages in the background, starting from one URL and following its links.
 
+Use it to:
+
+- Read every page under one section of a site, such as its docs
+- Collect a site's content as Markdown for a model or an index
+- Follow only the pages about a topic
+
 <CodeGroup>
 ```bash cURL
 curl -X POST https://api.stophy.dev/v1/crawl \
@@ -40,27 +46,34 @@ result = stophy.crawl(
 )
 print(result["id"])
 ```
+```bash CLI
+stophy crawl https://bun.com/docs/runtime --includePaths '^/docs/runtime/s' --limit 3
+```
 </CodeGroup>
 
-A crawl stays under the start page's path on its host and reads at most 10,000 pages. Set `limit` from 1 to 10,000. Crawl needs an API key, see [Get credentials](/get-credentials).
-
-```json
+```json Response
 {
   "success": true,
-  "id": "job_MUETS-T9eC87YeCL49pTOA",
-  "url": "https://api.stophy.dev/v1/crawl/job_MUETS-T9eC87YeCL49pTOA"
+  "id": "cf0c6ba9-1d6e-49a8-b83c-9813c9ea82e0",
+  "url": "https://api.stophy.dev/v1/crawl/cf0c6ba9-1d6e-49a8-b83c-9813c9ea82e0"
 }
 ```
 
-The call answers at once. Read the pages from `url` as they finish, see [Read a crawl](/crawl/async). A crawl that waits for a free place also has `status` and `queuePosition`. This one read `/docs/runtime/s3`, `/docs/runtime/secrets` and `/docs/runtime/semver`, but not `/docs/runtime`: the start page must match `includePaths` too. If you already have the URLs, use [Batches](/batches/overview).
+The call answers at once. Read the pages from `url` as they finish, see [Read a crawl](/crawl/async). A crawl that waits for a free place also has `status` and `queuePosition`. This one read `/docs/runtime/s3`, `/docs/runtime/secrets` and `/docs/runtime/semver`, but not `/docs/runtime`: the start page must match `includePaths` too.
+
+<Note>
+A crawl stays under the start page's path on its host and reads at most 10,000 pages. Set `limit` from 1 to 10,000. Crawl needs an API key, see [Get credentials](/get-credentials).
+</Note>
 
 ## Scope
+
+Choose which pages the crawl reads.
 
 | Field | Default | What it does |
 | - | - | - |
 | `includePaths`, `excludePaths` | `[]` | Regular expressions on the path, at most 100 each. `excludePaths` wins. |
 | `regexOnFullURL` | `false` | Match the patterns against the whole URL. |
-| `maxDiscoveryDepth` | none | How many links from the start page to follow. |
+| `maxDiscoveryDepth` | none | The number of links from the start page to follow. |
 | `crawlEntireDomain` | `false` | Read the whole site, not only the start page's path. |
 | `allowSubdomains` | `false` | Also read subdomains such as `docs.bun.com`. |
 | `allowExternalLinks` | `false` | Also follow links to other sites. They count toward `limit` and depth. |
@@ -69,22 +82,40 @@ The call answers at once. Read the pages from `url` as they finish, see [Read a 
 | `deduplicateSimilarURLs` | `true` | Read one page for URLs that differ only by `www`, a trailing slash, a `#fragment`, tracking parameters such as `utm_source`, or `?query` order. |
 | `prompt` | none | A topic, at most 1,000 characters. Pages about it are read first, and the crawl stops once new pages stop mentioning it. |
 
-Patterns are JavaScript regular expressions of at most 200 characters, and match anywhere in the path: `blog` matches `/company/blog/post`. Start with `^` to anchor, as the example does.
+Patterns are JavaScript regular expressions of at most 200 characters, and match anywhere in the path: `blog` matches `/company/blog/post`. Start with `^` to anchor, as the example does. To get these fields from a sentence, see [Describe a crawl](/crawl/describe).
 
 ## Page content
 
-`scrapeOptions` takes the [Scrape](/scrape/overview) fields for each page, such as `"scrapeOptions": { "formats": ["markdown", "links"] }`. Without it each page returns `markdown`. `linkStyle`, `maxChars`, `offset` and `query` are not allowed. A page gets 20 seconds plus `waitFor`, or `scrapeOptions.timeout` when you set it, and never more than the time left in the crawl.
+`scrapeOptions` takes the [Scrape](/scrape/overview) fields for each page. Without it each page returns `markdown`.
 
-## Pacing
+```json
+"scrapeOptions": { "formats": ["markdown", "links"] }
+```
 
-| Field | What it does |
-| - | - |
-| `maxConcurrency` | Pages read at once, 1 to 100. A crawl reads at most 4 at once. |
-| `delay` | Seconds between pages, at most 60. The crawl then reads one page at a time. |
-| `webhook` | Be told as the crawl runs. See [Webhooks](/webhooks). |
-| `zeroDataRetention` | Keep nothing from the crawl. See [Zero data retention](/production/zero-data-retention). |
+`linkStyle`, `maxChars`, `offset` and `query` are not allowed. A page gets 20 seconds plus `waitFor`, or `scrapeOptions.timeout` when you set it, and never more than the time left in the crawl.
+
+## Slow the crawl down
+
+`maxConcurrency` sets the pages read at once, 1 to 100. A crawl reads at most 4 at once. `delay` waits seconds between pages, at most 60, and the crawl then reads one page at a time.
+
+```json
+"delay": 2
+```
 
 A `profile` in `scrapeOptions` also makes the crawl read one page at a time. Send `"saveChanges": false` in it to avoid that.
+
+## Get told as the crawl runs
+
+`webhook` sends events to your URL instead of you polling. See [Webhooks](/webhooks) and [Read a crawl](/crawl/async#get-told-with-a-webhook).
+
+## Keep nothing from the crawl
+
+`zeroDataRetention` keeps nothing from the crawl. See [Zero data retention](/production/zero-data-retention).
+
+## Considerations
+
+- Crawl follows links from one URL to find pages. If you already have the URLs, use [Batches](/batches/overview). To list a site's URLs first, use [Map](/map/overview).
+- A start page that cannot be read ends the crawl with `status: "failed"`. Check the URL, or start from another page.
 
 ## Errors
 
@@ -93,10 +124,21 @@ A `profile` in `scrapeOptions` also makes the crawl read one page at a time. Sen
 | `400 invalidRequest` | A pattern that is not valid, or that repeats a group with `*`, `+` or `{}`, such as `(ab)+` | Fix the pattern that `error` names |
 | `429 rateLimited` | More jobs running or waiting than your tier allows | Wait `retryAfterSeconds`. See [Rate limits](/production/rate-limits). |
 
-A start page that cannot be read ends the crawl with `status: "failed"`. Check the URL, or start from another page. Every code is in [Errors](/api-reference/errors).
+Every other code is in [Errors](/api-reference/errors).
 
-## Next
+## Next steps
 
-- [Read a crawl](/crawl/async): status, results and webhooks.
-- [Describe a crawl](/crawl/describe): get these fields from a sentence.
-- [Map](/map/overview): list the URLs first.
+<CardGroup cols={2}>
+  <Card title="Read a crawl" icon="spider" href="/crawl/async">
+    Status, results and webhooks.
+  </Card>
+  <Card title="Describe a crawl" icon="wand-magic-sparkles" href="/crawl/describe">
+    Get these fields from a sentence.
+  </Card>
+  <Card title="Map" icon="sitemap" href="/map/overview">
+    List the URLs first.
+  </Card>
+  <Card title="Batches" icon="layer-group" href="/batches/overview">
+    Read a list of URLs you already have.
+  </Card>
+</CardGroup>

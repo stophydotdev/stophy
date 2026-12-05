@@ -3,7 +3,9 @@ title: "Content filtering"
 description: "Keep the part of a page you need: select elements, set how Markdown links look, cut a long page, read it in parts or return only passages that match a query."
 ---
 
-These fields shape the page text that `markdown` and `html` come from, and everything built from the Markdown: `summary`, `highlights`, `question` and `json`. `rawHtml` is the page as sent.
+These fields shape the page text that `markdown` and `html` come from, and everything built from the Markdown: `summary`, `highlights`, `question` and `json`. `rawHtml` is the page as sent. None of them adds a fee. See [Pricing](/account/pricing).
+
+## Keep part of a page and cut it
 
 This request keeps the `main` element, drops code blocks, numbers the links and returns the first 600 characters:
 
@@ -19,7 +21,7 @@ curl -X POST https://api.stophy.dev/v1/scrape \
   }'
 ```
 
-```json
+```json Response
 {
   "success": true,
   "data": {
@@ -31,22 +33,42 @@ curl -X POST https://api.stophy.dev/v1/scrape \
 }
 ```
 
-To read on, send the same request with `"offset": 529`. Use the `nextOffset` the answer gives, and repeat until it has none.
+## Get only the main content
+
+`onlyMainContent` is `true` by default and keeps the main content, without menus, headers, footers and ads. `false` keeps the whole page.
+
+`onlyCleanContent` is `false` by default and needs a key. A model removes cookie banners, ads, share widgets, breadcrumbs, sign up and comment prompts and related article lists from the Markdown. It removes whole paragraphs and lists only, never rewrites, and keeps code blocks. It is skipped with a `warning` when the page is too long to clean or the model does not answer, and it is not allowed with `zeroDataRetention`.
+
+## Keep or drop elements
+
+`includeTags` keeps only parts that match these CSS selectors, such as `article` or `.price`. `onlyMainContent` is then not applied. `excludeTags` removes parts that match selectors, such as `.comments`.
+
+```json
+"includeTags": ["article"],
+"excludeTags": [".comments"]
+```
+
+A selector list needs at least one selector. If `includeTags` matches nothing, the call returns `400 invalidRequest` naming `includeTags`, and costs nothing. Check the selectors or leave `includeTags` out.
+
+## Choose how images and links look
 
 | Field | Default | Effect |
 | - | - | - |
-| `onlyMainContent` | `true` | Keep the main content, without menus, headers, footers and ads. `false` keeps the whole page. |
-| `onlyCleanContent` | `false` | Needs a key. A model removes cookie banners, ads, share widgets, breadcrumbs, sign up and comment prompts and related article lists from the Markdown. It removes whole paragraphs and lists only, never rewrites, and keeps code blocks. Not with `zeroDataRetention`. |
-| `includeTags` | none | Keep only parts that match these CSS selectors, such as `article` or `.price`. `onlyMainContent` is then not applied. |
-| `excludeTags` | none | Remove parts that match these selectors, such as `.comments`. |
 | `removeBase64Images` | `true` | Drops `data:image` images. `false` keeps them in Markdown and HTML. |
 | `imageUrls` | `false` | An image in the Markdown is its alt text. `true` keeps `![alt](url)`. Ask for `images` to get every image URL. |
 | `linkStyle` | `inline` | `inline` keeps `[text](url)`. `numbered` writes `Pricing⟨3⟩` and lists each URL once at the end. `none` keeps the link text only, which makes link heavy pages 10 to 70% shorter. Ask for `links` to get the URLs. |
-| `maxChars` | none | Cut the Markdown at this many characters, 500 to 1,000,000. |
-| `offset` | `0` | Start this many characters into the page, PDF or file. Not with `query`. |
-| `query` | none | What you are looking for, such as `refund window`. A page longer than `maxChars` (8,000 by default) comes back as the matching passages in page order, each with its surrounding text and table header. A shorter page comes back whole. Not with `offset`. |
 
-- A selector list needs at least one selector. If `includeTags` matches nothing, the call returns `400 invalidRequest` naming `includeTags`, and costs nothing. Check the selectors or leave `includeTags` out.
-- `maxChars` below 500 returns `400 invalidRequest`. `query` with `offset` does too.
-- `onlyCleanContent` is skipped with a `warning` when the page is too long to clean or the model does not answer.
-- None of these fields adds a fee. A PDF read with `maxChars`, `offset` or `query` is charged for the share of its pages that comes back. See [Pricing](/account/pricing).
+## Read a long page in parts
+
+`maxChars` cuts the Markdown at a length in characters, 500 to 1,000,000. When the cut happens, `data.nextOffset` says where to read on. Send the same request with `offset` set to it, and repeat until the answer has no `nextOffset`.
+
+```json
+"maxChars": 600,
+"offset": 529
+```
+
+`offset` starts that many characters into the page, PDF or file, and is `0` by default. `maxChars` below 500 returns `400 invalidRequest`. A PDF read with `maxChars` or `offset` is charged for the share of its pages that comes back.
+
+## Return only the passages you need
+
+`query` is what you are looking for, such as `refund window`. A page longer than `maxChars` (8,000 by default) comes back as the matching passages in page order, each with its surrounding text and table header. A shorter page comes back whole. `query` with `offset` returns `400 invalidRequest`, and a PDF read with `query` is charged for the share of its pages that comes back.

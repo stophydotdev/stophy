@@ -1,20 +1,20 @@
 ---
 title: "Quickstart"
-description: "Get an API key, install the SDK and run your first Stophy search from cURL, TypeScript or Python. To have a coding agent do it, use the Agent quickstart."
+description: "Get an API key, install the SDK or CLI and run your first Stophy search from cURL, TypeScript, Python or the CLI. Your coding agent can do it for you."
+icon: "rocket"
 ---
 
 Get a key, install a client and run your first search. To have your coding agent do it, use the [Agent quickstart](/agent-quickstart).
 
-## 1. Get an API key
-
+<Steps>
+<Step title="Get an API key">
 Sign up at [stophy.dev/signup](https://stophy.dev/signup), create a key and set it in your server's environment. [Get credentials](/get-credentials) has every way to get one, including from an agent.
 
 ```bash
 export STOPHY_API_KEY="<your key>"
 ```
-
-## 2. Install a client
-
+</Step>
+<Step title="Install a client">
 <CodeGroup>
 ```bash TypeScript
 npm install stophy
@@ -22,12 +22,14 @@ npm install stophy
 ```bash Python
 pip install stophy
 ```
+```bash CLI
+curl -fsSL https://stophy.dev/install | bash
+```
 </CodeGroup>
 
-Both [SDKs](/sdks) read `STOPHY_API_KEY`. cURL needs nothing.
-
-## 3. Search the web
-
+The [SDKs](/sdks) and the [CLI](/install-cli) read `STOPHY_API_KEY`. cURL needs nothing.
+</Step>
+<Step title="Search the web">
 This request returns the top three web results for `bun runtime`.
 
 <CodeGroup>
@@ -51,11 +53,12 @@ stophy = Stophy()
 body = stophy.search(query="bun runtime", limit=3)
 print([result["url"] for result in body["data"]["web"]])
 ```
+```bash CLI
+stophy search "bun runtime" --limit 3
+```
 </CodeGroup>
 
-`data.web` holds the ranked results, each with `url`, `title`, `description` and `position`. Empty fields are left out. The `x-cost-usd` header is what the call cost.
-
-```json
+```json Response
 {
   "success": true,
   "data": {
@@ -67,10 +70,22 @@ print([result["url"] for result in body["data"]["web"]])
 }
 ```
 
+`data.web` holds the ranked results, each with `url`, `title`, `description` and `position`. Empty fields are left out. The `x-cost-usd` header is what the call cost.
+
 A failed call returns `success: false`, an `error` that says what to do next and a `code`, and costs nothing. See [Errors](/api-reference/errors).
+</Step>
+</Steps>
 
-## Next
+## Next steps
 
-- [Choose an API](/introduction#choose-an-api) for scrape, crawl, extract, browsers and the rest.
-- [Search](/search/overview) for sources, filters and reading result pages.
-- [Production checklist](/production/checklist) before you ship.
+<CardGroup cols={2}>
+  <Card title="Choose an API" icon="book" href="/introduction#choose-an-api">
+    Scrape, crawl, extract, browsers and the rest.
+  </Card>
+  <Card title="Search" icon="magnifying-glass" href="/search/overview">
+    Sources, filters and reading result pages.
+  </Card>
+  <Card title="Production checklist" icon="gauge" href="/production/checklist">
+    What to check before you ship.
+  </Card>
+</CardGroup>
