@@ -19,7 +19,7 @@ A workflow runs **Reddit Search** for a product name, then an LLM node summarize
 | Tool           | What it returns                                       | Price per call             |
 | -------------- | ----------------------------------------------------- | -------------------------- |
 | Web Search     | Ranked pages with title, URL and description          | $0.001 for each 10 results |
-| Read Page      | A web page as markdown                                | $0.001                     |
+| Read Page      | A web page or PDF as markdown                         | $0.001                     |
 | Reddit Search  | Reddit posts with score and comment count             | $0.001                     |
 | Place Search   | Google Maps places with rating, reviews and hours     | $0.001                     |
 | Product Search | Amazon products with price, rating and reviews        | $0.001                     |
@@ -35,6 +35,14 @@ In an agent app, add the Stophy tools and the agent picks one, such as Web Searc
 ## Key and connection
 
 The plugin needs a Stophy API key. Dify stores it as a secret, and the plugin sends it only to the Stophy API at `https://api.stophy.dev` over HTTPS, in the `Authorization` header, and never logs it. Your Dify instance needs outbound access to that host. Read Page sends the URL you give it to the Stophy API, which fetches the page. The plugin never fetches it itself.
+
+## Changed in 0.2.0
+
+Version 0.1.0 stopped working, so update to this one. Your API key stays the same. If a workflow reads fields from the `json` output, check them:
+
+- Every tool returns the fields of the new Stophy API, in snake_case.
+- Job Search now reads LinkedIn. It read Indeed before.
+- Two options have new names, so choose them again: the time filter in Web Search, and the date filter in Job Search. Job Search no longer has a remote filter.
 
 ## Support
 
