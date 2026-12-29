@@ -231,29 +231,16 @@
                   "data": {
                     "web": [
                       {
-                        "url": "https://www.postgresql.org/docs/18/release.html",
-                        "title": "PostgreSQL: Documentation: 18: Appendix E. Release Notes",
-                        "description": "The release notes contain the significant changes in each PostgreSQL release, with major features and migration issues listed at the top.",
-                        "date": "2026-11-12",
-                        "position": 1
-                      },
-                      {
-                        "url": "https://www.postgresql.org/docs/release/18.0/",
-                        "title": "PostgreSQL: Release Notes",
-                        "description": "An asynchronous I/O (AIO) subsystem that can improve performance of sequential scans, bitmap heap scans, vacuums, and other operations. pg_upgrade now retains optimizer statistics.",
-                        "position": 2
-                      },
-                      {
                         "url": "https://www.postgresql.org/about/news/postgresql-18-released-3142/",
                         "title": "PostgreSQL: PostgreSQL 18 Released!",
-                        "description": "PostgreSQL 18 introduces oauth authentication, which lets users authenticate using OAuth 2.0 mechanisms supported through PostgreSQL…",
+                        "description": "The [PostgreSQL Global Development Group](https://www.postgresql.org) today announced the release of [PostgreSQL 18](https://www.postgresql.org/docs/18/release-18.html), the latest version of the world's most advanced open source database. …",
                         "date": "2025-09-25",
                         "position": 3
                       }
                     ]
                   },
                   "cost_usd": 0.001,
-                  "request_id": "req__NTeelG1qWlvhdsv"
+                  "request_id": "req_EN08aRsany09Puur"
                 }
               }
             }
@@ -271,7 +258,7 @@
           "Map"
         ],
         "summary": "List a site's pages",
-        "description": "Lists a website's pages without reading them. See the [Map guide](/map).",
+        "description": "Lists a website's pages. See the [Map guide](/map).",
         "requestBody": {
           "required": true,
           "content": {
@@ -4405,7 +4392,8 @@
             "type": "string"
           },
           "description": {
-            "type": "string"
+            "type": "string",
+            "description": "The part of the page that fits the query, as Markdown, up to 3,000 characters. A short description when the page couldn't be read in time."
           },
           "date": {
             "type": "string"

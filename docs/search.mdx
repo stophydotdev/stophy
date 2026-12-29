@@ -4,7 +4,7 @@ description: "Search the web, news or images, filter by date, country and site, 
 icon: "magnifying-glass"
 ---
 
-Search finds pages for a question and returns each one's title, link and description.
+Search finds pages for a question and returns each one's title, its link and the part that fits your question.
 
 <CodeGroup>
 ```bash curl
@@ -33,39 +33,26 @@ stophy search "postgres 18 release notes" --limit 3
 ```
 </CodeGroup>
 
-```json Response
+```json Response (cut to the third result, its description shortened)
 {
   "success": true,
   "data": {
     "web": [
       {
-        "url": "https://www.postgresql.org/docs/18/release.html",
-        "title": "PostgreSQL: Documentation: 18: Appendix E. Release Notes",
-        "description": "The release notes contain the significant changes in each PostgreSQL release, with major features and migration issues listed at the top.",
-        "date": "2026-11-12",
-        "position": 1
-      },
-      {
-        "url": "https://www.postgresql.org/docs/release/18.0/",
-        "title": "PostgreSQL: Release Notes",
-        "description": "An asynchronous I/O (AIO) subsystem that can improve performance of sequential scans, bitmap heap scans, vacuums, and other operations. pg_upgrade now retains optimizer statistics.",
-        "position": 2
-      },
-      {
         "url": "https://www.postgresql.org/about/news/postgresql-18-released-3142/",
         "title": "PostgreSQL: PostgreSQL 18 Released!",
-        "description": "PostgreSQL 18 introduces oauth authentication, which lets users authenticate using OAuth 2.0 mechanisms supported through PostgreSQL…",
+        "description": "The [PostgreSQL Global Development Group](https://www.postgresql.org) today announced the release of [PostgreSQL 18](https://www.postgresql.org/docs/18/release-18.html), the latest version of the world's most advanced open source database. Translations of this press release are available in the [PostgreSQL 18 press kit](https://www.postgresql.org/about/press/).\n\nPostgreSQL 18 improves performance for workloads of all sizes through a new I/O subsystem that has demonstrated up to 3× performance improvements when reading from storage, and also increases the number of queries that can use indexes. This release makes major-version upgrades less disruptive, accelerating upgrade times and reducing the time required to reach expected performance after an upgrade completes. Developers also benefit from PostgreSQL 18 features, including virtual generated columns that compute values at query time, and the database-friendly `uuidv7()` function that provides better indexing and read performance for UUIDs. PostgreSQL 18 makes it easier to integrate with single-sign on (SSO) systems with support for OAuth 2.0 authentication. …",
         "date": "2025-09-25",
         "position": 3
       }
     ]
   },
   "cost_usd": 0.001,
-  "request_id": "req__NTeelG1qWlvhdsv"
+  "request_id": "req_EN08aRsany09Puur"
 }
 ```
 
-Results are in `data.web`, best first. `description` says what the page has on your query. A result has a `date` only when the page's date is known.
+Results are in `data.web`, best first. `description` is the part of the page that fits your query, as Markdown, up to 3,000 characters. If the page can't be read in about 2 seconds, or has nothing on your query, you get a short description instead. The price is the same. A result has a `date` only when the page's date is known.
 
 ## Search news or images
 
@@ -82,7 +69,7 @@ Set `sources`. Each source has its own list in `data` and its own [price](/prici
 { "query": "semiconductor exports", "sources": ["news"], "limit": 2, "tbs": "qdr:w" }
 ```
 
-```json Response (cut to one result, its image left out)
+```json Response (cut to one result, its description shortened and its image left out)
 {
   "success": true,
   "data": {
@@ -90,7 +77,7 @@ Set `sources`. Each source has its own list in `data` and its own [price](/prici
       {
         "url": "https://abcnews.com/International/wireStory/new-us-chip-export-curbs-impact-china-world-139205989",
         "title": "What to know about how new US chip export curbs would impact China and the world - ABC News",
-        "description": "Apart from chip-tracking mechanisms for advanced semiconductors shipped overseas, it tightens U.S. oversight of exports of advanced but lower-tier chips. It also expands restrictions on China’s access to chipmaking equipment, requiring U.S.",
+        "description": "The U.S. is poised to introduce sweeping controls on exports of computer chips, drawing protests from Beijing and raising concerns across Europe and Asia …",
         "date": "2026-12-28T10:00:00Z",
         "publisher": "ABC News",
         "position": 1
@@ -98,7 +85,7 @@ Set `sources`. Each source has its own list in `data` and its own [price](/prici
     ]
   },
   "cost_usd": 0.001,
-  "request_id": "req_iXj_5I-9Gcwh_BFm"
+  "request_id": "req_6wt3weeraJE0Fq2o"
 }
 ```
 
