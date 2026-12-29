@@ -9,7 +9,7 @@ The new API has the same address, `https://api.stophy.dev`, and the same `Author
 ## Do this first
 
 1. Change the field names. Most only go from camelCase to snake_case, so `onlyMainContent` is now `only_main_content`. Some moved or are gone, so check [Fields](#fields). An old name answers `400 invalid_input` and names the field.
-2. Read results from `data`. Every answer has the [same shape](/api-reference/introduction#every-answer).
+2. Read results from [`data`](/api-reference/introduction#every-answer). Usage and receipts return their fields directly.
 3. Read errors from `error.code` and `error.message`. The [codes](/api-reference/errors#codes) are in snake_case too.
 4. Send a key with every call. No call works without one.
 5. Update the [SDK](/sdks), the [CLI](/install-cli) and the [skills](/install-skill) to their newest versions.
@@ -39,7 +39,7 @@ The new API has the same address, `https://api.stophy.dev`, and the same `Author
 
 ## Parsers
 
-A parser is now a [site tool](/site-tools). It takes the site, what you want and its options, not a page's address in `url`:
+To replace a parser with a [site tool](/site-tools), send `provider`, `capability` and `options` inside `tool`. Here is how the request body changes for a YouTube transcript.
 
 ```json Old
 {

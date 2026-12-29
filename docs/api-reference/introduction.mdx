@@ -1,9 +1,12 @@
 ---
 title: "API overview"
-description: "The base URL, how to send your key, the shape of every answer, how lists page, and what private mode does."
+description: "The base URL, how to send your key, the shape of every answer, how to page through results, and what private mode does."
+icon: "code"
 ---
 
-Send JSON to `https://api.stophy.dev` with your [API key](/account#api-keys):
+## Base URL and authentication
+
+Start each URL with `https://api.stophy.dev`. Every call needs an [API key](/account#api-keys) in the `Authorization` header. [Set the key in your shell](/quickstart), then check your queue.
 
 ```bash
 curl https://api.stophy.dev/v1/queue \
@@ -33,6 +36,8 @@ Usage and receipts under `/v1/usage` answer with their fields directly, without 
 - Fields are in snake_case, and times are in UTC, like `2026-12-29T04:10:24Z`.
 - A field without a value is left out. The exceptions are the fields of your own schema in `json`, and `name`, `alert`, `last_check` and `next_check_at` in a [monitor](/monitors).
 - A field the API doesn't know is an error, so a typing mistake never passes unnoticed.
+
+See [Errors](/api-reference/errors#codes) for HTTP status codes and when to retry.
 
 ## Lists
 

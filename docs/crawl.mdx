@@ -1,53 +1,27 @@
 ---
 title: "Crawl and batch"
-description: "Read many pages in the background. Crawl follows a website's links, and a batch reads a list you send. Poll for results or get a webhook."
+description: "Start a crawl to follow links from one or more pages, or send a batch of URLs when you know which pages to read."
 icon: "spider"
 ---
 
-Crawl follows a website's links and reads each page. A batch reads a list of links you already have. Both run in the background and work the same way after they start.
+import Setup from '/snippets/setup.mdx'
+import Example from '/snippets/crawl-example.mdx'
 
-<CodeGroup>
-```bash curl
-curl https://api.stophy.dev/v1/crawl \
-  -H "Authorization: Bearer $STOPHY_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"url": "https://bun.com/docs/bundler", "limit": 3, "include_paths": ["^/docs/bundler"]}'
-```
-```typescript TypeScript
-import { Stophy } from "stophy";
+- Check URLs with [Map](/map) first or limit the crawl to one section of a site.
+- Set the same [scrape options](/scrape#options) for every page.
+- Ask for results as the job runs or get a [webhook](/webhooks).
 
-const stophy = new Stophy();
-const job = await stophy.crawl("https://bun.com/docs/bundler", {
-  limit: 3,
-  include_paths: ["^/docs/bundler"],
-});
-for (const page of job.items) console.log(page.url);
-```
-```python Python
-from stophy import Stophy
+## Start a crawl
 
-stophy = Stophy()
-job = stophy.crawl("https://bun.com/docs/bundler", limit=3, include_paths=["^/docs/bundler"])
-for page in job["items"]:
-    print(page["url"])
-```
-```bash CLI
-stophy crawl https://bun.com/docs/bundler --limit 3 --include-paths "^/docs/bundler"
-```
-</CodeGroup>
+Send a starting URL to `POST /v1/crawl`. This crawl reads up to three pages whose paths start with `/docs/bundler`.
 
-The API answers with an id right away. The SDKs and the CLI wait for the job and give you its pages.
+<Example />
 
-```json Response (202)
-{
-  "success": true,
-  "data": { "id": "crawl_kvabBeFFgjn4iEUv", "status": "queued" },
-  "cost_usd": 0,
-  "request_id": "req_kvabBeFFgjn4iEUv"
-}
-```
+<Setup />
 
 ## Get the results
+
+Use the `id` from your own response in the path below. The SDKs can also start a job and check it later. Pair `startCrawl` with `getCrawl` in TypeScript or `start_crawl` with `get_crawl` in Python.
 
 ```bash
 curl https://api.stophy.dev/v1/crawl/crawl_kvabBeFFgjn4iEUv \
@@ -79,11 +53,15 @@ curl https://api.stophy.dev/v1/crawl/crawl_kvabBeFFgjn4iEUv \
 }
 ```
 
+Check `completed` and `failed` against `total` for the page counts. Use `status` to tell when the job ends. The job can finish with errors on individual pages.
+
 `status` is `queued`, `running`, `completed`, `failed` or `cancelled`. Finished pages are there while the job runs, up to 100 in an answer. To get every page:
 
 1. Save the `items`.
 2. If there is a `next_cursor`, send it as `?cursor=` in the next request. While the job is `queued` or `running`, wait a few seconds first.
 3. Stop when the answer has no `next_cursor`. A finished job can still have one, because it has more pages to read.
+
+### Handle a failed page
 
 A page that failed has an `error` instead of content, and costs nothing:
 
@@ -102,7 +80,7 @@ To get a call when pages finish instead of asking, send a [`webhook`](/webhooks)
 
 ## Read a list of links
 
-Send `urls` to the batch endpoint. The other fields are the [scrape options](/scrape#options), and they apply to every page.
+Send `urls` to the batch endpoint. Put [scrape options](/scrape#options) next to `urls` to apply them to every page. A batch accepts `auto`, `standard` or `premium` for `proxy`.
 
 <CodeGroup>
 ```bash curl
@@ -119,7 +97,21 @@ batch = stophy.batch_scrape(["https://example.com", "https://example.org"])
 ```
 </CodeGroup>
 
-The id starts with `batch_`. Read the results at `/v1/batch/scrape/{id}`. They have the same shape as a crawl's.
+The SDKs wait for the pages. The HTTP API returns a job ID as soon as it queues the batch.
+
+```json Response (202)
+{
+  "success": true,
+  "data": {
+    "id": "batch_luERGPiDMIrWiDPV",
+    "status": "queued"
+  },
+  "cost_usd": 0,
+  "request_id": "req_luERGPiDMIrWiDPV"
+}
+```
+
+The ID starts with `batch_`. Read the results at `/v1/batch/scrape/{id}`. They have the same shape as a crawl's.
 
 ## Stop, list and check errors
 
@@ -139,19 +131,15 @@ Use `/v1/batch/scrape` in place of `/v1/crawl` for a batch.
 | `urls` | | Up to 1,000 pages to start from. |
 | `limit` | `100` | The most pages to read, up to 1,000. Failed pages count too. |
 | `max_discovery_depth` | `3` | How many links deep to go, from 0 to 20. |
-| `include_paths` | | Regular expressions. Reads only the paths that match one. |
+| `include_paths` | | Read only paths that match one of these regular expressions, as in the Bun example. |
 | `exclude_paths` | | Regular expressions. Skips the paths that match one. |
 | `allow_subdomains` | `false` | Follows links to subdomains. |
 | `allow_external_links` | `false` | Follows links to other sites. |
 | `sitemap` | `include` | `skip` ignores the site's sitemap. |
-| `prompt` | | Says what you want, and AI fills in the options you left out. The answer shows them in `generated_options`. [Costs extra](/pricing#pages). |
+| `prompt` | | Describe the crawl in up to 2,000 characters. AI fills in the options you left out. The answer shows them in `generated_options`. [Costs extra](/pricing#pages). |
 | `scrape_options` | | [Scrape options](/scrape#options) for each page. `proxy` can only be `standard`. |
 | `webhook` | | [Sends a call](/webhooks) as pages finish. |
-| `zero_data_retention` | `false` | [Private mode](#crawl-in-private-mode). |
-
-## Crawl in private mode
-
-With `"zero_data_retention": true`, the crawl runs inside the call and the answer holds the pages. There is no job id to ask about later. Stophy keeps only the billing record, without addresses or content. `data.status` is `completed` or `partial`, `items` has the pages, `failed` the ones that failed and `remaining` the links it didn't reach. It can't be used with `prompt` or `webhook`. A batch has no private mode.
+| `zero_data_retention` | `false` | Runs the crawl in one call. Stophy keeps only the billing record. You get pages in `items`, failed pages in `failed` and links still to visit in `remaining`. The status is `completed` or `partial`. There is no job ID. You can't use this with `prompt`, `webhook` or a batch. |
 
 ## Limits and errors
 

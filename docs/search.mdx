@@ -1,69 +1,40 @@
 ---
 title: "Search"
-description: "Search the web, news or images, filter by date, country and site, and read the pages found in the same call."
+description: "Find web pages, news and images for a query and get the full text of the pages you want in the same request."
 icon: "magnifying-glass"
 ---
 
-Search finds pages for a question and returns each one's title, its link and the part that fits your question.
+import Setup from '/snippets/setup.mdx'
+import Example from '/snippets/search-example.mdx'
 
-<CodeGroup>
-```bash curl
-curl https://api.stophy.dev/v1/search \
-  -H "Authorization: Bearer $STOPHY_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"query": "postgres 18 release notes", "limit": 3}'
-```
-```typescript TypeScript
-import { Stophy } from "stophy";
+- Search one source or get a separate list for each.
+- Narrow the results by site, date or place.
+- Read a matching passage or ask for the whole page.
 
-const stophy = new Stophy();
-const { web = [] } = await stophy.search("postgres 18 release notes", { limit: 3 });
-for (const result of web) console.log(result.url, result.description);
-```
-```python Python
-from stophy import Stophy
+## Find web pages
 
-stophy = Stophy()
-found = stophy.search("postgres 18 release notes", limit=3)
-for result in found.get("web", []):
-    print(result["url"], result.get("description"))
-```
-```bash CLI
-stophy search "postgres 18 release notes" --limit 3
-```
-</CodeGroup>
+Send a query to `POST /v1/search`. This request looks for three results about PostgreSQL 18.
 
-```json Response (cut to the third result, its description shortened)
-{
-  "success": true,
-  "data": {
-    "web": [
-      {
-        "url": "https://www.postgresql.org/about/news/postgresql-18-released-3142/",
-        "title": "PostgreSQL: PostgreSQL 18 Released!",
-        "description": "The [PostgreSQL Global Development Group](https://www.postgresql.org) today announced the release of [PostgreSQL 18](https://www.postgresql.org/docs/18/release-18.html), the latest version of the world's most advanced open source database. Translations of this press release are available in the [PostgreSQL 18 press kit](https://www.postgresql.org/about/press/).\n\nPostgreSQL 18 improves performance for workloads of all sizes through a new I/O subsystem that has demonstrated up to 3× performance improvements when reading from storage, and also increases the number of queries that can use indexes. This release makes major-version upgrades less disruptive, accelerating upgrade times and reducing the time required to reach expected performance after an upgrade completes. Developers also benefit from PostgreSQL 18 features, including virtual generated columns that compute values at query time, and the database-friendly `uuidv7()` function that provides better indexing and read performance for UUIDs. PostgreSQL 18 makes it easier to integrate with single-sign on (SSO) systems with support for OAuth 2.0 authentication. …",
-        "date": "2025-09-25",
-        "position": 3
-      }
-    ]
-  },
-  "cost_usd": 0.001,
-  "request_id": "req_EN08aRsany09Puur"
-}
-```
+<Example />
 
-Results are in `data.web`, best first. `description` is the part of the page that fits your query, as Markdown, up to 3,000 characters. If the page can't be read in about 2 seconds, or has nothing on your query, you get a short description instead. The price is the same. A result has a `date` only when the page's date is known.
+<Setup />
+
+Read `data.web` in the API response or `web` in the SDKs. The best match comes first.
+
+`description` is the part of the page that fits your query, as Markdown, up to 3,000 characters. If the page can't be read in about 2 seconds, or has nothing on your query, you get a short description instead. The price is the same. A result has a `date` only when the page's date is known.
 
 ## Search news or images
 
-Set `sources`. Each source has its own list in `data` and its own [price](/pricing#search-map-and-parse).
+Choose one or more entries in `sources`. The `limit` applies to each list. Each source has its own list in `data` and its own [price](/pricing#search-map-and-parse).
 
 | Source | Each result has |
 | --- | --- |
 | `web` (default) | `url`, `title`, `description`, `date`, `position` |
 | `news` | The same, and `publisher` and `image` |
-| `images` | `url` (the page), `image` (the picture), `title`, `width`, `height`, `thumbnail`, `position` |
+| `images` | `url` (the page), `image` (the picture), `title`, `width`, `height`, `thumbnail` (preview), `position` |
 | `tools` | [Site tools](/site-tools#find-a-tool) that match your words. Free. |
+
+This search asks for two news stories from the past week. Read the stories from `data.news`.
 
 ```json Body
 { "query": "semiconductor exports", "sources": ["news"], "limit": 2, "tbs": "qdr:w" }
@@ -87,6 +58,14 @@ Set `sources`. Each source has its own list in `data` and its own [price](/prici
   "cost_usd": 0.001,
   "request_id": "req_6wt3weeraJE0Fq2o"
 }
+```
+
+## Choose which sites to search
+
+Set `include_domains` to the sites you trust for this query. The next request limits a search about SQLite to Bun's own site.
+
+```json Body
+{"query": "bun sqlite", "include_domains": ["bun.com"]}
 ```
 
 ## Read the pages too
@@ -124,12 +103,12 @@ Add `sbd:1` to sort by date, like `qdr:w,sbd:1`.
 | `limit` | `10` | Results for each source, up to 100. |
 | `country` | `us` | Two-letter code of the country to search from. |
 | `lang` | | Two-letter language code. |
-| `location` | | A city or region, like `Austin, Texas`. |
+| `location` | | A city or region such as `Austin, Texas`, up to 100 characters. Check [warnings](#warnings) for skipped filters. |
 | `include_domains` | | Only these sites. Up to 50. |
-| `exclude_domains` | | None of these sites. Up to 50. |
+| `exclude_domains` | | Skip up to 50 sites. |
 | `tbs` | | The [date filter](#filter-by-date). |
 | `safe` | `true` | Hides adult results. |
-| `scrape_options` | | [Reads the pages](#read-the-pages-too). |
+| `scrape_options` | | [Read pages in the same call](#read-the-pages-too). To choose pages first or get screenshots, leave this out and send selected URLs to [Scrape](/scrape) or a [batch](/crawl#read-a-list-of-links). |
 | `max_age` | `604800000` | The oldest saved copy of a page to use, in milliseconds. The default is 7 days and the most is 30. `0` reads every page live. |
 | `timeout` | `60000` | Milliseconds to try, from 3,000 to 60,000. |
 | `zero_data_retention` | `false` | [Private mode](/scrape#private-mode). |

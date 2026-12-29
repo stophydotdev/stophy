@@ -1,0 +1,45 @@
+<CodeGroup>
+```bash curl
+curl https://api.stophy.dev/v1/search \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "postgres 18 release notes", "limit": 3}'
+```
+```typescript TypeScript
+import { Stophy } from "stophy";
+
+const stophy = new Stophy();
+const { web = [] } = await stophy.search("postgres 18 release notes", { limit: 3 });
+for (const result of web) console.log(result.url, result.description);
+```
+```python Python
+from stophy import Stophy
+
+stophy = Stophy()
+found = stophy.search("postgres 18 release notes", limit=3)
+for result in found.get("web", []):
+    print(result["url"], result.get("description"))
+```
+```bash CLI
+stophy search "postgres 18 release notes" --limit 3
+```
+</CodeGroup>
+
+```json Response (third result only, description cut at …)
+{
+  "success": true,
+  "data": {
+    "web": [
+      {
+        "url": "https://www.postgresql.org/about/news/postgresql-18-released-3142/",
+        "title": "PostgreSQL: PostgreSQL 18 Released!",
+        "description": "The [PostgreSQL Global Development Group](https://www.postgresql.org) today announced the release of …",
+        "date": "2025-09-25",
+        "position": 3
+      }
+    ]
+  },
+  "cost_usd": 0.001,
+  "request_id": "req_EN08aRsany09Puur"
+}
+```

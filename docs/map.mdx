@@ -1,51 +1,27 @@
 ---
 title: "Map"
-description: "List the pages of a website. Filter by topic or path, then scrape or crawl the ones you need."
+description: "Find URLs in a site's links and sitemap, then filter by topic or path to choose the pages you want to read."
 icon: "sitemap"
 ---
 
-Map lists a website's pages, which it finds in the site's sitemap and links. It returns addresses, not content.
+import Setup from '/snippets/setup.mdx'
+import Example from '/snippets/map-example.mdx'
 
-<CodeGroup>
-```bash curl
-curl https://api.stophy.dev/v1/map \
-  -H "Authorization: Bearer $STOPHY_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"url": "https://docs.stripe.com", "search": "webhooks", "limit": 3}'
-```
-```typescript TypeScript
-import { Stophy } from "stophy";
+- Find pages about a topic without downloading their text.
+- Keep one section of the site or skip paths you don't need.
+- Send the URLs you want to a [batch](/crawl#read-a-list-of-links).
 
-const stophy = new Stophy();
-const { links } = await stophy.map("https://docs.stripe.com", { search: "webhooks", limit: 3 });
-```
-```python Python
-from stophy import Stophy
+## Find pages about a topic
 
-stophy = Stophy()
-links = stophy.map("https://docs.stripe.com", search="webhooks", limit=3)["links"]
-```
-```bash CLI
-stophy map https://docs.stripe.com --search webhooks --limit 3
-```
-</CodeGroup>
+Send the site URL and a `search` term to `POST /v1/map`. This request looks for three pages about webhooks in the Stripe docs.
 
-```json Response
-{
-  "success": true,
-  "data": {
-    "links": [
-      { "url": "https://docs.stripe.com/billing/subscriptions/webhooks" },
-      { "url": "https://docs.stripe.com/changelog/acacia/2024-09-30/billing-due-date-webhooks" },
-      { "url": "https://docs.stripe.com/changelog/basil/2025-03-31/billing-meter-webhooks" }
-    ]
-  },
-  "cost_usd": 0.001,
-  "request_id": "req_m83DDt-xqlH-MVb5"
-}
-```
+<Example />
 
-A link also has `title`, `description` or `lastmod` when the site gives them.
+<Setup />
+
+Read the list from `data.links` or from `links` in the SDKs. Each entry has a `url`. A link also has `title`, `description` or `lastmod` when the site gives them.
+
+To read the pages, send one URL to [Scrape](/scrape) or a list to a [batch](/crawl#read-a-list-of-links). To follow links from those pages, start a [crawl](/crawl).
 
 ## Options
 
@@ -54,8 +30,8 @@ A link also has `title`, `description` or `lastmod` when the site gives them.
 | `url` | required | The site to list. |
 | `search` | | Returns only pages about this. Up to 400 characters. |
 | `limit` | `5000` | The most links to return, from 1 to 100,000. |
-| `include_paths` | | A list of up to 50 regular expressions, like `["^/docs/"]`. Keeps only the paths that match one. |
-| `exclude_paths` | | The same, but drops the paths that match one. |
+| `include_paths` | | A list of up to 50 regular expressions, such as `["^/billing/"]` to keep just the billing guide in the Stripe example. |
+| `exclude_paths` | | Skip paths that match any of up to 50 regular expressions. |
 | `include_subdomains` | `false` | Lists subdomains too. |
 | `sitemap` | `include` | `include` uses the page's links and the sitemap, `only` uses the sitemap alone, `skip` ignores it. |
 | `location` | | `country` and `languages`, as in [Scrape](/scrape#choose-a-proxy). |
@@ -64,5 +40,3 @@ A link also has `title`, `description` or `lastmod` when the site gives them.
 ## Limits and errors
 
 A map has [one price](/pricing#search-map-and-parse), however many links it returns. A map without links is free. The errors are the same as for [Scrape](/scrape#limits-and-errors).
-
-To read the pages, send the links to a [batch](/crawl#read-a-list-of-links).

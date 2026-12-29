@@ -4,6 +4,10 @@ The Mintlify site for docs.stophy.dev. Pages are MDX files, and `docs.json` hold
 
 ## Layout
 
+- Documentation holds product guides and account pages. SDKs holds the overview, languages and AI frameworks. API reference holds HTTP details and endpoints. Build with AI holds agent setup, MCP, CLI and skills.
+- Keep shared examples in `snippets/<product>-example.mdx`. Reuse the Scrape, Search, Site tools and Browsers examples in the introduction. Keep setup in `snippets/setup.mdx` and MCP tabs in `snippets/clients.mdx`.
+- Use `docs.json` and Mintlify components first. Reserve `style.css` for brand details they cannot express. No custom JavaScript.
+
 - Each feature has one page at the top level, like `scrape.mdx`. Add a section before you add a page.
 - `api-reference/openapi.json` is the only source of the endpoint pages. It is written by hand. A field that changes in the API changes there and on the feature's page.
 - `api-reference/introduction.mdx` and `api-reference/errors.mdx` are written by hand.

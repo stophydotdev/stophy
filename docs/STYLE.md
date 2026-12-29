@@ -11,20 +11,20 @@ Developers read these pages, and so do their agents. Say each thing once, where 
 ## The order of a page
 
 1. One sentence that says what it does.
-2. A request that runs, in curl, TypeScript, Python and the CLI, in that order. Every tab sends the same request. Leave out a tab that doesn't exist.
-3. The real answer.
-4. One section for each thing a reader does.
-5. The options in a table: field, default, what it does.
-6. Limits and errors.
+2. List the tasks a reader can do.
+3. A request that runs, in curl, TypeScript, Python and the CLI, in that order. Every tab sends the same request. Leave out a tab that doesn't exist.
+4. The real answer, then `<Setup />` for the Playground and quickstart. Skip setup for guides that receive events.
+5. Give a task its own section when it has an example. Otherwise explain the option in its table row.
+6. The options in a table: field, default, what it does.
+7. Limits and errors.
 
 ## Words
 
 - Use short, common words. Talk to the reader as "you", in the present tense.
 - One idea in a sentence. Say who does what.
 - One name for each thing: a key, an answer, a crawl.
-- No slogans, no "easy", "fast" or "powerful", no em dashes, no filler.
+- No slogans, no "easy", "fast", "powerful" or "seamless", no em dashes, no filler.
 - Headings are in sentence case and name the task, like "Ask a question".
-- A colon goes before a list or an example.
 - Prices are in dollars.
 
 ## Parts
@@ -36,3 +36,9 @@ Developers read these pages, and so do their agents. Say each thing once, where 
 ## Frontmatter
 
 `title`, `description` of 100 to 160 characters, and `icon`. Add `sidebarTitle` only when the sidebar needs a different name.
+
+## Introduction and brand
+
+Start with two sentences across the description and body. Put agent setup and a first API call before the product cards. Reuse the product examples, then link to more tasks and resources.
+
+Use the Stophy wordmark and S mark on the dark site. Use Satoshi for headings, Switzer for reading and system monospace for code. Keep the label above the title grey so the selected page stands out. Use native Mintlify controls and responsive columns. Check the layout at 390, 820 and 1400 px.

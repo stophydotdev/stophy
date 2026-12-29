@@ -65,7 +65,7 @@ Each one calls the same API.
 
 - [Quickstart](https://docs.stophy.dev/quickstart) makes a first request and reads the result.
 - [Agent quickstart](https://docs.stophy.dev/agent-quickstart) lets your coding agent sign up and set Stophy up for you.
-- [Choose an API](https://docs.stophy.dev/introduction#choose-an-api) maps what you have to the call you need.
+- [Choose a product](https://docs.stophy.dev/introduction#choose-a-product) maps what you have to the call you need.
 - [Pricing](https://docs.stophy.dev/pricing) lists what each call costs.
 
 The [docs](./docs) folder is the source of [docs.stophy.dev](https://docs.stophy.dev).

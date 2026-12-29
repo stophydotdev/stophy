@@ -4,7 +4,9 @@ description: "Search, read pages, run site tools and use a browser from your ter
 icon: "terminal"
 ---
 
-The `stophy` command calls the API from your terminal and prints readable text.
+## Install and sign in
+
+Run these commands to install the CLI, sign in and read a page.
 
 ```bash
 npm install -g @stophy/cli
@@ -14,7 +16,11 @@ stophy scrape https://www.iana.org/help/example-domains
 
 Without npm, use the installer: `curl -fsSL https://stophy.dev/install | bash`.
 
-`stophy login` prints a link and a code. Open the link, check that the code matches and approve. To use a key you already have, run `stophy login --api-key` and paste it, or set `STOPHY_API_KEY`.
+`stophy login` prints a link and a code. Open the link, check that the code matches and approve. Run `stophy status` to check your key and balance.
+
+- **On a remote machine**, set `NO_OPEN_BROWSER=1` to keep the CLI from opening a browser. Open the link on your own device.
+- **With an existing key**, run `stophy login --api-key` and paste it at the prompt.
+- **In a script**, set `STOPHY_API_KEY` from a secret store.
 
 ## Commands
 
@@ -32,7 +38,7 @@ Without npm, use the installer: `curl -fsSL https://stophy.dev/install | bash`.
 | `stophy usage` | Shows what you spent. Add a request id to see one call. |
 | `stophy status` | Checks your key and balance |
 | `stophy login`, `logout` | Saves or removes your key |
-| `stophy init` | Sets up Stophy in your coding agent |
+| `stophy init` | Signs you in, installs [skills](/install-skill) and adds the [MCP server](/install-mcp) to Claude Code with your key. |
 
 Add `--help` to a command to see its options.
 
@@ -45,7 +51,9 @@ stophy tool reddit search --query rust --sort top
 stophy parse report.pdf --pages 1-5
 ```
 
-Use a browser step by step. The numbers come from the page text the command prints:
+### Use a browser
+
+Run one command at a time. Replace `br_ID` with the ID from `open`. Use the numbers next to the fields and buttons in the page text. Close the browser when you finish to [stop paying for time](/pricing#browsers).
 
 ```bash
 stophy browser open https://quotes.toscrape.com/login
@@ -54,6 +62,10 @@ stophy browser close br_ID
 ```
 
 ## Output
+
+The CLI sends text to standard output and counts and costs to standard error. You can pipe the result into another command. With `--json`, a crawl returns all its pages in one answer.
+
+Screenshots go in `.stophy/` unless you choose a file with `-o`.
 
 | Option | What it does |
 | --- | --- |

@@ -1,47 +1,46 @@
 ---
 title: "SDKs"
-description: "Call Stophy from TypeScript or Python, wait for crawls, handle errors, and give Stophy tools to the Vercel AI SDK or LangChain."
+description: "Choose a Stophy client for your app or agent, read a page and compare method names in TypeScript and Python."
 icon: "code"
 ---
 
-The SDKs call the API from TypeScript and Python, with types for every option and result.
+## Choose a package
 
-<Tabs>
-<Tab title="TypeScript" icon="/images/icons/typescript.svg">
-```bash
-npm install stophy
-```
+| If you use | Install |
+| --- | --- |
+| [TypeScript or JavaScript](/typescript) | `npm install stophy` |
+| [Python](/python) | `pip install stophy` |
+| [Vercel AI SDK](/ai-sdk) | `npm install @stophy/ai-sdk ai zod` |
+| [LangChain](/langchain) | `pip install langchain-stophy` |
 
-```typescript
+## Install and read a page
+
+Set [`STOPHY_API_KEY` in your shell](/quickstart), then run the install command above for TypeScript or Python. Both examples print the page text and title.
+
+<CodeGroup>
+```typescript TypeScript
 import { Stophy } from "stophy";
 
 const stophy = new Stophy();
 const page = await stophy.scrape("https://www.iana.org/help/example-domains");
 console.log(page.markdown, page.metadata.title);
 ```
-
-It needs Node 20.3 or newer, Bun or Deno.
-</Tab>
-<Tab title="Python" icon="python">
-```bash
-pip install stophy
-```
-
-```python
+```python Python
 from stophy import Stophy
 
 stophy = Stophy()
 page = stophy.scrape("https://www.iana.org/help/example-domains")
 print(page["markdown"], page["metadata"].get("title"))
 ```
+</CodeGroup>
 
-It needs Python 3.9 or newer. For async code, use `AsyncStophy` and `await` the same methods.
-</Tab>
-</Tabs>
-
-Both read your key from `STOPHY_API_KEY`. A method returns the `data` of the answer. Options and fields have the same names as in the API, like `only_main_content`.
+For a scrape, the SDK returns the contents of `data`. You can read `markdown` directly. Options and fields have the same names as in the API, like `only_main_content`.
 
 ## Methods
+
+Use `crawl` to wait for a site or `batchScrape` (`batch_scrape` in Python) to wait for a list of links. To do other work while Stophy reads the pages, start the job and save its ID. Use that ID to [check progress or get the results](/crawl#get-the-results).
+
+For a [browser session](/browsers), open the browser, [take steps](/browsers#take-steps) and [stop it](/browsers#stop-it) when you finish.
 
 | TypeScript | Python | What it does |
 | --- | --- | --- |
@@ -63,7 +62,7 @@ Both read your key from `STOPHY_API_KEY`. A method returns the `data` of the ans
 
 ## See what a call cost
 
-A method returns only the data. `replyOf` gives the rest of the answer:
+Use `replyOf` in TypeScript or `reply_of` in Python with the `page` from the first example. You get the request ID, cost and warnings.
 
 <CodeGroup>
 ```typescript TypeScript
@@ -84,86 +83,15 @@ print(reply_of(page))
 
 ## Errors
 
-A failed call throws a `StophyError`:
+Catch `StophyError` in [TypeScript](/typescript#errors) or [Python](/python#errors). Check `code` to decide what to do next and `param` to find the field to change.
 
-<CodeGroup>
-```typescript TypeScript
-import { StophyError } from "stophy";
-
-try {
-  await stophy.scrape("https://this-site-does-not-exist-9183.com");
-} catch (error) {
-  if (error instanceof StophyError) console.log(error.code, error.param);
-}
-```
-```python Python
-from stophy import StophyError
-
-try:
-    stophy.scrape("https://this-site-does-not-exist-9183.com")
-except StophyError as error:
-    print(error.code, error.param)
-```
-</CodeGroup>
-
-```text Output
-site_not_found url
-```
-
-It also has `message`, `status`, `request_id` and `retry_after`. `code` is an [API error code](/api-reference/errors#codes), or one of these:
+The error also has `message`, `status`, `request_id` and `retry_after`. `code` is an [API error code](/api-reference/errors#codes), or one of these:
 
 | Code | What happened |
 | --- | --- |
 | `connection_failed` | The SDK couldn't reach Stophy. Nothing was sent. |
 | `no_reply` | The call was sent and the answer was lost. It may have been charged. |
-| `wait_timeout` | The crawl or batch in `job_id` is still running. Wait for it again with `waitCrawl` or `waitBatchScrape`. |
+| `wait_timeout` | The crawl or batch in `job_id` is still running. Wait for it again with the matching wait method. |
 | `invalid_signature` | A webhook didn't come from Stophy, or is too old. |
 
 The SDK tries a call again up to 2 times, and only when that can't charge you twice.
-
-## Settings
-
-| TypeScript | Python | Default | What it does |
-| --- | --- | --- | --- |
-| `apiKey` | `api_key` | `STOPHY_API_KEY` | Your key |
-| `timeoutMs` | `timeout` | 250 seconds | How long to wait for one answer. Milliseconds in TypeScript, seconds in Python. |
-| `maxRetries` | `max_retries` | `2` | How often to try again |
-
-Pass them when you create the client, like `new Stophy({ maxRetries: 0 })`. `crawl` and `batchScrape` wait up to 15 minutes. To change that, use `stophy.crawl(url, {}, { waitTimeoutMs: 600_000 })`, or `wait_timeout=600` in Python.
-
-## Vercel AI SDK
-
-`@stophy/ai-sdk` gives a model ready tools:
-
-```bash
-npm install @stophy/ai-sdk ai zod
-```
-
-```typescript
-import { generateText, stepCountIs } from "ai";
-import { readPage, webSearch } from "@stophy/ai-sdk";
-
-const { text } = await generateText({
-  model: "openai/gpt-5-mini",
-  prompt: "What changed in the latest Bun release?",
-  tools: { webSearch: webSearch(), readPage: readPage() },
-  stopWhen: stepCountIs(5),
-});
-```
-
-It also has `redditSearch`, `placeSearch`, `productSearch`, `jobSearch` and `homeSearch`.
-
-## LangChain
-
-`langchain-stophy` gives a Python agent ready tools:
-
-```bash
-pip install langchain-stophy
-```
-
-```python
-from langchain.agents import create_agent
-from langchain_stophy import StophyReadPage, StophyWebSearch
-
-agent = create_agent("openai:gpt-5-mini", tools=[StophyWebSearch(), StophyReadPage()])
-```

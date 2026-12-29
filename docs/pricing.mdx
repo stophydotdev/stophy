@@ -1,16 +1,18 @@
 ---
 title: "Prices"
-description: "What each call costs, what is free, how to add balance, and how auto top-up and bonuses work."
+description: "Check what each call costs, which results are free, how to add balance and when you get a bonus. Set up auto top-up for low balances."
 icon: "tag"
 ---
 
-You add balance by card, and each result takes its price from it. A new account starts with $2 of free balance, once for each verified email. There is no subscription, and balance doesn't expire. Errors are free.
+Stophy deducts the price of each result from your balance. A new account starts with $2 of free balance, once for each verified email. There is no subscription, and balance doesn't expire. Errors are free.
+
+[Add balance](#add-balance) by card or [check your spending](/account#balance-and-usage). If the API reports an unknown charge, [check the receipt](/api-reference/errors#when-a-charge-is-not-known) before you retry.
 
 ## Pages
 
 This is the price of a page from [Scrape](/scrape), [Crawl](/crawl), a [batch](/crawl#read-a-list-of-links) or a [search](/search#read-the-pages-too).
 
-| | Per page | Per 1,000 |
+| Item | Per page | Per 1,000 |
 | --- | --- | --- |
 | A page, with the `auto` or `standard` proxy | $0.001 | $1 |
 | A page, with the `premium` proxy | $0.004 | $4 |
@@ -26,7 +28,7 @@ Each call to a [site tool](/site-tools) costs $0.001, or $0.0015 in private mode
 
 ## Search, Map and Parse
 
-| | Price |
+| Call | Price |
 | --- | --- |
 | [Search](/search), for each source, per 10 results or part of 10 | $0.001 |
 | [Map](/map), per call | $0.001 |
@@ -38,7 +40,7 @@ Reading scanned pages adds nothing. Private mode adds $0.0005 to a search or a m
 
 ## Browsers
 
-| | Price |
+| Usage | Price |
 | --- | --- |
 | Time | $0.06 an hour, charged by the started minute |
 | Direct traffic | $0.20 per GB |

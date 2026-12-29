@@ -1,0 +1,47 @@
+---
+title: "Vercel AI SDK"
+description: "Give a Vercel AI SDK model tools to search the web, read pages and find posts, places, products, jobs or homes."
+icon: "sparkles"
+---
+
+## Install
+
+Set [`STOPHY_API_KEY`](/quickstart) in the environment where your agent runs. Configure credentials for your model provider separately.
+
+```bash
+npm install @stophy/ai-sdk ai zod
+```
+
+## Search and read a page
+
+Pass the tools to `generateText`. This example stops after at most five steps.
+
+```typescript
+import { generateText, stepCountIs } from "ai";
+import { readPage, webSearch } from "@stophy/ai-sdk";
+
+const { text } = await generateText({
+  model: "openai/gpt-5-mini",
+  prompt: "What changed in the latest Bun release?",
+  tools: { webSearch: webSearch(), readPage: readPage() },
+  stopWhen: stepCountIs(5),
+});
+```
+
+## Choose tools
+
+| Tool | What the model gets |
+| --- | --- |
+| `webSearch` | Ranked pages with title, url and description |
+| `readPage` | A page as markdown |
+| `redditSearch` | Reddit posts with score and comment count |
+| `placeSearch` | Google Maps places with rating, reviews and hours |
+| `productSearch` | Amazon products with price, rating and reviews |
+| `jobSearch` | LinkedIn jobs with company, location and salary |
+| `homeSearch` | Zillow homes for sale or rent with price, beds, baths |
+
+For other sites, use `findTools` and `tool` in the [TypeScript client](/typescript#find-a-site-tool).
+
+## Settings and errors
+
+Pass `apiKey`, `timeoutMs` or `maxRetries` to an individual tool to override the client settings. If a call fails, the AI SDK passes the [Stophy error](/sdks#errors) message to the model.

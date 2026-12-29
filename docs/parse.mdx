@@ -1,61 +1,25 @@
 ---
 title: "Parse"
-description: "Turn a PDF, Word file, spreadsheet, slide deck or scan into Markdown or JSON. Send a link or upload a file."
+description: "Read a document from a link or upload a file to get Markdown, text from scans or fields that match a JSON schema."
 icon: "file-pdf"
 ---
 
-Parse turns a document into Markdown or JSON. It reads scanned pages too.
+import Setup from '/snippets/setup.mdx'
+import Example from '/snippets/parse-example.mdx'
 
-<CodeGroup>
-```bash curl
-curl https://api.stophy.dev/v1/parse \
-  -H "Authorization: Bearer $STOPHY_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"url": "https://www.irs.gov/pub/irs-pdf/fw9.pdf", "pages": "1"}'
-```
-```typescript TypeScript
-import { Stophy } from "stophy";
+- Read a whole file or choose a range of pages.
+- Keep the page numbers so you can cite the source.
+- Get the same fields from each form you read.
 
-const stophy = new Stophy();
-const document = await stophy.parse("https://www.irs.gov/pub/irs-pdf/fw9.pdf", { pages: "1" });
-console.log(document.markdown);
-```
-```python Python
-from stophy import Stophy
+## Read a PDF from a link
 
-stophy = Stophy()
-document = stophy.parse("https://www.irs.gov/pub/irs-pdf/fw9.pdf", pages="1")
-print(document["markdown"])
-```
-```bash CLI
-stophy parse https://www.irs.gov/pub/irs-pdf/fw9.pdf --pages 1
-```
-</CodeGroup>
+Send the URL to `POST /v1/parse`. This request reads just the first page of Form W-9.
 
-```json Response (markdown cut at …)
-{
-  "success": true,
-  "data": {
-    "markdown": "Request for Taxpayer Form W-9\n(Rev. March 2024) Identification Number and Certification\nDepartment of the Treasury\nInternal Revenue Service\n\n…",
-    "metadata": {
-      "title": "Form W-9 (Rev. March 2024)",
-      "description": "Request for Taxpayer Identification Number and Certification",
-      "author": "SE:W:CAR:MP",
-      "published_time": "2024-03-06T08:18:13-05:00",
-      "modified_time": "2024-03-06T08:18:13-05:00",
-      "source_url": "https://www.irs.gov/pub/irs-pdf/fw9.pdf",
-      "content_type": "application/pdf",
-      "num_pages": 1,
-      "total_pages": 6,
-      "truncated": false
-    }
-  },
-  "cost_usd": 0.001,
-  "request_id": "req_AtVPcLzOtD6oCKNH"
-}
-```
+<Example />
 
-`num_pages` is how many pages were read, and `total_pages` is how many the document has.
+<Setup />
+
+The text is in `data.markdown` or `markdown` in the SDKs. In `metadata`, `num_pages` shows that Stophy read one page and `total_pages` shows that the file has six.
 
 ## Upload a file
 
@@ -138,8 +102,8 @@ Send a JSON Schema for an object, as you do with [Scrape](/scrape#get-fields-as-
 | --- | --- | --- |
 | `url` | | A link to the document. Send this or upload a file. |
 | `pages` | all | A string with one page, like `"3"`, or a range, like `"1-5"`. You pay only for these. |
-| `formats` | `["markdown"]` | `markdown`, `html`, `links`, `images`, `pages` (the text of each page on its own), `summary`, or a `json` object with a `schema`. |
-| `ocr` | `auto` | `auto` reads scanned pages, `off` never does, `force` treats every page of a PDF as a scan. |
+| `formats` | `["markdown"]` | `markdown`, `html`, `links`, `images`, `pages` (each page's `number` with its `markdown` or `html`), `summary`, or a `json` object with a `schema`. |
+| `ocr` | `auto` | `auto` reads scanned pages, `off` never does, `force` treats every page of a PDF as a scan. With the `pages` format, check each page's `ocr` flag. |
 | `zero_data_retention` | `false` | [Private mode](/scrape#private-mode). Not with `json` or `summary`. |
 
 ## File types

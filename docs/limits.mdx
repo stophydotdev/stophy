@@ -4,7 +4,11 @@ description: "How many calls you can make each minute and at once, how your limi
 icon: "gauge"
 ---
 
-Your limits depend on how much your organization has paid in total. Bonuses don't count.
+Your limits depend on how much your organization has paid in total. [Bonuses](/pricing#add-balance) don't count.
+
+## Rate and concurrency
+
+Rate limits count calls per minute. Concurrency limits count calls in progress at the same time.
 
 | Paid in total | Calls a minute | AI calls a minute | Jobs a minute | Calls at once | Pages waiting |
 | --- | --- | --- | --- | --- | --- |
@@ -20,7 +24,9 @@ An AI call is one that uses an AI format or a crawl's `prompt`. A job is a crawl
 
 The API answers `429` with the code `rate_limited`, and it is free. Wait the number of seconds in the `Retry-After` header, then send the call again. The [SDKs](/sdks) do this for you.
 
-`GET /v1/queue` shows what you use now:
+## Check the queue
+
+[`GET /v1/queue`](/api-reference/introduction) shows what you use now.
 
 ```json Response
 {
