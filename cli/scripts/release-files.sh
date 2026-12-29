@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-out="$PWD/../target/release-files"
+out="$(dirname "$PWD")/target/release-files"
 mkdir -p "$out"
 export VERSION
 VERSION=$(node -p "require('./package.json').version")
