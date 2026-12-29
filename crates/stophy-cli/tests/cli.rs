@@ -1,5 +1,5 @@
 use std::{
-    fs::{self, File},
+    fs,
     io::{BufRead, BufReader, Read, Write},
     net::{TcpListener, TcpStream},
     path::PathBuf,
@@ -191,69 +191,28 @@ fn a_short_page_prints_as_it_is_and_the_cost_goes_to_stderr() -> Result<()> {
 }
 
 #[test]
-fn a_long_page_is_saved_whole_and_its_start_is_shown() -> Result<()> {
-    let fake = Fake::new(vec![page(&long())])?;
-    let done = fake.run(&["scrape", "https://example.com/docs"])?;
-    let saved = fake.saved();
-    assert_eq!(saved.len(), 1);
-    assert_eq!(fs::read_to_string(&saved[0])?, long());
-    let shown = out(&done);
-    let last = shown.lines().last().context("no output")?;
-    assert!(
-        last.starts_with("Showing 7,979 of 21,000 characters. Full page: .stophy"),
-        "{last}"
-    );
-    assert!(shown.chars().count() < 8_200);
-    Ok(())
-}
-
-#[test]
-fn the_whole_text_goes_to_a_file_a_dash_or_a_redirect() -> Result<()> {
-    let fake = Fake::new(vec![page(&long()), page(&long()), page(&long())])?;
-    fake.run(&["scrape", "example.com", "-o", "sub/page.md"])?;
-    assert_eq!(
-        fs::read_to_string(fake.home.path().join("sub/page.md"))?,
-        long()
-    );
-    assert_eq!(
-        out(&fake.run(&["scrape", "example.com", "-o", "-"])?),
-        long()
-    );
-    let path = fake.home.path().join("redirect.md");
-    fake.command(&["scrape", "example.com"])
-        .stdout(File::create(&path)?)
-        .output()?;
-    assert_eq!(fs::read_to_string(path)?, long());
+fn a_long_page_prints_whole_unless_the_caller_cuts_it() -> Result<()> {
+    let fake = Fake::new(vec![page(&long()), page("One two three four")])?;
+    assert_eq!(out(&fake.run(&["scrape", "example.com"])?), long());
+    let done = fake.run(&["scrape", "example.com", "--max-chars", "9"])?;
+    assert_eq!(out(&done), "One two ...\n");
+    let done = fake.run(&["scrape", "example.com", "--max-chars", "9", "--json"])?;
+    assert!(err(&done).contains("Leave out --max-chars"));
+    assert_eq!(fake.asked().len(), 2);
     assert!(fake.saved().is_empty());
     Ok(())
 }
 
-#[cfg(unix)]
 #[test]
-fn an_agent_that_captures_both_streams_in_one_file_gets_the_short_form() -> Result<()> {
-    let fake = Fake::new(vec![page(&long())])?;
-    let path = fake.home.path().join("capture.txt");
-    let file = File::create(&path)?;
-    fake.command(&["scrape", "example.com"])
-        .env("CLAUDECODE", "1")
-        .stdout(file.try_clone()?)
-        .stderr(file)
-        .status()?;
-    assert!(fs::read_to_string(path)?.contains("Showing 7,979 of 21,000 characters."));
-    assert_eq!(fake.saved().len(), 1);
-    Ok(())
-}
-
-#[test]
-fn a_private_or_unsaved_page_prints_everything_and_says_so() -> Result<()> {
+fn a_page_goes_to_the_file_and_our_folder_stays_out_of_git() -> Result<()> {
     let fake = Fake::new(vec![page(&long()), page(&long())])?;
-    let done = fake.run(&["scrape", "example.com", "--zero-data-retention"])?;
-    assert_eq!(out(&done), long());
-    assert!(!fake.home.path().join(".stophy").exists());
-    fs::write(fake.home.path().join(".stophy"), "in the way")?;
-    let done = fake.run(&["scrape", "example.com"])?;
-    assert_eq!(out(&done), long());
-    assert!(err(&done).contains("Could not save .stophy"));
+    let home = fake.home.path();
+    fake.run(&["scrape", "example.com", "-o", "sub/page.md"])?;
+    assert_eq!(fs::read_to_string(home.join("sub/page.md"))?, long());
+    assert!(!home.join("sub/.gitignore").exists());
+    fake.run(&["scrape", "example.com", "-o", ".stophy/page.md"])?;
+    assert_eq!(fs::read_to_string(home.join(".stophy/page.md"))?, long());
+    assert_eq!(fs::read_to_string(home.join(".stophy/.gitignore"))?, "*\n");
     Ok(())
 }
 
@@ -277,7 +236,7 @@ fn a_private_screenshot_needs_a_place_before_anything_is_sent() -> Result<()> {
 }
 
 #[test]
-fn every_search_result_is_shown_even_when_the_descriptions_are_long() -> Result<()> {
+fn a_search_prints_every_result_whole() -> Result<()> {
     let hits: Vec<_> = (1..=10)
         .map(|at| {
             json!({
@@ -306,8 +265,8 @@ fn every_search_result_is_shown_even_when_the_descriptions_are_long() -> Result<
             "{at}"
         );
     }
-    assert!(shown.chars().count() < 8_200, "{}", shown.chars().count());
-    assert!(fs::read_to_string(&fake.saved()[0])?.chars().count() > 25_000);
+    assert!(shown.chars().count() > 25_000);
+    assert!(fake.saved().is_empty());
     assert_eq!(err(&done), "[10 results | $0.001]\n");
     assert_eq!(
         fake.body()?,
@@ -546,18 +505,6 @@ fn a_monitor_watches_a_page_when_it_gets_an_address() -> Result<()> {
 }
 
 #[test]
-fn a_long_browser_page_is_not_called_private() -> Result<()> {
-    let fake = Fake::new(vec![ok(
-        json!({ "title": "A", "url": "https://a.com", "content": long() }),
-    )])?;
-    let done = fake.run(&["browser", "act", "br_1"])?;
-    assert!(out(&done).ends_with(&long()));
-    assert!(err(&done).contains("Browser pages are not saved."));
-    assert!(!err(&done).contains("private"));
-    Ok(())
-}
-
-#[test]
 fn mcp_setup_asks_for_a_key_and_never_prints_it() -> Result<()> {
     let fake = Fake::new(vec![])?;
     let args = ["init", "--skip-auth", "--skip-skills", "--agent"];
@@ -670,33 +617,24 @@ fn links_in_the_folder_never_lead_a_save_outside_it() -> Result<()> {
     use std::os::unix::fs::symlink;
     let fake = Fake::new(vec![page(&long()), page(&long())])?;
     let home = fake.home.path();
+    let args = ["scrape", "a.com", "-o", ".stophy/page.md"];
     fs::create_dir(home.join("elsewhere"))?;
     symlink("elsewhere", home.join(".stophy"))?;
-    let done = fake.run(&["scrape", "a.com"])?;
+    let done = fake.run(&args)?;
     assert_eq!(out(&done), long());
     assert!(err(&done).contains("is a link to another place"));
     assert_eq!(fs::read_dir(home.join("elsewhere"))?.count(), 0);
     fs::remove_file(home.join(".stophy"))?;
     fs::create_dir(home.join(".stophy"))?;
     symlink("../outside", home.join(".stophy/.gitignore"))?;
-    fake.run(&["scrape", "a.com"])?;
+    fake.run(&args)?;
     assert!(!home.join("outside").exists());
     Ok(())
 }
 
 #[test]
-fn a_private_monitor_stays_private() -> Result<()> {
-    let item = |private: bool| {
-        json!({
-            "id": "mon_1",
-            "run": { "url": "https://a.com", "zero_data_retention": private },
-            "name": long(),
-        })
-    };
-    let fake = Fake::new(vec![
-        ok(item(true)),
-        ok(json!({ "items": [item(false), item(true)] })),
-    ])?;
+fn a_private_monitor_is_asked_for_in_its_run() -> Result<()> {
+    let fake = Fake::new(vec![ok(json!({ "id": "mon_1" }))])?;
     fake.run(&[
         "monitor",
         "add",
@@ -709,9 +647,6 @@ fn a_private_monitor_stays_private() -> Result<()> {
         "https://a.com/hook",
     ])?;
     assert_eq!(fake.body()?["run"]["zero_data_retention"], true);
-    let done = fake.run(&["monitor", "list"])?;
-    assert!(err(&done).contains("This is private"));
-    assert!(!fake.home.path().join(".stophy").exists());
     Ok(())
 }
 
@@ -762,7 +697,7 @@ fn a_full_disk_is_a_failure() -> Result<()> {
     let fake = Fake::new(vec![page("Text")])?;
     let done = fake
         .command(&["scrape", "a.com"])
-        .stdout(File::options().write(true).open("/dev/full")?)
+        .stdout(fs::File::options().write(true).open("/dev/full")?)
         .output()?;
     assert_eq!(done.status.code(), Some(1));
     assert!(err(&done).contains("Could not print the answer"));

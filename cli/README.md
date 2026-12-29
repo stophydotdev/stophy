@@ -29,11 +29,11 @@ stophy tool reddit search --query rust --sort top
 ## Output
 
 - You get readable text, the same at a terminal and in a pipe.
-- A result over 8,000 characters is saved in `.stophy/`. You see the first part and the path.
-- `-o FILE` saves everything to a file. `-o -` prints everything.
+- Every result prints whole. `-o FILE` saves it to a file instead, and `-o page.png` saves a screenshot.
+- `stophy scrape URL --max-chars 5000` cuts a long page.
 - `--json` prints the API's exact answer. A crawl puts all its pages in one answer.
 - Counts and costs go to stderr.
-- With `--zero-data-retention`, nothing is written to disk unless you add `-o`.
+- Nothing is written to disk unless you add `-o`, except a screenshot, which goes in `.stophy/`.
 
 ## Browser
 

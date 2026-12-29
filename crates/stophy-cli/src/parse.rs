@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use crate::{
     api::Api,
     body::{self, Extra},
-    output::{Output, Page, count},
+    output::{Output, count},
     text,
 };
 
@@ -78,8 +78,7 @@ impl Parse {
             api.upload(&["parse"], form).await?
         };
         let data = answer.data();
-        let page = Page::new("parse", &self.target, &body, text::page(data));
-        out.show(&answer, &page)?;
+        out.show(&answer, &text::page(data))?;
         out.footer(&answer, &facts(&data["metadata"]));
         Ok(())
     }

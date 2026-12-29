@@ -11,11 +11,9 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use tempfile::NamedTempFile;
 
-use crate::{api::Answer, body, config};
+use crate::api::Answer;
 
-pub const LIMIT: usize = 8_000;
 const FOLDER: &str = ".stophy";
-pub const PRIVATE: &str = "This is private, so it is not saved. Here is everything.";
 
 #[derive(Args)]
 pub struct Output {
@@ -32,44 +30,35 @@ pub struct Output {
         global = true,
         display_order = 103,
         value_name = "FILE",
-        help = "Save everything to a file (- prints everything)"
+        help = "Save to a file"
     )]
     pub file: Option<String>,
 }
 
-#[derive(Default)]
-pub struct Page {
-    pub name: String,
-    pub text: String,
-    pub short: Option<String>,
-    pub pictures: Vec<String>,
-    pub unsaved: Option<&'static str>,
-}
-
-impl Page {
-    pub fn new(command: &str, subject: &str, body: &Value, text: String) -> Self {
-        Self {
-            name: name(command, subject, body),
-            text,
-            unsaved: body::private(body).then_some(PRIVATE),
-            ..Self::default()
+impl Output {
+    pub fn show(&self, answer: &Answer, text: &str) -> Result<()> {
+        let text = if self.json {
+            answer.text.as_str()
+        } else {
+            text
+        };
+        match self.path() {
+            Some(path) => keep(path, text),
+            None => print(text),
         }
     }
-}
 
-impl Output {
-    pub fn show(&self, answer: &Answer, page: &Page) -> Result<()> {
-        if self.json {
-            return match self.path() {
-                Some(path) => keep(path, &answer.text),
-                None => print(&answer.text),
-            };
+    pub fn show_with_pictures(
+        &self,
+        answer: &Answer,
+        text: &str,
+        pictures: &[String],
+        name: &str,
+    ) -> Result<()> {
+        if !self.json && self.save(pictures, name)? && self.path().is_some_and(picture) {
+            return print(text);
         }
-        let drawn = self.pictures(page)?;
-        match self.path().filter(|path| !(drawn && picture(path))) {
-            Some(path) => keep(path, &page.text),
-            None => self.text(page),
-        }
+        self.show(answer, text)
     }
 
     pub fn place_for_pictures(&self, private: bool) -> Result<()> {
@@ -112,52 +101,18 @@ impl Output {
             .map(Path::new)
     }
 
-    fn text(&self, page: &Page) -> Result<()> {
-        let count = page.text.chars().count();
-        if count <= LIMIT || self.file.is_some() || redirected() {
-            return print(&page.text);
-        }
-        if let Some(why) = page.unsaved {
-            note(why);
-            return print(&page.text);
-        }
-        let path = Path::new(FOLDER).join(format!("{}.md", page.name));
-        if let Err(error) = store(&path, page.text.as_bytes()) {
-            note(&format!(
-                "Could not save {}: {error:#}. Here is everything.",
-                path.display()
-            ));
-            return print(&page.text);
-        }
-        let part = page
-            .short
-            .as_deref()
-            .filter(|short| short.chars().count() <= LIMIT)
-            .unwrap_or_else(|| start(&page.text));
-        print(&format!(
-            "{}\n\nShowing {} of {} characters. Full page: {}",
-            part.trim_end(),
-            thousands(part.chars().count()),
-            thousands(count),
-            path.display()
-        ))
-    }
-
-    fn pictures(&self, page: &Page) -> Result<bool> {
+    fn save(&self, pictures: &[String], name: &str) -> Result<bool> {
         let mut saved = 0;
-        for text in &page.pictures {
+        for text in pictures {
             let Some(bytes) = text
                 .strip_prefix("data:image/png;base64,")
                 .and_then(|text| STANDARD.decode(text).ok())
             else {
                 continue;
             };
-            let folder = Path::new(FOLDER).join(&page.name);
-            let base = match self.path() {
-                Some(path) => path.to_owned(),
-                None if page.unsaved.is_some() => continue,
-                None => folder,
-            };
+            let base = self
+                .path()
+                .map_or_else(|| Path::new(FOLDER).join(name), Path::to_owned);
             saved += 1;
             let path = numbered(&base, saved);
             store(&path, &bytes)
@@ -182,14 +137,11 @@ fn picture(path: &Path) -> bool {
 }
 
 fn keep(path: &Path, text: &str) -> Result<()> {
-    let written = path
-        .parent()
-        .map_or(Ok(()), fs::create_dir_all)
-        .and_then(|()| fs::write(path, line(text)));
+    let written = folder(path).and_then(|_| fs::write(path, line(text)).map_err(Into::into));
     if let Err(error) = written {
         note("Could not save the file. Here is everything.");
         print(text)?;
-        return Err(error).with_context(|| format!("Could not save {}", path.display()));
+        return Err(error.context(format!("Could not save {}", path.display())));
     }
     note(&format!(
         "Saved {} characters to {}",
@@ -199,7 +151,7 @@ fn keep(path: &Path, text: &str) -> Result<()> {
     Ok(())
 }
 
-fn store(path: &Path, bytes: &[u8]) -> Result<()> {
+fn folder(path: &Path) -> Result<&Path> {
     let folder = match path.parent() {
         Some(folder) if folder != Path::new("") => folder,
         _ => Path::new("."),
@@ -214,50 +166,14 @@ fn store(path: &Path, bytes: &[u8]) -> Result<()> {
         }
     }
     fs::create_dir_all(folder)?;
-    let mut file = NamedTempFile::new_in(folder)?;
+    Ok(folder)
+}
+
+fn store(path: &Path, bytes: &[u8]) -> Result<()> {
+    let mut file = NamedTempFile::new_in(folder(path)?)?;
     file.write_all(bytes)?;
     file.persist(path)?;
     Ok(())
-}
-
-fn start(text: &str) -> &str {
-    let end = text
-        .char_indices()
-        .nth(LIMIT)
-        .map_or(text.len(), |(at, _)| at);
-    let part = &text[..end];
-    match part.rfind('\n') {
-        Some(at) if at > end / 2 => &part[..at],
-        _ => part,
-    }
-}
-
-#[cfg(unix)]
-fn redirected() -> bool {
-    use std::os::{
-        fd::{AsFd, BorrowedFd},
-        unix::fs::MetadataExt,
-    };
-    let about = |stream: BorrowedFd<'_>| {
-        let file = File::from(stream.try_clone_to_owned()?);
-        file.metadata()
-    };
-    let Ok(out) = about(io::stdout().as_fd()) else {
-        return false;
-    };
-    let shared = about(io::stderr().as_fd())
-        .is_ok_and(|errors| (errors.dev(), errors.ino()) == (out.dev(), out.ino()));
-    out.is_file() && !(shared && config::agent().is_some())
-}
-
-#[cfg(windows)]
-fn redirected() -> bool {
-    use std::os::windows::io::AsHandle;
-    io::stdout()
-        .as_handle()
-        .try_clone_to_owned()
-        .and_then(|handle| File::from(handle).metadata())
-        .is_ok_and(|about| about.is_file())
 }
 
 fn line(text: &str) -> String {
@@ -319,7 +235,7 @@ pub fn count(items: usize, one: &str) -> String {
     format!("{} {one}{end}", thousands(items))
 }
 
-fn name(command: &str, subject: &str, body: &Value) -> String {
+pub fn name(subject: &str, body: &Value) -> String {
     let subject = subject
         .trim_start_matches("https://")
         .trim_start_matches("http://")
@@ -329,11 +245,11 @@ fn name(command: &str, subject: &str, body: &Value) -> String {
         .filter(|word| !word.is_empty())
         .collect();
     let words: String = words.join("-").chars().take(50).collect();
-    let digest = Sha256::digest(format!("{command}{subject}{body}"));
+    let digest = Sha256::digest(format!("{subject}{body}"));
     let mark: String = digest
         .iter()
         .take(3)
         .map(|byte| format!("{byte:02x}"))
         .collect();
-    format!("{command}-{}-{mark}", words.to_lowercase())
+    format!("{}-{mark}", words.to_lowercase())
 }

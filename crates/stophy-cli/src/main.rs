@@ -32,9 +32,7 @@ const EXAMPLES: &str = "Examples:
   stophy search rust web frameworks --limit 5
   stophy scrape https://example.com
   stophy tools reddit
-  stophy tool reddit search --query rust
-
-Results over 8,000 characters are saved in .stophy/ and the first part is shown.";
+  stophy tool reddit search --query rust";
 
 #[derive(Parser)]
 #[command(

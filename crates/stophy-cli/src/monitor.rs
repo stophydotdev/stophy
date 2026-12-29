@@ -5,7 +5,7 @@ use serde_json::{Map, Value, json};
 use crate::{
     api::{self, Api},
     body::{self, Extra},
-    output::{Output, PRIVATE, Page, count},
+    output::{Output, count},
     text,
 };
 
@@ -84,19 +84,13 @@ impl Monitor {
                 let query: Vec<_> = cursor.iter().map(|at| ("cursor", at.as_str())).collect();
                 let answer = Api::connect()?.get(&["monitor"], &query).await?;
                 let data = answer.data();
-                let items = text::list(&data["items"]);
-                let found = items.len();
+                let found = text::list(&data["items"]).len();
                 let text = if found == 0 {
                     "No monitors yet.".to_owned()
                 } else {
                     text::listing(data)
                 };
-                let mut page = Page::new("monitor", "list", &Value::Null, text);
-                page.unsaved = items
-                    .iter()
-                    .any(|item| body::private(&item["run"]))
-                    .then_some(PRIVATE);
-                out.show(&answer, &page)?;
+                out.show(&answer, &text)?;
                 out.footer(&answer, &[count(found, "monitor")]);
                 if let Some(cursor) = data["next_cursor"].as_str() {
                     out.note(&format!("For more, add --cursor {cursor}"));
@@ -106,7 +100,7 @@ impl Monitor {
             Command::Remove { id } => {
                 let answer = Api::connect()?.delete(&["monitor", &id]).await?;
                 let text = format!("Monitor {id} deleted.");
-                out.show(&answer, &Page::new("monitor", &id, &Value::Null, text))
+                out.show(&answer, &text)
             }
         }
     }
@@ -147,9 +141,7 @@ impl Add {
             body["name"] = json!(name);
         }
         let answer = Api::connect()?.post(&["monitor"], &body).await?;
-        let mut page = Page::new("monitor", "new", &body, text::listing(answer.data()));
-        page.unsaved = body::private(&run).then_some(PRIVATE);
-        out.show(&answer, &page)?;
+        out.show(&answer, &text::listing(answer.data()))?;
         out.footer(&answer, &[]);
         Ok(())
     }
