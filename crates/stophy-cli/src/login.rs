@@ -51,7 +51,7 @@ pub async fn signed_in() -> Result<bool> {
     let Some(key) = config.key() else {
         return Ok(false);
     };
-    match usage::read(&Api::with(&config, Some(&key))?).await {
+    match usage::read(&Api::with(&config.origin(), Some(&key))?).await {
         Err(error)
             if error
                 .downcast_ref::<Refused>()
@@ -94,8 +94,8 @@ fn now() -> u64 {
 
 pub async fn approved(browser: bool) -> Result<()> {
     let config = Config::load()?;
-    let api = Api::with(&config, None)?;
     let origin = config.origin();
+    let api = Api::with(&origin, None)?;
     let waiting = config
         .pending_login
         .filter(|login| login.origin == origin && login.expires_at > now());

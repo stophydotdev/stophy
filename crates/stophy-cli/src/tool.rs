@@ -118,8 +118,10 @@ fn read(given: &[String], out: &mut Output) -> Result<Asked> {
 }
 
 fn typed(text: &str) -> Value {
-    match serde_json::from_str::<Value>(text) {
-        Ok(value) if !value.is_null() && value.to_string() == text => value,
+    match serde_json::from_str(text) {
+        Ok(Value::Bool(value)) => json!(value),
+        Ok(Value::Number(number)) if number.to_string().as_str() == text => number.into(),
+        Ok(value @ (Value::Array(_) | Value::Object(_))) => value,
         _ => json!(text),
     }
 }

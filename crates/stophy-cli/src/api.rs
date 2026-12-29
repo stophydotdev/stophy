@@ -130,10 +130,10 @@ impl Api {
         let key = config
             .key()
             .context("You are not signed in. Run `stophy login`, or set STOPHY_API_KEY.")?;
-        Self::with(&config, Some(&key))
+        Self::with(&config.origin(), Some(&key))
     }
 
-    pub fn with(config: &Config, key: Option<&str>) -> Result<Self> {
+    pub fn with(address: &str, key: Option<&str>) -> Result<Self> {
         let mut headers = HeaderMap::new();
         if let Some(agent) = config::agent() {
             headers.insert("x-stophy-agent", HeaderValue::from_str(&agent)?);
@@ -147,7 +147,7 @@ impl Api {
         }
         Ok(Self {
             http: http(headers)?,
-            origin: origin(&config.origin())?,
+            origin: origin(address)?,
         })
     }
 

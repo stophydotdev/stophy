@@ -11,11 +11,7 @@ const KEYS: &str = "https://stophy.dev/dashboard/api-keys";
 pub async fn run() -> Result<()> {
     let config = Config::load()?;
     if let Some(key) = &config.api_key {
-        let saved_for = Config {
-            base_url: Some(config.stored_origin().to_owned()),
-            ..Config::default()
-        };
-        let revoked = revoke(&Api::with(&saved_for, Some(key))?).await;
+        let revoked = revoke(&Api::with(config.stored_origin(), Some(key))?).await;
         Config::edit(|stored| {
             if stored.api_key == config.api_key {
                 stored.api_key = None;
