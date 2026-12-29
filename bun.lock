@@ -18,33 +18,6 @@
       "bin": {
         "stophy": "./bin.cjs",
       },
-      "optionalDependencies": {
-        "@stophy/native-darwin-arm64": "3.0.0",
-        "@stophy/native-darwin-x64": "3.0.0",
-        "@stophy/native-linux-arm64": "3.0.0",
-        "@stophy/native-linux-x64": "3.0.0",
-        "@stophy/native-win32-x64": "3.0.0",
-      },
-    },
-    "cli/platforms/darwin-arm64": {
-      "name": "@stophy/native-darwin-arm64",
-      "version": "3.0.0",
-    },
-    "cli/platforms/darwin-x64": {
-      "name": "@stophy/native-darwin-x64",
-      "version": "3.0.0",
-    },
-    "cli/platforms/linux-arm64": {
-      "name": "@stophy/native-linux-arm64",
-      "version": "3.0.0",
-    },
-    "cli/platforms/linux-x64": {
-      "name": "@stophy/native-linux-x64",
-      "version": "3.0.0",
-    },
-    "cli/platforms/win32-x64": {
-      "name": "@stophy/native-win32-x64",
-      "version": "3.0.0",
     },
     "docs": {
       "name": "stophy-docs",
@@ -350,16 +323,6 @@
     "@stophy/ai-sdk": ["@stophy/ai-sdk@workspace:sdk/packages/ai-sdk"],
 
     "@stophy/cli": ["@stophy/cli@workspace:cli"],
-
-    "@stophy/native-darwin-arm64": ["@stophy/native-darwin-arm64@workspace:cli/platforms/darwin-arm64"],
-
-    "@stophy/native-darwin-x64": ["@stophy/native-darwin-x64@workspace:cli/platforms/darwin-x64"],
-
-    "@stophy/native-linux-arm64": ["@stophy/native-linux-arm64@workspace:cli/platforms/linux-arm64"],
-
-    "@stophy/native-linux-x64": ["@stophy/native-linux-x64@workspace:cli/platforms/linux-x64"],
-
-    "@stophy/native-win32-x64": ["@stophy/native-win32-x64@workspace:cli/platforms/win32-x64"],
 
     "@types/bun": ["@types/bun@1.4.4", "", { "dependencies": { "bun-types": "1.4.4" } }, "sha512-9wkRDXUXK124pEnAutE6n/l18j+i9GC5IAHK8TmX/2nlySETmky0OU6yL5U8pW1AoKh++AN9auDCr647BfurjQ=="],
 

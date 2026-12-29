@@ -6,7 +6,6 @@
     "sdk/packages/typescript",
     "sdk/packages/ai-sdk",
     "cli",
-    "cli/platforms/*",
     "docs"
   ],
   "type": "module",

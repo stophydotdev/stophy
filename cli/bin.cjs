@@ -1,17 +1,15 @@
 #!/usr/bin/env node
 const { spawn } = require("node:child_process");
+const { existsSync } = require("node:fs");
 const { constants } = require("node:os");
+const { join } = require("node:path");
 
 function run(args) {
   const { platform, arch } = process;
-  const packageName = `@stophy/native-${platform}-${arch}`;
-  let binary;
-  try {
-    binary = require.resolve(packageName);
-  } catch {
-    process.stderr.write(
-      `Stophy is unavailable for ${platform}-${arch}. On a supported platform, install @stophy/cli with optional dependencies enabled.\n`,
-    );
+  const file = platform === "win32" ? "stophy.exe" : "stophy";
+  const binary = join(__dirname, "bin", `${platform}-${arch}`, file);
+  if (!existsSync(binary)) {
+    process.stderr.write(`Stophy has no program for ${platform}-${arch} yet.\n`);
     process.exitCode = 1;
     return;
   }

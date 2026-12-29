@@ -32,17 +32,11 @@
     "stophy": "./bin.cjs"
   },
   "files": [
+    "bin",
     "bin.cjs",
     "README.md"
   ],
   "type": "module",
-  "optionalDependencies": {
-    "@stophy/native-darwin-arm64": "3.0.0",
-    "@stophy/native-darwin-x64": "3.0.0",
-    "@stophy/native-linux-arm64": "3.0.0",
-    "@stophy/native-linux-x64": "3.0.0",
-    "@stophy/native-win32-x64": "3.0.0"
-  },
   "engines": {
     "node": ">=20"
   }

@@ -4,4 +4,4 @@ dist/
 *.log
 
 /target/
-cli/platforms/*/bin/
+cli/bin/

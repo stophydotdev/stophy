@@ -2,7 +2,7 @@
 "@stophy/cli": major
 ---
 
-Rebuild the CLI for the new API. It is one small native program.
+Rebuild the CLI for the new API. It is one native program, and `npm install -g @stophy/cli` brings the one for your system: macOS and Linux on x64 and arm64, and Windows on x64.
 
 - Results print as readable text, the same at a terminal and in a pipe. A result over 8,000 characters is saved in `.stophy/` and the first part is shown with the path. `-o FILE` saves everything, and `--json` prints the API's exact answer.
 - `stophy tools <site>` finds a site tool and `stophy tool <site> <name> --option value` runs it. This replaces `endpoints`, `describe`, `parsers` and `scrape --parser`.
