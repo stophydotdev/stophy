@@ -29,7 +29,12 @@ def text(value: Any) -> str | None:
 
 
 def whole(value: Any) -> int | None:
-    return int(float(value)) if text(value) else None
+    if not text(value):
+        return None
+    number = float(value)
+    if not number.is_integer():
+        raise ValueError(f"{value} is not a whole number.")
+    return int(number)
 
 
 def amount(value: Any) -> float | None:

@@ -154,6 +154,15 @@ def test_each_site_tool_runs_its_stophy_tool(api: FakeStophy) -> None:
     ]
 
 
+def test_a_fractional_price_is_refused_before_any_call(api: FakeStophy) -> None:
+    tool = HomeSearchTool.from_credentials({"api_key": "st_test"})
+
+    with pytest.raises(ValueError, match="450000.5 is not a whole number"):
+        list(tool.invoke({"location": "Austin, TX", "max_price": 450000.5}))
+
+    assert api.requests == []
+
+
 def test_an_api_error_reaches_dify_with_its_message(api: FakeStophy) -> None:
     api.status = 402
     api.reply = {
