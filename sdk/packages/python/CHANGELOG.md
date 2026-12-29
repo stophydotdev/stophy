@@ -1,5 +1,18 @@
 # stophy
 
+## 2.0.0
+
+The client is new, for the new Stophy API. Code written for 1.x has to change.
+
+- A method returns the data itself: `stophy.scrape("https://example.com")["markdown"]`. `reply_of(result)` gives `cost_usd`, `request_id` and `warnings`.
+- `find_tools` and `tool` replace `parsers` and `parsed`.
+- `crawl` and `batch_scrape` wait for the job and return all its pages. `start_crawl`, `get_crawl`, `wait_crawl` and `cancel_crawl` do one step each, and a batch has the same four.
+- Browsers and monitors have methods. `request` calls any other endpoint.
+- Every failure is a `StophyError`, network failures too. It has `code`, `message`, `status`, `request_id`, `param`, `retry_after` and `job_id`.
+- A call is sent again only when that can't charge you twice. The API has no `Idempotency-Key`, so `idempotency_key` is gone.
+- `read_webhook` checks a webhook's signature and returns its event.
+- Removed: `extract`, `browser.task`, `logs`, `limits`, `signup`, `endpoints` and the `stophy.generated` models.
+
 ## 1.5.0
 
 - Read a crawl or batch as it finishes with `client.crawl_results(id)` and `client.batch_scrape_results(id)`, sync and async. Each reads one status page at a time from the job's checkpoint, waits at the live tail and stops when the job ends. `checkpoint`, `poll_interval`, `timeout` and `on_checkpoint` let you resume, pace or bound the wait.

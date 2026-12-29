@@ -55,6 +55,7 @@
   },
   "devDependencies": {
     "@types/bun": "^1.1.14",
+    "@types/json-schema": "^7.0.15",
     "ai": "^7.0.159",
     "tsup": "^8.3.5",
     "typescript": "^5.7.0",

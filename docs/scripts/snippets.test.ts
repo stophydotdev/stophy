@@ -29,7 +29,7 @@ test("a scrape call becomes one SDK call with snake_case arguments in Python", (
   );
 });
 
-test("a scrape of one parser the SDK lists becomes parsed, and an unlisted parser stays a scrape", () => {
+test("a scrape of one parser becomes parsed", () => {
   const read = (parser: string) => ({
     method: "POST",
     path: "/v1/scrape",
@@ -37,7 +37,6 @@ test("a scrape of one parser the SDK lists becomes parsed, and an unlisted parse
   });
   expect(tsSnippet(read("reddit-search"), true)).toContain('stophy.parsed("reddit-search", "https://example.com/page")');
   expect(pythonSnippet(read("reddit-search"), true)).toContain('stophy.parsed("reddit-search", "https://example.com/page")');
-  expect(tsSnippet(read("not-a-parser"), true)).toContain("stophy.scrape(");
 });
 
 test("a job id in the path becomes an id argument, and a cursor in the query is kept", () => {

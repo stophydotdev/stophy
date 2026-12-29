@@ -16,7 +16,7 @@ from langchain_stophy.tools import StophyTool
 
 class TestWebSearch(ToolsUnitTests):
     tool_constructor = StophyWebSearch
-    tool_invoke_params_example = {"query": "bun runtime", "time": "pastWeek"}
+    tool_invoke_params_example = {"query": "bun runtime", "tbs": "qdr:w"}
 
 
 class TestReadPage(ToolsUnitTests):
@@ -41,12 +41,12 @@ class TestProductSearch(ToolsUnitTests):
 
 class TestJobSearch(ToolsUnitTests):
     tool_constructor = StophyJobSearch
-    tool_invoke_params_example = {"query": "data analyst", "remote": "remote"}
+    tool_invoke_params_example = {"query": "data analyst", "posted": "week"}
 
 
 class TestHomeSearch(ToolsUnitTests):
     tool_constructor = StophyHomeSearch
-    tool_invoke_params_example = {"location": "Austin, TX", "status": "forSale"}
+    tool_invoke_params_example = {"location": "Austin, TX", "status": "for_sale"}
 
 
 def test_toolkit_shares_the_key_across_every_tool() -> None:

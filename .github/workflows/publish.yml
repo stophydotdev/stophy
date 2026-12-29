@@ -39,7 +39,7 @@ jobs:
           VERSION=$(node -p "require('./package.json').version")
           if npm view "stophy@${VERSION}" version > /dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
       - if: steps.version.outputs.exists == 'false'
-        run: bun run generate && bun run build
+        run: bun run build
       - id: pack
         if: steps.version.outputs.exists == 'false'
         run: |
@@ -118,7 +118,7 @@ jobs:
         run: |
           VERSION=$(node -p "require('./package.json').version")
           if npm view "@stophy/ai-sdk@${VERSION}" version > /dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
-          if grep -qx "## ${VERSION}" CHANGELOG.md 2>/dev/null; then echo "released=true" >> "$GITHUB_OUTPUT"; else echo "released=false" >> "$GITHUB_OUTPUT"; fi
+          if grep -qx "## ${VERSION}" CHANGELOG.md && ! grep -qsF '"@stophy/ai-sdk":' ../../../.changeset/*.md; then echo "released=true" >> "$GITHUB_OUTPUT"; else echo "released=false" >> "$GITHUB_OUTPUT"; fi
       - if: steps.version.outputs.exists == 'false' && steps.version.outputs.released == 'true'
         run: bun run build
       - id: pack
@@ -149,8 +149,8 @@ jobs:
 
   publish-ai-sdk-npm:
     name: Publish the AI SDK tools to npm
-    needs: build-ai-sdk-npm
-    if: needs.build-ai-sdk-npm.outputs.exists == 'false' && needs.build-ai-sdk-npm.outputs.released == 'true'
+    needs: [build-sdk-npm, publish-sdk-npm, build-ai-sdk-npm]
+    if: ${{ !cancelled() && needs.build-sdk-npm.result == 'success' && needs.publish-sdk-npm.result != 'failure' && needs.build-ai-sdk-npm.result == 'success' && needs.build-ai-sdk-npm.outputs.exists == 'false' && needs.build-ai-sdk-npm.outputs.released == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

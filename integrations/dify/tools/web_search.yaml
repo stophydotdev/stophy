@@ -28,17 +28,17 @@ parameters:
       en_US: Most results to return, 1 to 100. Each 10 results cost $0.001.
     llm_description: Most results to return.
     form: llm
-  - name: time
+  - name: tbs
     type: select
     required: false
     options:
-      - value: pastWeek
+      - value: qdr:w
         label:
           en_US: Past week
-      - value: pastMonth
+      - value: qdr:m
         label:
           en_US: Past month
-      - value: pastYear
+      - value: qdr:y
         label:
           en_US: Past year
     label:

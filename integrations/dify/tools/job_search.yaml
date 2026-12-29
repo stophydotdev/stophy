@@ -5,8 +5,8 @@ identity:
     en_US: Job Search
 description:
   human:
-    en_US: Search job listings on Indeed.
-  llm: Search job listings on Indeed. Returns title, company, location, salary when listed and url.
+    en_US: Search public job posts on LinkedIn.
+  llm: Search public job posts on LinkedIn. Returns title, company, location, salary when listed and url.
 parameters:
   - name: query
     type: string
@@ -23,41 +23,22 @@ parameters:
     label:
       en_US: Location
     human_description:
-      en_US: City, region or postal code.
-    llm_description: City, region or postal code.
+      en_US: City, region or country.
+    llm_description: City, region or country.
     form: llm
-  - name: remote
+  - name: posted
     type: select
     required: false
     options:
-      - value: remote
+      - value: day
         label:
-          en_US: Remote
-      - value: hybrid
+          en_US: Past day
+      - value: week
         label:
-          en_US: Hybrid
-    label:
-      en_US: Remote
-    human_description:
-      en_US: Only remote or hybrid jobs.
-    llm_description: Only remote or hybrid jobs.
-    form: llm
-  - name: date_posted
-    type: select
-    required: false
-    options:
-      - value: last24Hours
+          en_US: Past week
+      - value: month
         label:
-          en_US: Last 24 hours
-      - value: last3Days
-        label:
-          en_US: Last 3 days
-      - value: last7Days
-        label:
-          en_US: Last 7 days
-      - value: last14Days
-        label:
-          en_US: Last 14 days
+          en_US: Past month
     label:
       en_US: Posted
     human_description:

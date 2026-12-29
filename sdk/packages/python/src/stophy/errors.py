@@ -1,31 +1,34 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Optional
 
 
 class StophyError(Exception):
-    """Raised when a call fails. Read code, retryable and request_id to decide what to do.
+    """A call that failed.
 
-    details holds the other fields of the error, such as billingUrl or signupUrl.
+    code is the API's own code, like "blocked", or one from this client:
+    "connection_failed" (nothing was sent), "no_reply" (it may have run and been charged),
+    "wait_timeout" (the job still runs, and job_id is its id) and "invalid_signature"
+    (a webhook that Stophy did not sign).
+    retry_after is in seconds.
     """
-
-    outcome_unknown = False
 
     def __init__(
         self,
         message: str,
         *,
+        code: str,
         status: int,
-        code: str | None = None,
-        retryable: bool = False,
-        retry_after_seconds: int | None = None,
-        request_id: str | None = None,
-        details: dict[str, Any] | None = None,
+        request_id: Optional[str] = None,
+        param: Optional[str] = None,
+        retry_after: Optional[float] = None,
+        job_id: Optional[str] = None,
     ) -> None:
         super().__init__(message)
-        self.status = status
+        self.message = message
         self.code = code
-        self.retryable = retryable
-        self.retry_after_seconds = retry_after_seconds
+        self.status = status
         self.request_id = request_id
-        self.details = details or {}
+        self.param = param
+        self.retry_after = retry_after
+        self.job_id = job_id

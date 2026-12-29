@@ -38,29 +38,29 @@ If you don't use a `with` block, call `toolkit.close()` after the last tool call
 
 ## Tools
 
-| Tool                  | What the model gets                                   | Price per call                               |
-| --------------------- | ----------------------------------------------------- | -------------------------------------------- |
-| `StophyWebSearch`     | Ranked pages with title, url and description          | $0.001 for each 10 results                   |
-| `StophyReadPage`      | A page or PDF as markdown                             | $0.001, plus $0.0005 to $0.0025 per PDF page |
-| `StophyRedditSearch`  | Reddit posts with score and comment count             | $0.001                                       |
-| `StophyPlaceSearch`   | Google Maps places with rating, reviews and hours     | $0.001                                       |
-| `StophyProductSearch` | Amazon products with price, rating and reviews        | $0.001                                       |
-| `StophyJobSearch`     | Indeed jobs with company, location and salary         | $0.001                                       |
-| `StophyHomeSearch`    | Zillow homes for sale or rent with price, beds, baths | $0.004                                       |
+| Tool                  | What the model gets                                   | Price per call             |
+| --------------------- | ----------------------------------------------------- | -------------------------- |
+| `StophyWebSearch`     | Ranked pages with title, url and description          | $0.001 for each 10 results |
+| `StophyReadPage`      | A page as markdown                                    | $0.001                     |
+| `StophyRedditSearch`  | Reddit posts with score and comment count             | $0.001                     |
+| `StophyPlaceSearch`   | Google Maps places with rating, reviews and hours     | $0.001                     |
+| `StophyProductSearch` | Amazon products with price, rating and reviews        | $0.001                     |
+| `StophyJobSearch`     | LinkedIn jobs with company, location and salary       | $0.001                     |
+| `StophyHomeSearch`    | Zillow homes for sale or rent with price, beds, baths | $0.001                     |
 
-The five site tools read the site's search page with a Stophy parser and return its JSON. A page that cannot be read costs nothing.
+The five site tools each run one Stophy site tool and return its data. An empty list or an error costs nothing.
 
 ## API key
 
-Each tool reads `STOPHY_API_KEY` from the environment, or takes `api_key`. Without a key, web search, page reading, Reddit and Google Maps still work within free limits. The other tools send the model an error that says a key is needed. Get a key at [stophy.dev/signup](https://stophy.dev/signup).
+Each tool reads `STOPHY_API_KEY` from the environment, or takes `api_key`. Every tool needs a key. Get a key at [stophy.dev/signup](https://stophy.dev/signup).
 
 ## Errors and retries
 
-When a call fails, the tool returns the API's message as an error `ToolMessage`, so the agent can read it and recover. The tools call the [`stophy`](https://pypi.org/project/stophy/) client, which retries network errors and errors the API marks retryable.
+When a call fails, the tool returns the API's message as an error `ToolMessage`, so the agent can read it and recover. The tools call the [`stophy`](https://pypi.org/project/stophy/) client, which tries again only when that can't charge you twice.
 
 ## Every other source
 
-For YouTube, TikTok, LinkedIn, Booking and the other sites Stophy has parsers for, use `parsed` in the `stophy` SDK or the hosted MCP server at `https://api.stophy.dev/mcp`.
+Stophy has more than 100 site tools, for YouTube, TikTok, Booking, the App Store and more. Find one with `find_tools` in the `stophy` SDK and run it with `tool`.
 
 ## Docs
 
