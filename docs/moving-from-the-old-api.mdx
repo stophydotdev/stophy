@@ -93,7 +93,7 @@ Try [Scrape](/scrape) with the `json` format, or [Search](/search) with `include
 | `scrapeOptions` | `scrape_options` |
 | `scrapeLimit` in Search | `scrape_options.limit` |
 | `includeDomains`, `excludeDomains` | `include_domains`, `exclude_domains` |
-| `highlights` in Search | Leave it out. `description` now has the part of the page that fits your query. |
+| `highlights` in Search | Send `scrape_options` with the [`highlights` format](/scrape#choose-formats) and your query. |
 | `ttl` for a browser | `timeout`, in milliseconds |
 | `solveCaptchas` | `solve_captchas` |
 | `profile` for a browser | `profile_id` |
