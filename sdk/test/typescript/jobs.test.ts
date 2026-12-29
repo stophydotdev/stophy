@@ -48,6 +48,18 @@ test("a wait that runs out keeps the job's id", async () => {
   expect(error).toMatchObject({ code: "wait_timeout", job_id: "crawl_1" });
 });
 
+test("a wait ends on time while a check hangs, is retried, or reads the last pages", async () => {
+  const waitTimeoutMs = 50;
+  const late = { code: "wait_timeout", job_id: "crawl_1" };
+  const more = ok({ id: "crawl_1", status: "completed", items: [], next_cursor: "0" });
+  using hangs = await fakeApi(["hang"]);
+  expect(hangs.stophy.waitCrawl("crawl_1", { waitTimeoutMs })).rejects.toMatchObject(late);
+  using limited = await fakeApi([failure(429, "rate_limited", { "retry-after": "30" })]);
+  expect(limited.stophy.waitCrawl("crawl_1", { waitTimeoutMs })).rejects.toMatchObject(late);
+  using endless = await fakeApi([more]);
+  expect(endless.stophy.waitCrawl("crawl_1", { waitTimeoutMs })).rejects.toMatchObject(late);
+});
+
 test("a check that fails for good keeps the job's id", async () => {
   using api = await fakeApi([started, failure(401, "unauthorized")]);
   const error = await api.stophy.crawl("https://a.com").catch((error) => error);

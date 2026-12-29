@@ -3,6 +3,7 @@ import { StophyError, type StophyErrorCode } from "./errors";
 import type { Reply, Warning } from "./types";
 
 const MAX_RETRY_WAIT_SECONDS = 60;
+const MAX_TIMER_MS = 2 ** 31 - 1;
 const UNSENT = new Set([
   "ConnectionRefused",
   "EAI_AGAIN",
@@ -27,7 +28,7 @@ export interface Request {
   path: string;
   body?: string | FormData;
   signal?: AbortSignal;
-  acts?: boolean;
+  once?: boolean;
 }
 
 export type Send = <Data extends object>(request: Request) => Promise<Data>;
@@ -56,22 +57,32 @@ export function replyOf<Result extends object>(result: Result): Reply {
 
 export function createSend(options: StophyOptions): Send {
   const env = globalThis.process?.env;
-  const apiKey = options.apiKey ?? env?.STOPHY_API_KEY ?? "";
-  const baseUrl = options.baseUrl ?? env?.STOPHY_BASE_URL ?? "https://api.stophy.dev";
+  const apiKey = (options.apiKey ?? env?.STOPHY_API_KEY ?? "").trim();
+  if (!/^[!-~]*$/.test(apiKey)) {
+    const message =
+      "Your Stophy API key has a space or a character that no key has. Copy it again.";
+    throw new StophyError(message, { code: "unauthorized", status: 0 });
+  }
+  const given = options.baseUrl ?? env?.STOPHY_BASE_URL ?? "https://api.stophy.dev";
+  const baseUrl = given.replace(/\/+$/, "");
+  const { origin } = new URL(baseUrl);
   const { fetch = globalThis.fetch, maxRetries = 2, timeoutMs = 250_000 } = options;
 
   async function attempt<Data extends object>(request: Request): Promise<Data> {
     const { method, path, body, signal } = request;
-    const headers = new Headers({ authorization: `Bearer ${apiKey.trim()}` });
+    const headers = new Headers({ authorization: `Bearer ${apiKey}` });
     if (!("document" in globalThis)) headers.set("user-agent", `stophy-typescript/${version}`);
     if (body !== undefined && !(body instanceof FormData)) {
       headers.set("content-type", "application/json");
     }
-    const deadline = AbortSignal.timeout(timeoutMs);
-    const either = signal === undefined ? deadline : AbortSignal.any([signal, deadline]);
     try {
-      const url = `${baseUrl.replace(/\/+$/, "")}${path}`;
-      const response = await fetch(url, { method, headers, body, signal: either });
+      const response = await fetch(`${baseUrl}${path}`, {
+        method,
+        headers,
+        body,
+        redirect: "manual",
+        signal: endsAfter(timeoutMs, signal),
+      });
       return read<Data>(request, response, await response.text());
     } catch (error) {
       signal?.throwIfAborted();
@@ -81,6 +92,10 @@ export function createSend(options: StophyOptions): Send {
   }
 
   return async <Data extends object>(request: Request): Promise<Data> => {
+    const { path } = request;
+    if (!/^\/(?!\/)/.test(path) || new URL(`${baseUrl}${path}`).origin !== origin) {
+      throw new TypeError("A path starts with one slash, like /v1/profiles.");
+    }
     for (let tries = 0; ; tries += 1) {
       try {
         return await attempt<Data>(request);
@@ -95,9 +110,10 @@ export function createSend(options: StophyOptions): Send {
   };
 }
 
-function canRepeat({ method, acts }: Request, { code, status }: StophyError): boolean {
+function canRepeat({ method, once }: Request, { code, status }: StophyError): boolean {
   if (code === "rate_limited" || code === "connection_failed") return true;
-  if (method === "POST") return code === "upstream_unavailable" && acts !== true;
+  if (once === true) return false;
+  if (method === "POST") return code === "upstream_unavailable";
   return status === 0 || status >= 500;
 }
 
@@ -147,6 +163,11 @@ function lost(request: Request, cause: Error & { code?: string }): StophyError {
 
 function warned({ method }: Request, message: string): string {
   return method === "POST" ? `${message} ${MAY_HAVE_RUN}` : message;
+}
+
+export function endsAfter(ms: number, signal?: AbortSignal): AbortSignal {
+  const timeout = AbortSignal.timeout(Math.min(ms, MAX_TIMER_MS));
+  return signal === undefined ? timeout : AbortSignal.any([signal, timeout]);
 }
 
 export function sleep(ms: number, signal?: AbortSignal): Promise<void> {

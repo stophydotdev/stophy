@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import threading
+import time
 from typing import Any
 
 import pytest
@@ -85,7 +87,62 @@ def test_steps_that_may_have_run_are_not_run_twice(serve: Serve, ask) -> None:
         ask(api, "act", "br", ENTER)
     with pytest.raises(StophyError):
         ask(api, "scrape", "https://a.com", actions=ENTER)
-    assert len(api.received) == 2
+    with pytest.raises(StophyError):
+        ask(api, "request", "POST", "/v1/browsers/br/act", {"actions": ENTER})
+    assert len(api.received) == 3
+
+
+def test_request_sends_a_write_once_however_its_method_is_spelled(
+    serve: Serve, ask
+) -> None:
+    api = serve(failure(503, "charge_unresolved", retry_after="0"))
+    for method, path in (("post", "/v1/scrape"), ("DELETE", "/v1/profiles/p")):
+        with pytest.raises(StophyError):
+            ask(api, "request", method, path)
+    assert api.calls() == ["POST /v1/scrape", "DELETE /v1/profiles/p"]
+
+
+@pytest.mark.parametrize(
+    "path", [".evil.test/x", "https://evil.test/x", "//evil.test/x", "@evil.test/x", ""]
+)
+def test_request_never_sends_the_key_to_another_host(serve: Serve, ask, path) -> None:
+    api = serve(ok({}))
+    with pytest.raises(ValueError):
+        ask(api, "request", "GET", path, client={"max_retries": 0})
+    assert api.received == []
+
+
+def test_request_keeps_the_query_in_its_path(serve: Serve, ask) -> None:
+    api = serve(ok({"items": []}))
+    ask(api, "request", "GET", "/v1/profiles?cursor=42")
+    assert api.calls() == ["GET /v1/profiles?cursor=42"]
+
+
+@pytest.mark.parametrize("client", [Stophy, AsyncStophy])
+def test_a_key_with_a_character_no_key_has_is_refused_and_never_shown(client) -> None:
+    with pytest.raises(StophyError) as caught:
+        client("st_secret\nvalue")
+    assert "secret" not in str(caught.value)
+    client(" st_test\n")
+
+
+def test_async_parse_reads_the_file_away_from_the_event_loop(
+    serve: Serve, tmp_path
+) -> None:
+    api = serve(ok({"markdown": "Hi"}))
+    readers: list[threading.Thread] = []
+
+    class Watched(type(tmp_path)):
+        def read_bytes(self) -> bytes:
+            readers.append(threading.current_thread())
+            return b"a,b"
+
+    async def run() -> None:
+        async with AsyncStophy("st_test", base_url=api.base_url) as stophy:
+            await stophy.parse(Watched(tmp_path / "table.csv"))
+
+    asyncio.run(run())
+    assert readers and readers[0] is not threading.main_thread()
 
 
 def test_a_free_read_is_sent_again_after_a_lost_reply(serve: Serve, ask) -> None:
@@ -159,6 +216,23 @@ def test_a_wait_that_fails_keeps_the_jobs_id(serve: Serve, ask, answer, code) ->
     with pytest.raises(StophyError) as caught:
         ask(serve(STARTED, answer), "crawl", "https://a.com", wait_timeout=0.1)
     assert (caught.value.code, caught.value.job_id) == (code, "crawl_1")
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "hang",
+        "trickle",
+        failure(429, "rate_limited", retry_after="30"),
+        job("completed", next_cursor="0"),
+    ],
+)
+def test_a_wait_ends_on_time_whatever_the_api_does(serve: Serve, ask, answer) -> None:
+    started = time.monotonic()
+    with pytest.raises(StophyError) as caught:
+        ask(serve(answer), "wait_crawl", "crawl_1", wait_timeout=0.3)
+    assert (caught.value.code, caught.value.job_id) == ("wait_timeout", "crawl_1")
+    assert time.monotonic() - started < 2
 
 
 def test_a_private_crawl_answers_in_the_same_call(serve: Serve, ask) -> None:

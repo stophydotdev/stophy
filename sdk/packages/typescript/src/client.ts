@@ -1,6 +1,7 @@
 import { StophyError } from "./errors";
 import {
   createSend,
+  endsAfter,
   type Method,
   remember,
   replyOf,
@@ -45,6 +46,7 @@ import type {
   UsageOptions,
 } from "./types";
 
+const METHODS: Method[] = ["GET", "POST", "PATCH", "DELETE"];
 const CRAWL = "/v1/crawl";
 const BATCH = "/v1/batch/scrape";
 const BROWSERS = "/v1/browsers";
@@ -73,14 +75,14 @@ export class Stophy {
   scrape(url: string, options?: ScrapeOptions, call?: CallOptions): Promise<Page>;
   scrape(url: string, options?: ScrapeOptions, call?: CallOptions): Promise<Page> {
     const body = JSON.stringify({ ...options, url });
-    const acts = options?.actions !== undefined;
-    return this.#send({ method: "POST", path: "/v1/scrape", body, acts, ...call });
+    const once = options?.actions !== undefined;
+    return this.#send({ method: "POST", path: "/v1/scrape", body, once, ...call });
   }
 
   search(query: string, options?: SearchOptions, call?: CallOptions): Promise<SearchResults> {
     const body = JSON.stringify({ ...options, query });
-    const acts = options?.scrape_options?.actions !== undefined;
-    return this.#send({ method: "POST", path: "/v1/search", body, acts, ...call });
+    const once = options?.scrape_options?.actions !== undefined;
+    return this.#send({ method: "POST", path: "/v1/search", body, once, ...call });
   }
 
   async findTools(words: string, call?: CallOptions): Promise<Tool[]> {
@@ -95,16 +97,16 @@ export class Stophy {
     { signal, ...settings }: ToolSettings & CallOptions = {},
   ): Promise<Data> {
     const body = { ...settings, tool: { provider, capability, options } };
-    return this.request("POST", "/v1/scrape", body, { signal });
+    return this.#call("POST", "/v1/scrape", body, { signal });
   }
 
   map(url: string, options?: MapOptions, call?: CallOptions): Promise<SiteMap> {
-    return this.request("POST", "/v1/map", { ...options, url }, call);
+    return this.#call("POST", "/v1/map", { ...options, url }, call);
   }
 
   parse(source: string | Blob, options?: ParseOptions, call?: CallOptions): Promise<ParsedFile> {
     if (!(source instanceof Blob)) {
-      return this.request("POST", "/v1/parse", { ...options, url: source }, call);
+      return this.#call("POST", "/v1/parse", { ...options, url: source }, call);
     }
     const body = new FormData();
     body.append("file", source);
@@ -115,7 +117,7 @@ export class Stophy {
   crawl(url: string, options: PrivateCrawlOptions, wait?: WaitOptions): Promise<PrivateCrawl>;
   crawl(url: string, options?: CrawlOptions, wait?: WaitOptions): Promise<Job>;
   async crawl(url: string, options?: CrawlOptions | PrivateCrawlOptions, wait?: WaitOptions) {
-    const started = await this.request<StartedJob | PrivateCrawl>(
+    const started = await this.#call<StartedJob | PrivateCrawl>(
       "POST",
       CRAWL,
       { ...options, url },
@@ -125,7 +127,7 @@ export class Stophy {
   }
 
   startCrawl(url: string, options?: CrawlOptions, call?: CallOptions): Promise<StartedJob> {
-    return this.request("POST", CRAWL, { ...options, url }, call);
+    return this.#call("POST", CRAWL, { ...options, url }, call);
   }
 
   getCrawl(id: string, page?: Paged, call?: CallOptions): Promise<Job> {
@@ -137,7 +139,7 @@ export class Stophy {
   }
 
   cancelCrawl(id: string, call?: CallOptions): Promise<CancelledJob> {
-    return this.request("DELETE", at(CRAWL, id), undefined, call);
+    return this.#call("DELETE", at(CRAWL, id), undefined, call);
   }
 
   async batchScrape(
@@ -154,7 +156,7 @@ export class Stophy {
     options?: BatchScrapeOptions,
     call?: CallOptions,
   ): Promise<StartedJob> {
-    return this.request("POST", BATCH, { ...options, urls }, call);
+    return this.#call("POST", BATCH, { ...options, urls }, call);
   }
 
   getBatchScrape(id: string, page?: Paged, call?: CallOptions): Promise<Job> {
@@ -166,11 +168,11 @@ export class Stophy {
   }
 
   cancelBatchScrape(id: string, call?: CallOptions): Promise<CancelledJob> {
-    return this.request("DELETE", at(BATCH, id), undefined, call);
+    return this.#call("DELETE", at(BATCH, id), undefined, call);
   }
 
   createBrowser(options: BrowserOptions = {}, call?: CallOptions): Promise<OpenBrowser> {
-    return this.request("POST", BROWSERS, options, call);
+    return this.#call("POST", BROWSERS, options, call);
   }
 
   getBrowser(id: string, call?: CallOptions): Promise<Browser> {
@@ -187,17 +189,17 @@ export class Stophy {
       method: "POST",
       path: `${at(BROWSERS, id)}/act`,
       body,
-      acts: true,
+      once: true,
       ...call,
     });
   }
 
   stopBrowser(id: string, call?: CallOptions): Promise<Browser> {
-    return this.request("DELETE", at(BROWSERS, id), undefined, call);
+    return this.#call("DELETE", at(BROWSERS, id), undefined, call);
   }
 
   createMonitor(options: MonitorOptions, call?: CallOptions): Promise<Monitor> {
-    return this.request("POST", MONITORS, options, call);
+    return this.#call("POST", MONITORS, options, call);
   }
 
   getMonitor(id: string, call?: CallOptions): Promise<Monitor> {
@@ -209,11 +211,11 @@ export class Stophy {
   }
 
   updateMonitor(id: string, changes: MonitorChanges, call?: CallOptions): Promise<Monitor> {
-    return this.request("PATCH", at(MONITORS, id), changes, call);
+    return this.#call("PATCH", at(MONITORS, id), changes, call);
   }
 
   deleteMonitor(id: string, call?: CallOptions): Promise<{ id: string; status: "deleted" }> {
-    return this.request("DELETE", at(MONITORS, id), undefined, call);
+    return this.#call("DELETE", at(MONITORS, id), undefined, call);
   }
 
   usage(options?: UsageOptions, call?: CallOptions): Promise<Usage> {
@@ -224,11 +226,22 @@ export class Stophy {
     return this.#get(at("/v1/usage", id), undefined, call);
   }
 
-  request<Data extends object, Body extends object = object>(
+  async request<Data extends object, Body extends object = object>(
     method: Method,
     path: string,
     body?: Body,
     call?: CallOptions,
+  ): Promise<Data> {
+    const spelled = METHODS.find((name) => name === method.toUpperCase());
+    if (spelled === undefined) throw new TypeError(`The method is one of ${METHODS.join(", ")}.`);
+    return this.#call(spelled, path, body, { ...call, once: spelled !== "GET" });
+  }
+
+  #call<Data extends object, Body extends object = object>(
+    method: Method,
+    path: string,
+    body?: Body,
+    call?: CallOptions & { once?: boolean },
   ): Promise<Data> {
     const request: Request = { method, path, ...call };
     if (body !== undefined) request.body = JSON.stringify(body);
@@ -242,24 +255,31 @@ export class Stophy {
   ): Promise<Data> {
     const given = Object.entries(query).filter(([, value]) => value !== undefined);
     const search = new URLSearchParams(given).toString();
-    return this.request("GET", search ? `${path}?${search}` : path, undefined, call);
+    return this.#call("GET", search ? `${path}?${search}` : path, undefined, call);
   }
 
   async #wait(path: string, id: string, wait: WaitOptions = {}): Promise<Job> {
-    const { signal, waitTimeoutMs = 900_000 } = wait;
-    const deadline = Date.now() + waitTimeoutMs;
+    const { waitTimeoutMs = 900_000 } = wait;
+    const over = endsAfter(waitTimeoutMs);
+    const signal = wait.signal === undefined ? over : AbortSignal.any([wait.signal, over]);
+    try {
+      return await this.#finished(at(path, id), signal);
+    } catch (error) {
+      if (over.aborted && error === over.reason) throw waitOver(id, waitTimeoutMs);
+      if (!(error instanceof StophyError)) throw error;
+      throw new StophyError(error.message, { ...error, job_id: id, cause: error });
+    }
+  }
+
+  async #finished(path: string, signal: AbortSignal): Promise<Job> {
     const items: JobItem[] = [];
     let cursor: string | undefined;
     for (let pause = 1_000; ;) {
-      const page = await this.#get<Job>(at(path, id), { cursor }, { signal }).catch((error) => {
-        if (!(error instanceof StophyError)) throw error;
-        throw new StophyError(error.message, { ...error, job_id: id, cause: error });
-      });
+      const page = await this.#get<Job>(path, { cursor }, { signal });
       const { next_cursor, ...job } = page;
       items.push(...page.items);
       cursor = next_cursor ?? cursor;
       if (job.status === "queued" || job.status === "running") {
-        if (Date.now() + pause > deadline) throw stillRunning(id, waitTimeoutMs);
         await sleep(pause, signal);
         pause = Math.min(pause + 1_000, 5_000);
       } else if (next_cursor === undefined) {
@@ -273,7 +293,7 @@ function at(path: string, id: string): string {
   return `${path}/${encodeURIComponent(id)}`;
 }
 
-function stillRunning(id: string, waitTimeoutMs: number): StophyError {
-  const message = `${id} is still running after ${waitTimeoutMs / 1000} seconds. Wait for it again with its id, or cancel it.`;
+function waitOver(id: string, waitTimeoutMs: number): StophyError {
+  const message = `The wait for ${id} ran out after ${waitTimeoutMs / 1000} seconds. The job goes on: wait for it again with its id, or cancel it.`;
   return new StophyError(message, { code: "wait_timeout", status: 0, job_id: id });
 }

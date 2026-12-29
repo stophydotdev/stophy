@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+from contextlib import closing
 from itertools import count
 from pathlib import Path
 from typing import Any, List, Literal, Mapping, Optional, Union, overload
@@ -19,15 +20,18 @@ from .transport import (
     Call,
     Wait,
     at,
+    built,
     client_settings,
     found_tools,
     lost,
     page_call,
     parse_call,
     pause_before_retry,
+    raw_call,
     read,
     tool_call,
     usage_call,
+    within,
 )
 
 
@@ -50,15 +54,14 @@ class Stophy:
 
         timeout is in seconds, for each try.
         """
-        self._http = httpx.Client(
-            **client_settings(api_key, base_url, timeout), transport=transport
-        )
+        self._http = httpx.Client(**client_settings(api_key, base_url), transport=transport)
+        self._timeout = timeout
         self._max_retries = max_retries
 
     def scrape(self, url: str, **options: Unpack[t.ScrapeOptions]) -> t.Page:
         """Read one page. You get markdown unless you ask for other formats."""
         return self._send(
-            Call("POST", "/v1/scrape", {**options, "url": url}, acts="actions" in options)
+            Call("POST", "/v1/scrape", {**options, "url": url}, once="actions" in options)
         )
 
     def search(self, query: str, **options: Unpack[t.SearchOptions]) -> t.SearchResults:
@@ -66,8 +69,8 @@ class Stophy:
 
         With scrape_options each result also has its page, in result["page"].
         """
-        acts = "actions" in options.get("scrape_options", {})
-        return self._send(Call("POST", "/v1/search", {**options, "query": query}, acts=acts))
+        once = "actions" in options.get("scrape_options", {})
+        return self._send(Call("POST", "/v1/search", {**options, "query": query}, once=once))
 
     def find_tools(self, words: str) -> List[t.Tool]:
         """Find site tools, like "youtube transcript". Free."""
@@ -177,7 +180,7 @@ class Stophy:
 
     def act(self, id: str, actions: Optional[List[t.BrowserAction]] = None) -> t.BrowserPage:
         """Take steps in a browser, and get the page as text. No steps: just the page."""
-        call = Call("POST", f"{at(BROWSERS, id)}/act", {"actions": actions or []}, acts=True)
+        call = Call("POST", f"{at(BROWSERS, id)}/act", {"actions": actions or []}, once=True)
         return self._send(call)
 
     def stop_browser(self, id: str) -> t.Browser:
@@ -219,8 +222,11 @@ class Stophy:
         return self._send(Call("GET", at("/v1/usage", id)))
 
     def request(self, method: str, path: str, body: Optional[Mapping[str, Any]] = None) -> Any:
-        """Call an endpoint that has no method here, with the same key, retries and errors."""
-        return self._send(Call(method, path, body))
+        """Call an endpoint that has no method here, with the same key and errors.
+
+        path starts with a slash. A call that is not a GET is never sent again if it may have run.
+        """
+        return self._send(raw_call(method, path, body))
 
     def close(self) -> None:
         """Close the connections."""
@@ -241,11 +247,13 @@ class Stophy:
             time.sleep(pause)
 
     def _try(self, call: Call) -> Any:
+        seconds = call.seconds(self._timeout)
+        request = built(self._http, call, seconds)
         try:
-            response = self._http.request(call.method, call.path, **call.sent_with())
+            with closing(self._http.send(request, stream=True)) as response:
+                return read(call, response, within(seconds, response))
         except LOST as error:
             raise lost(call, error) from error
-        return read(call, response)
 
     def _wait(self, wait: Wait) -> Any:
         while True:

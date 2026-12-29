@@ -24,7 +24,16 @@ test("a webhook signed by Stophy gives its event", async () => {
 
 test("anything else is refused", async () => {
   const invalid = { code: "invalid_signature" };
-  const bad = [undefined, "", "v1=", `t=${SIGNED_AT}`, `t=${SIGNED_AT + 1},v1=${DIGEST}`];
+  const bad = [
+    undefined,
+    "",
+    "v1=",
+    `t=${SIGNED_AT}`,
+    `t=${SIGNED_AT + 1},v1=${DIGEST}`,
+    `${SIGNATURE}0`,
+    `${SIGNATURE}zz`,
+    `${SIGNATURE}=x`,
+  ];
   for (const signature of bad) {
     expect(readWebhook(BODY, signature, SECRET)).rejects.toMatchObject(invalid);
   }

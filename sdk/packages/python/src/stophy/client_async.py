@@ -19,12 +19,14 @@ from .transport import (
     Call,
     Wait,
     at,
+    built,
     client_settings,
     found_tools,
     lost,
     page_call,
     parse_call,
     pause_before_retry,
+    raw_call,
     read,
     tool_call,
     usage_call,
@@ -50,15 +52,14 @@ class AsyncStophy:
 
         timeout is in seconds, for each try.
         """
-        self._http = httpx.AsyncClient(
-            **client_settings(api_key, base_url, timeout), transport=transport
-        )
+        self._http = httpx.AsyncClient(**client_settings(api_key, base_url), transport=transport)
+        self._timeout = timeout
         self._max_retries = max_retries
 
     async def scrape(self, url: str, **options: Unpack[t.ScrapeOptions]) -> t.Page:
         """Read one page. You get markdown unless you ask for other formats."""
         return await self._send(
-            Call("POST", "/v1/scrape", {**options, "url": url}, acts="actions" in options)
+            Call("POST", "/v1/scrape", {**options, "url": url}, once="actions" in options)
         )
 
     async def search(self, query: str, **options: Unpack[t.SearchOptions]) -> t.SearchResults:
@@ -66,8 +67,8 @@ class AsyncStophy:
 
         With scrape_options each result also has its page, in result["page"].
         """
-        acts = "actions" in options.get("scrape_options", {})
-        return await self._send(Call("POST", "/v1/search", {**options, "query": query}, acts=acts))
+        once = "actions" in options.get("scrape_options", {})
+        return await self._send(Call("POST", "/v1/search", {**options, "query": query}, once=once))
 
     async def find_tools(self, words: str) -> List[t.Tool]:
         """Find site tools, like "youtube transcript". Free."""
@@ -96,7 +97,7 @@ class AsyncStophy:
         self, source: Union[str, bytes, Path], **options: Unpack[t.ParseOptions]
     ) -> t.ParsedFile:
         """Turn a file into markdown. A str is a link, a Path is a file on this computer."""
-        return await self._send(parse_call(source, options))
+        return await self._send(await asyncio.to_thread(parse_call, source, options))
 
     @overload
     async def crawl(
@@ -179,7 +180,7 @@ class AsyncStophy:
 
     async def act(self, id: str, actions: Optional[List[t.BrowserAction]] = None) -> t.BrowserPage:
         """Take steps in a browser, and get the page as text. No steps: just the page."""
-        call = Call("POST", f"{at(BROWSERS, id)}/act", {"actions": actions or []}, acts=True)
+        call = Call("POST", f"{at(BROWSERS, id)}/act", {"actions": actions or []}, once=True)
         return await self._send(call)
 
     async def stop_browser(self, id: str) -> t.Browser:
@@ -223,8 +224,11 @@ class AsyncStophy:
     async def request(
         self, method: str, path: str, body: Optional[Mapping[str, Any]] = None
     ) -> Any:
-        """Call an endpoint that has no method here, with the same key, retries and errors."""
-        return await self._send(Call(method, path, body))
+        """Call an endpoint that has no method here, with the same key and errors.
+
+        path starts with a slash. A call that is not a GET is never sent again if it may have run.
+        """
+        return await self._send(raw_call(method, path, body))
 
     async def close(self) -> None:
         """Close the connections."""
@@ -245,11 +249,13 @@ class AsyncStophy:
             await asyncio.sleep(pause)
 
     async def _try(self, call: Call) -> Any:
+        seconds = call.seconds(self._timeout)
+        request = built(self._http, call, seconds)
         try:
-            response = await self._http.request(call.method, call.path, **call.sent_with())
-        except LOST as error:
+            response = await asyncio.wait_for(self._http.send(request), seconds)
+        except (asyncio.TimeoutError, *LOST) as error:
             raise lost(call, error) from error
-        return read(call, response)
+        return read(call, response, response.content)
 
     async def _wait(self, wait: Wait) -> Any:
         while True:

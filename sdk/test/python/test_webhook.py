@@ -38,6 +38,8 @@ def test_a_webhook_signed_by_stophy_gives_its_event(body, signature) -> None:
         (BODY, None, SECRET),
         (BODY, "v1=é", SECRET),
         (BODY, f"t={SIGNED_AT}", SECRET),
+        (BODY, f"{SIGNATURE}0", SECRET),
+        (BODY, f"{SIGNATURE}=x", SECRET),
         (BODY, f"t={SIGNED_AT + 1},v1={DIGEST}", SECRET),
         (BODY + " ", SIGNATURE, SECRET),
         (BODY, SIGNATURE, "whsec_other"),

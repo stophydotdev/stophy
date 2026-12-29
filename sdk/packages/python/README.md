@@ -79,7 +79,7 @@ for page in job["items"]:
     print(page["error"]["message"] if "error" in page else page["markdown"])
 ```
 
-`crawl` returns when the job ends, whatever way it ends, so read `job["status"]`. If the wait runs out, after 900 seconds by default, it raises `wait_timeout`. The job still runs: wait again with `wait_crawl(error.job_id)`.
+`crawl` returns when the job ends, whatever way it ends, so read `job["status"]`. If the wait runs out, after 900 seconds by default, it raises `wait_timeout`. The job goes on: wait again with `wait_crawl(error.job_id)`.
 
 ## Webhooks
 
@@ -103,9 +103,9 @@ A failed call raises a `StophyError` with `code`, `message`, `status`, `request_
 | ------------------- | --------------------------------------------------------------------- |
 | `connection_failed` | We could not reach Stophy. Nothing was sent.                          |
 | `no_reply`          | The call was sent, but the answer was lost. It may have been charged. |
-| `wait_timeout`      | The job in `job_id` still runs.                                       |
+| `wait_timeout`      | The wait ran out. The job in `job_id` goes on.                        |
 
-The client tries again, twice by default, only when that can't charge you twice: after `rate_limited`, `upstream_unavailable` or `connection_failed`, and for calls that only read. It never repeats browser steps that may have run.
+The client tries again, twice by default, only when that can't charge you twice: after `rate_limited`, `upstream_unavailable` or `connection_failed`, and for calls that only read. It never repeats browser steps that may have run. `request` repeats only a `GET`, or a call that never ran.
 
 ## Settings
 

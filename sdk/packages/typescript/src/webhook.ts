@@ -15,8 +15,8 @@ export async function readWebhook(
   secret: string,
 ): Promise<WebhookEvent> {
   if (!secret) throw new TypeError("readWebhook needs your webhook signing secret");
-  const parts = (signature ?? "").split(",").map((part) => part.trim().split("="));
-  const time = parts.find(([name]) => name === "t")?.[1] ?? "";
+  const parts = (signature ?? "").split(",").map((part) => part.trim());
+  const [time = ""] = parts.flatMap((part) => /^t=(\d+)$/.exec(part)?.[1] ?? []);
   const text = new TextEncoder();
   const algorithm = { name: "HMAC", hash: "SHA-256" };
   const key = await crypto.subtle.importKey("raw", text.encode(secret), algorithm, false, [
@@ -24,8 +24,8 @@ export async function readWebhook(
   ]);
   const signed = text.encode(`${time}.${body}`);
   const checks = parts
-    .filter(([name]) => name === "v1")
-    .map(([, value = ""]) => crypto.subtle.verify("HMAC", key, fromHex(value), signed));
+    .flatMap((part) => /^v1=([0-9a-f]{64})$/.exec(part)?.[1] ?? [])
+    .map((digest) => crypto.subtle.verify("HMAC", key, fromHex(digest), signed));
   if (!(await Promise.all(checks)).includes(true)) {
     throw refused("This webhook was not signed with your secret.");
   }

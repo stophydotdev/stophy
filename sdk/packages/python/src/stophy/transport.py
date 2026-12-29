@@ -4,6 +4,7 @@ import json
 import math
 import os
 import random
+import re
 import time
 from dataclasses import dataclass, field
 from importlib.metadata import version
@@ -52,14 +53,18 @@ class Call:
     body: Optional[Mapping[str, Any]] = None
     query: Dict[str, str] = field(default_factory=lambda: {})
     file: Optional[tuple[str, bytes]] = None
-    acts: bool = False
+    once: bool = False
+    deadline: float = math.inf
 
     def sent_with(self) -> Dict[str, Any]:
         if self.file is not None:
             return {"files": {"file": self.file}, "data": {"options": json.dumps(self.body)}}
         if self.body is not None:
             return {"json": self.body}
-        return {"params": self.query}
+        return {"params": self.query} if self.query else {}
+
+    def seconds(self, timeout: float) -> float:
+        return max(min(timeout, self.deadline - time.monotonic()), 0.001)
 
     def warned(self, message: str) -> str:
         return f"{message} {MAY_HAVE_RUN}" if self.method == "POST" else message
@@ -67,21 +72,57 @@ class Call:
     def can_repeat(self, error: StophyError) -> bool:
         if error.code in ("rate_limited", "connection_failed"):
             return True
+        if self.once:
+            return False
         if self.method == "POST":
-            return error.code == "upstream_unavailable" and not self.acts
+            return error.code == "upstream_unavailable"
         return error.status == 0 or error.status >= 500
 
 
-def client_settings(api_key: Optional[str], base_url: Optional[str], timeout: float) -> Any:
+def client_settings(api_key: Optional[str], base_url: Optional[str]) -> Any:
     key = (api_key or os.getenv("STOPHY_API_KEY") or "").strip()
+    if not re.fullmatch("[!-~]*", key):
+        raise StophyError(
+            "Your Stophy API key has a space or a character that no key has. Copy it again.",
+            code="unauthorized",
+            status=0,
+        )
     return {
         "base_url": base_url or os.getenv("STOPHY_BASE_URL") or "https://api.stophy.dev",
         "headers": {
             "Authorization": f"Bearer {key}".strip(),
             "User-Agent": f"stophy-python/{version('stophy')}",
         },
-        "timeout": httpx.Timeout(timeout, connect=10.0),
     }
+
+
+def raw_call(method: str, path: str, body: Optional[Mapping[str, Any]]) -> Call:
+    method = method.upper()
+    return Call(method, path, body, once=method != "GET")
+
+
+def built(
+    http: Union[httpx.Client, httpx.AsyncClient], call: Call, seconds: float
+) -> httpx.Request:
+    timeout = httpx.Timeout(seconds, connect=min(seconds, 10.0))
+    request = http.build_request(call.method, call.path, timeout=timeout, **call.sent_with())
+    if not re.match("/(?!/)", call.path) or _origin(request.url) != _origin(http.base_url):
+        raise ValueError("A path starts with one slash, like /v1/profiles.")
+    return request
+
+
+def _origin(url: httpx.URL) -> tuple[str, str, Optional[int]]:
+    return url.scheme, url.host, url.port
+
+
+def within(seconds: float, response: httpx.Response) -> bytes:
+    ends = time.monotonic() + seconds
+    chunks: List[bytes] = []
+    for chunk in response.iter_bytes():
+        chunks.append(chunk)
+        if time.monotonic() > ends:
+            raise httpx.ReadTimeout("The answer took too long")
+    return b"".join(chunks)
 
 
 def at(path: str, id: str) -> str:
@@ -128,10 +169,10 @@ def found_tools(found: Any) -> Any:
     return tools
 
 
-def read(call: Call, response: httpx.Response) -> Any:
+def read(call: Call, response: httpx.Response, content: bytes) -> Any:
     status = response.status_code
     try:
-        answer = response.json()
+        answer = json.loads(content)
     except ValueError:
         answer = None
     fields = cast(Dict[str, Any], answer) if isinstance(answer, dict) else {}
@@ -168,7 +209,7 @@ def _retry_after(response: httpx.Response) -> Optional[float]:
     return seconds if math.isfinite(seconds) and seconds >= 0 else None
 
 
-def lost(call: Call, error: httpx.HTTPError) -> StophyError:
+def lost(call: Call, error: Exception) -> StophyError:
     reason = str(error) or type(error).__name__
     if isinstance(error, UNSENT):
         return StophyError(f"Could not reach Stophy: {reason}", code="connection_failed", status=0)
@@ -180,6 +221,8 @@ def pause_before_retry(call: Call, error: StophyError, tries: int, max_retries: 
     seconds = backoff if error.retry_after is None else error.retry_after
     if tries >= max_retries or seconds > MAX_RETRY_WAIT_SECONDS or not call.can_repeat(error):
         raise error
+    if time.monotonic() + seconds > call.deadline:
+        raise StophyError("The wait ran out.", code="wait_timeout", status=0) from error
     return seconds
 
 
@@ -194,11 +237,25 @@ class Wait:
         self.pause = 0.0
 
     def call(self) -> Call:
-        return page_call(at(self.path, self.id), self.cursor)
+        call = page_call(at(self.path, self.id), self.cursor)
+        call.deadline = self.deadline
+        return call
 
     def failed(self, error: StophyError) -> StophyError:
+        late = time.monotonic() >= self.deadline and error.status == 0
+        if late or error.code == "wait_timeout":
+            return self.over()
         error.job_id = self.id
         return error
+
+    def over(self) -> StophyError:
+        return StophyError(
+            f"The wait for {self.id} ran out after {self.timeout:g} seconds. "
+            "The job goes on: wait for it again with its id, or cancel it.",
+            code="wait_timeout",
+            status=0,
+            job_id=self.id,
+        )
 
     def finished(self, page: Job) -> bool:
         self.items.extend(page["items"])
@@ -206,14 +263,10 @@ class Wait:
         if page["status"] not in ("queued", "running"):
             self.pause = 0.0
             page["items"] = self.items
-            return "next_cursor" not in page
-        self.pause = min(self.pause + 1.0, 5.0)
+            if "next_cursor" not in page:
+                return True
+        else:
+            self.pause = min(self.pause + 1.0, 5.0)
         if time.monotonic() + self.pause > self.deadline:
-            raise StophyError(
-                f"{self.id} is still running after {self.timeout:g} seconds. "
-                "Wait for it again with its id, or cancel it.",
-                code="wait_timeout",
-                status=0,
-                job_id=self.id,
-            )
+            raise self.over()
         return False

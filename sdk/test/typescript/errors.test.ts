@@ -60,7 +60,37 @@ test("steps that may have run are not run twice", async () => {
   using api = await fakeApi([failure(502, "upstream_unavailable", now)]);
   await errorOf(api.stophy.act("br", [{ type: "press", key: "Enter" }]));
   await errorOf(api.stophy.scrape("https://a.com", { actions: [{ type: "press", key: "Enter" }] }));
-  expect(api.received).toHaveLength(2);
+  await errorOf(api.stophy.request("POST", "/v1/browsers/br/act", { actions: [] }));
+  expect(api.received).toHaveLength(3);
+});
+
+test("request sends a write once, however its method is spelled", async () => {
+  using api = await fakeApi([failure(503, "charge_unresolved", now)]);
+  // @ts-expect-error -- JavaScript callers can write the method in lowercase
+  await errorOf(api.stophy.request("post", "/v1/scrape", { url: "https://a.com" }));
+  await errorOf(api.stophy.request("DELETE", "/v1/profiles/p"));
+  expect(api.calls()).toEqual(["POST /v1/scrape", "DELETE /v1/profiles/p"]);
+});
+
+test("request never sends the key to another host", async () => {
+  using api = await fakeApi([
+    { status: 307, body: "", headers: { location: "http://127.0.0.2:1/x" } },
+  ]);
+  for (const path of [".evil.test/x", "https://evil.test/x", "//evil.test/x", "@evil.test/x", ""]) {
+    expect(api.stophy.request("GET", path)).rejects.toThrow(TypeError);
+  }
+  expect(api.received).toHaveLength(0);
+  expect(await errorOf(api.stophy.request("GET", "/x"))).toMatchObject({
+    code: "no_reply",
+    status: 307,
+  });
+});
+
+test("a key with a character no key has is refused, and never shown", () => {
+  const make = () => new Stophy({ apiKey: "st_secret\nvalue" });
+  expect(make).toThrow(StophyError);
+  expect(make).toThrow(expect.objectContaining({ message: expect.not.stringContaining("secret") }));
+  expect(() => new Stophy({ apiKey: " st_test\n" })).not.toThrow();
 });
 
 test("a free read is sent again after a lost reply", async () => {

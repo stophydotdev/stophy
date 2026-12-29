@@ -11,6 +11,7 @@ import pytest
 class FakeApi:
     def __init__(self, answers: List[Any]) -> None:
         self.received: List[Dict[str, Any]] = []
+        self.sent: List[int] = []
         self.stopped = threading.Event()
         outer = self
 
@@ -29,6 +30,13 @@ class FakeApi:
                     outer.stopped.wait()
                 if answer in ("hang", "drop"):
                     self.connection.close()
+                    return
+                if answer == "trickle":
+                    self.send_response(200)
+                    self.send_header("content-length", "100")
+                    self.end_headers()
+                    while not outer.stopped.wait(0.05) and len(outer.sent) < 100:
+                        outer.sent.append(self.wfile.write(b" "))
                     return
                 body = answer["body"]
                 data = body if isinstance(body, bytes) else json.dumps(body).encode()
