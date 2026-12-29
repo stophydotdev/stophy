@@ -1,6 +1,6 @@
 [project]
 name = "stophy"
-version = "1.5.1"
+version = "2.0.0"
 description = "Search, read, and act on the web. The Stophy client for Python."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -47,14 +47,11 @@ src = ["src"]
 [tool.ruff.lint]
 select = ["E", "F", "I"]
 
-[tool.ruff.lint.per-file-ignores]
-"src/stophy/generated/**/*.py" = ["E501"]
-
 [tool.ruff.lint.isort]
 known-first-party = ["stophy"]
 
 [tool.pyright]
-include = ["../../test/python/typing"]
+include = ["src", "../../test/python/typing"]
 extraPaths = ["src"]
 pythonVersion = "3.9"
 typeCheckingMode = "strict"

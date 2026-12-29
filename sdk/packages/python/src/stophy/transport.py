@@ -1,307 +1,219 @@
 from __future__ import annotations
 
-import asyncio
+import json
+import math
+import os
 import random
-import re
 import time
-import uuid
-from email.utils import parsedate_to_datetime
+from dataclasses import dataclass, field
 from importlib.metadata import version
-from typing import Any, Mapping
+from pathlib import Path
+from typing import Any, Dict, List, Mapping, Optional, Union, cast
 from urllib.parse import quote
 
 import httpx
 
 from .errors import StophyError
+from .types import Job, JobItem, Reply
 
-DEFAULT_BASE_URL = "https://api.stophy.dev"
 MAX_RETRY_WAIT_SECONDS = 60
-RETRYABLE_STATUS = {429, 500, 502, 503, 504}
-JOB_STARTS = {"/v1/agent", "/v1/batch/scrape", "/v1/crawl"}
-BROWSER_TASK_STATUS = "/v1/browser/task/status"
-KEYLESS_READS = {"/v1/map", "/v1/parse", "/v1/scrape", "/v1/search"}
-KEYED_POSTS = (
-    JOB_STARTS
-    | KEYLESS_READS
-    | {
-        BROWSER_TASK_STATUS,
-        "/v1/browser/task",
-        "/v1/extract",
+MAY_HAVE_RUN = "It may have run and been charged. Check your usage before you send it again."
+UNSENT = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
+LOST = (httpx.TransportError, httpx.DecodingError)
+
+CRAWL = "/v1/crawl"
+BATCH = "/v1/batch/scrape"
+BROWSERS = "/v1/browsers"
+MONITORS = "/v1/monitor"
+
+
+class Fields(Dict[str, Any]):
+    reply: Reply
+
+
+class Rows(List[Any]):
+    reply: Reply
+
+
+def reply_of(result: Any) -> Reply:
+    """The rest of the reply that brought this result: request_id, cost_usd and warnings.
+
+    Give it the object a Stophy method returned, not a copy or a part of it.
+    """
+    if isinstance(result, (Fields, Rows)):
+        return result.reply
+    raise TypeError("reply_of takes an object a Stophy method returned.")
+
+
+@dataclass
+class Call:
+    method: str
+    path: str
+    body: Optional[Mapping[str, Any]] = None
+    query: Dict[str, str] = field(default_factory=lambda: {})
+    file: Optional[tuple[str, bytes]] = None
+    acts: bool = False
+
+    def sent_with(self) -> Dict[str, Any]:
+        if self.file is not None:
+            return {"files": {"file": self.file}, "data": {"options": json.dumps(self.body)}}
+        if self.body is not None:
+            return {"json": self.body}
+        return {"params": self.query}
+
+    def warned(self, message: str) -> str:
+        return f"{message} {MAY_HAVE_RUN}" if self.method == "POST" else message
+
+    def can_repeat(self, error: StophyError) -> bool:
+        if error.code in ("rate_limited", "connection_failed"):
+            return True
+        if self.method == "POST":
+            return error.code == "upstream_unavailable" and not self.acts
+        return error.status == 0 or error.status >= 500
+
+
+def client_settings(api_key: Optional[str], base_url: Optional[str], timeout: float) -> Any:
+    key = (api_key or os.getenv("STOPHY_API_KEY") or "").strip()
+    return {
+        "base_url": base_url or os.getenv("STOPHY_BASE_URL") or "https://api.stophy.dev",
+        "headers": {
+            "Authorization": f"Bearer {key}".strip(),
+            "User-Agent": f"stophy-python/{version('stophy')}",
+        },
+        "timeout": httpx.Timeout(timeout, connect=10.0),
     }
-)
-ENVELOPE_FIELDS = {
-    "success",
-    "error",
-    "message",
-    "code",
-    "retryable",
-    "retryAfterSeconds",
-    "requestId",
-}
-USER_AGENT = f"stophy-python/{version('stophy')}"
 
 
-def default_headers(api_key: str, headers: Mapping[str, str] | None) -> dict[str, str]:
-    defaults = {"User-Agent": USER_AGENT, "Accept": "application/json"}
-    if api_key:
-        defaults["Authorization"] = f"Bearer {api_key}"
-    return {**defaults, **(headers or {})}
+def at(path: str, id: str) -> str:
+    return f"{path}/{quote(id, safe='')}"
 
 
-def request_args(method: str, path: str, values: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
-    rest = dict(values)
-    filled = re.sub(r"\{(\w+)\}", lambda match: quote(str(rest.pop(match[1])), safe=""), path)
-    key = rest.pop("Idempotency-Key", None)
-    args = {"json": rest} if method == "POST" else {"params": rest}
-    return filled, {**args, "headers": {"Idempotency-Key": key}} if key else args
+def tool_call(
+    provider: str,
+    capability: str,
+    options: Mapping[str, Any],
+    max_age: Optional[int],
+    zero_data_retention: bool,
+) -> Call:
+    body: Dict[str, Any] = {
+        "tool": {"provider": provider, "capability": capability, "options": options}
+    }
+    if max_age is not None:
+        body["max_age"] = max_age
+    if zero_data_retention:
+        body["zero_data_retention"] = True
+    return Call("POST", "/v1/scrape", body)
 
 
-def camel_keys(values: Mapping[str, Any]) -> dict[str, Any]:
-    return {re.sub(r"_([a-z0-9])", _upper, key): value for key, value in values.items()}
+def parse_call(source: Union[str, bytes, Path], options: Mapping[str, Any]) -> Call:
+    if isinstance(source, str):
+        return Call("POST", "/v1/parse", {**options, "url": source})
+    file = ("file", source) if isinstance(source, bytes) else (source.name, source.read_bytes())
+    return Call("POST", "/v1/parse", options, file=file)
 
 
-def _upper(match: re.Match[str]) -> str:
-    return match[1].upper()
+def usage_call(from_: Optional[str], to: Optional[str], by: Optional[str]) -> Call:
+    asked = {"from": from_, "to": to, "by": by}
+    query = {name: value for name, value in asked.items() if value is not None}
+    return Call("GET", "/v1/usage", query=query)
 
 
-def _error_object(payload: Any) -> dict[str, Any]:
-    if not isinstance(payload, dict):
-        return {}
-    nested = payload.get("error")
-    return nested if isinstance(nested, dict) else payload
+def page_call(path: str, cursor: Optional[str]) -> Call:
+    return Call("GET", path, query={} if cursor is None else {"cursor": cursor})
 
 
-def _header_retry_after(response: httpx.Response) -> int | None:
-    header = response.headers.get("retry-after")
-    if not header:
-        return None
+def found_tools(found: Any) -> Any:
+    tools = Rows(found.get("tools", []))
+    tools.reply = found.reply
+    return tools
+
+
+def read(call: Call, response: httpx.Response) -> Any:
+    status = response.status_code
     try:
-        seconds = float(header)
-        return int(seconds) if seconds >= 0 else None
-    except (ValueError, OverflowError):
-        try:
-            return max(0, int(parsedate_to_datetime(header).timestamp() - time.time()))
-        except (TypeError, ValueError, OSError, OverflowError):
-            return None
+        answer = response.json()
+    except ValueError:
+        answer = None
+    fields = cast(Dict[str, Any], answer) if isinstance(answer, dict) else {}
+    request_id = fields.get("request_id") or response.headers.get("x-request-id")
+    error = fields.get("error")
+    if error:
+        raise StophyError(
+            error["message"],
+            code=error["code"],
+            status=status,
+            request_id=request_id,
+            param=error.get("param"),
+            retry_after=_retry_after(response),
+        )
+    if not response.is_success or not fields:
+        message = f"Stophy sent an answer we could not read, with status {status}."
+        raise StophyError(
+            call.warned(message), code="no_reply", status=status, request_id=request_id
+        )
+    data = Fields(fields["data"] if fields.get("success") is True else fields)
+    data.reply = {"warnings": fields.get("warnings", [])}
+    if request_id is not None:
+        data.reply["request_id"] = request_id
+    if "cost_usd" in fields:
+        data.reply["cost_usd"] = fields["cost_usd"]
+    return data
 
 
-def _payload(response: httpx.Response) -> Any:
+def _retry_after(response: httpx.Response) -> Optional[float]:
     try:
-        return response.json()
+        seconds = float(response.headers.get("retry-after", ""))
     except ValueError:
         return None
+    return seconds if math.isfinite(seconds) and seconds >= 0 else None
 
 
-def _retry_after(response: httpx.Response, error: dict[str, Any]) -> int | None:
-    seconds = error.get("retryAfterSeconds")
-    if isinstance(seconds, bool) or not isinstance(seconds, int) or seconds < 0:
-        return _header_retry_after(response)
+def lost(call: Call, error: httpx.HTTPError) -> StophyError:
+    reason = str(error) or type(error).__name__
+    if isinstance(error, UNSENT):
+        return StophyError(f"Could not reach Stophy: {reason}", code="connection_failed", status=0)
+    return StophyError(call.warned(f"No answer from Stophy: {reason}."), code="no_reply", status=0)
+
+
+def pause_before_retry(call: Call, error: StophyError, tries: int, max_retries: int) -> float:
+    backoff = 2**tries * (0.25 + random.random() / 4)
+    seconds = backoff if error.retry_after is None else error.retry_after
+    if tries >= max_retries or seconds > MAX_RETRY_WAIT_SECONDS or not call.can_repeat(error):
+        raise error
     return seconds
 
 
-def handle_response(response: httpx.Response) -> Any:
-    payload = _payload(response)
-    if response.is_success and isinstance(payload, dict):
-        return payload
-    raise _error_from(response, payload)
-
-
-def _error_from(response: httpx.Response, payload: Any) -> StophyError:
-    error = _error_object(payload)
-    message = error.get("error")
-    if not isinstance(message, str) or not message:
-        message = error.get("message")
-    if not isinstance(message, str) or not message:
-        message = f"Stophy request failed with status {response.status_code}"
-    code = error.get("code")
-    retryable = error.get("retryable")
-    request_id = error.get("requestId")
-    return StophyError(
-        message,
-        status=response.status_code,
-        code=code if isinstance(code, str) else None,
-        retryable=retryable
-        if isinstance(retryable, bool)
-        else response.status_code in RETRYABLE_STATUS,
-        retry_after_seconds=_retry_after(response, error),
-        request_id=request_id
-        if isinstance(request_id, str)
-        else response.headers.get("x-request-id"),
-        details={key: value for key, value in error.items() if key not in ENVELOPE_FIELDS},
-    )
-
-
-class _RetryConfig:
-    def __init__(self, max_retries: int, retry_initial_delay: float) -> None:
-        self.max_retries = max_retries
-        self.retry_initial_delay = retry_initial_delay
-
-    def backoff(self, attempt: int) -> float:
-        window = self.retry_initial_delay * (2**attempt)
-        return window / 2 + random.random() * (window / 2)
-
-    def retry_after(
-        self, response: httpx.Response, attempt: int, max_retries: int, call: _Call
-    ) -> float | None:
-        if response.status_code < 400 or attempt >= max_retries:
-            return None
-        error = _error_from(response, _payload(response))
-        call.unresolved = call.unresolved or call.may_have_run(error)
-        if not error.retryable or (not call.replayable and call.may_have_run(error)):
-            return None
-        seconds = error.retry_after_seconds
-        if seconds is not None and seconds > MAX_RETRY_WAIT_SECONDS:
-            return None
-        return self.backoff(attempt) if seconds is None else float(seconds)
-
-
-def _may_have_run(error: StophyError) -> bool:
-    return (
-        200 <= error.status < 300
-        or error.status == 408
-        or (error.status >= 500 and error.code != "busy")
-    )
-
-
-def _answer_is_kept(path: str, body: Any) -> bool:
-    if path in JOB_STARTS:
-        return True
-    body = body if isinstance(body, dict) else {}
-    parts = [body, body.get("scrapeOptions"), body.get("options")]
-    return not any(
-        isinstance(part, dict) and part.get("zeroDataRetention") is True for part in parts
-    )
-
-
-SEND_AGAIN = (
-    "Check before you send it again as a new call, or send it again with the same "
-    "Idempotency-Key in details['idempotencyKey']."
-)
-NEVER_SENT = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
-
-
-class _Call:
-    def __init__(
-        self,
-        client: httpx.Client | httpx.AsyncClient,
-        method: str,
-        path: str,
-        kwargs: dict[str, Any],
-    ) -> None:
-        self.request = client.build_request(method, path, **kwargs)
+class Wait:
+    def __init__(self, path: str, id: str, timeout: float) -> None:
         self.path = path
-        has_api_key = "authorization" in self.request.headers
-        keyed = method == "POST" and path in KEYED_POSTS and has_api_key
-        if keyed and "idempotency-key" not in self.request.headers:
-            self.request.headers["idempotency-key"] = str(uuid.uuid4())
-        self.key = (
-            self.request.headers.get("idempotency-key")
-            if keyed and _answer_is_kept(path, kwargs.get("json"))
-            else None
-        )
-        self.replayable = (
-            method != "POST"
-            or path == BROWSER_TASK_STATUS
-            or (not has_api_key and path in KEYLESS_READS)
-            or self.key is not None
-        )
-        self.unresolved = False
+        self.id = id
+        self.timeout = timeout
+        self.deadline = time.monotonic() + timeout
+        self.items: List[JobItem] = []
+        self.cursor: Optional[str] = None
+        self.pause = 0.0
 
-    def may_have_run(self, error: StophyError) -> bool:
-        definite_scrape_failure = self.path == "/v1/scrape" and (error.status, error.code) in {
-            (504, "sourceTimeout"),
-            (503, "sourceUnavailable"),
-        }
-        return _may_have_run(error) and not definite_scrape_failure
+    def call(self) -> Call:
+        return page_call(at(self.path, self.id), self.cursor)
 
-    def lost(
-        self, error: httpx.TransportError | httpx.DecodingError, attempt: int, max_retries: int
-    ) -> None:
-        may_have_left = not isinstance(error, NEVER_SENT)
-        if may_have_left and not self.replayable:
-            vars(error).update(outcome_unknown=True)
-            raise error
-        if attempt >= max_retries:
-            if (may_have_left or self.unresolved) and self.key is not None:
-                vars(error).update(idempotency_key=self.key)
-            raise error
-        self.unresolved = self.unresolved or may_have_left
+    def failed(self, error: StophyError) -> StophyError:
+        error.job_id = self.id
+        return error
 
-    def finish(self, response: httpx.Response) -> Any:
-        try:
-            return handle_response(response)
-        except StophyError as error:
-            self.unresolved = self.unresolved or self.may_have_run(error)
-            if not self.replayable and self.may_have_run(error):
-                error.outcome_unknown = True
-            if self.key is None or not self.unresolved:
-                raise
+    def finished(self, page: Job) -> bool:
+        self.items.extend(page["items"])
+        self.cursor = page.get("next_cursor", self.cursor)
+        if page["status"] not in ("queued", "running"):
+            self.pause = 0.0
+            page["items"] = self.items
+            return "next_cursor" not in page
+        self.pause = min(self.pause + 1.0, 5.0)
+        if time.monotonic() + self.pause > self.deadline:
             raise StophyError(
-                f"{error} The request may have completed or may still complete. {SEND_AGAIN}",
-                status=error.status,
-                code=error.code,
-                retryable=error.retryable,
-                retry_after_seconds=error.retry_after_seconds,
-                request_id=error.request_id,
-                details={**error.details, "idempotencyKey": self.key},
-            ) from None
-
-
-class SyncTransport(_RetryConfig):
-    def __init__(
-        self,
-        client: httpx.Client,
-        *,
-        max_retries: int,
-        retry_initial_delay: float,
-    ) -> None:
-        super().__init__(max_retries, retry_initial_delay)
-        self.client = client
-
-    def request(self, method: str, path: str, **kwargs: Any) -> Any:
-        attempt = 0
-        max_retries = 0 if method == "DELETE" else self.max_retries
-        call = _Call(self.client, method, path, kwargs)
-        while True:
-            try:
-                response = self.client.send(call.request)
-            except (httpx.TransportError, httpx.DecodingError) as error:
-                call.lost(error, attempt, max_retries)
-                time.sleep(self.backoff(attempt))
-                attempt += 1
-                continue
-            wait = self.retry_after(response, attempt, max_retries, call)
-            if wait is None:
-                return call.finish(response)
-            time.sleep(wait)
-            attempt += 1
-
-
-class AsyncTransport(_RetryConfig):
-    def __init__(
-        self,
-        client: httpx.AsyncClient,
-        *,
-        max_retries: int,
-        retry_initial_delay: float,
-    ) -> None:
-        super().__init__(max_retries, retry_initial_delay)
-        self.client = client
-
-    async def request(self, method: str, path: str, **kwargs: Any) -> Any:
-        attempt = 0
-        max_retries = 0 if method == "DELETE" else self.max_retries
-        call = _Call(self.client, method, path, kwargs)
-        while True:
-            try:
-                response = await self.client.send(call.request)
-            except (httpx.TransportError, httpx.DecodingError) as error:
-                call.lost(error, attempt, max_retries)
-                await asyncio.sleep(self.backoff(attempt))
-                attempt += 1
-                continue
-            wait = self.retry_after(response, attempt, max_retries, call)
-            if wait is None:
-                return call.finish(response)
-            await asyncio.sleep(wait)
-            attempt += 1
+                f"{self.id} is still running after {self.timeout:g} seconds. "
+                "Wait for it again with its id, or cancel it.",
+                code="wait_timeout",
+                status=0,
+                job_id=self.id,
+            )
+        return False

@@ -1,121 +1,262 @@
 from __future__ import annotations
 
-import os
-from typing import Any, AsyncIterator, Mapping
+import asyncio
+from itertools import count
+from pathlib import Path
+from typing import Any, List, Literal, Mapping, Optional, Union, overload
 
 import httpx
+from typing_extensions import Unpack
 
-from .generated.models import ParserName, ScrapeResponse
-from .generated.namespaces import AsyncSurface
-from .results import OnCheckpoint, async_checkpoint_results
-from .transport import DEFAULT_BASE_URL, AsyncTransport, camel_keys, default_headers, request_args
+from . import types as t
+from .errors import StophyError
+from .transport import (
+    BATCH,
+    BROWSERS,
+    CRAWL,
+    LOST,
+    MONITORS,
+    Call,
+    Wait,
+    at,
+    client_settings,
+    found_tools,
+    lost,
+    page_call,
+    parse_call,
+    pause_before_retry,
+    read,
+    tool_call,
+    usage_call,
+)
 
 
-class AsyncStophy(AsyncSurface):
-    """Calls the Stophy API with async methods that return dicts."""
+class AsyncStophy:
+    """The Stophy API, for async code. Each method returns the data itself, as a typed dict.
+
+    Options have the API's own names. reply_of(result) gives a call's cost_usd and request_id.
+    """
 
     def __init__(
         self,
-        api_key: str | None = None,
+        api_key: Optional[str] = None,
         *,
-        base_url: str | None = None,
-        headers: Mapping[str, str] | None = None,
-        timeout: float = 70.0,
+        base_url: Optional[str] = None,
+        timeout: float = 250.0,
         max_retries: int = 2,
-        retry_initial_delay: float = 0.5,
-        transport: httpx.AsyncBaseTransport | None = None,
+        transport: Optional[httpx.AsyncBaseTransport] = None,
     ) -> None:
-        resolved_key = (api_key or os.getenv("STOPHY_API_KEY", "")).strip()
-        resolved_url = base_url or os.getenv("STOPHY_BASE_URL") or DEFAULT_BASE_URL
-        self.client = httpx.AsyncClient(
-            base_url=resolved_url,
-            headers=default_headers(resolved_key, headers),
-            timeout=timeout,
-            transport=transport,
-        )
-        self._transport = AsyncTransport(
-            self.client,
-            max_retries=max_retries,
-            retry_initial_delay=retry_initial_delay,
-        )
-        super().__init__(self._request)
+        """Reads STOPHY_API_KEY and STOPHY_BASE_URL when they are not given.
 
-    async def _request(self, method: str, path: str, values: Mapping[str, Any]) -> Any:
-        url, kwargs = request_args(method, path, values)
-        return await self._transport.request(method, url, **kwargs)
-
-    async def endpoints(self) -> dict[str, Any]:
-        catalog = (await self._request("GET", "/openapi.json", {}))["x-stophy-catalog"]
-        return {"sources": catalog["sources"], "endpoints": catalog["endpoints"]}
-
-    async def parsers(self) -> dict[str, Any]:
-        catalog = (await self._request("GET", "/openapi.json", {}))["x-stophy-catalog"]
-        return {"success": True, "data": {"parsers": catalog["parsers"], "kinds": catalog["kinds"]}}
-
-    async def parsed(
-        self, parser: ParserName, url: str, *, idempotency_key: str | None = None, **options: Any
-    ) -> ScrapeResponse:
-        """Reads url with a parser listed in /openapi.json. The data is in data.json.
-
-        Options can be snake_case or camelCase: min_rating=4.5 or minRating=4.5.
+        timeout is in seconds, for each try.
         """
-        return await self.scrape(
-            url=url,
-            idempotency_key=idempotency_key,
-            formats=[{"type": "json", "parser": parser, "options": camel_keys(options)}]
-            if options
-            else [{"type": "json", "parser": parser}],
+        self._http = httpx.AsyncClient(
+            **client_settings(api_key, base_url, timeout), transport=transport
+        )
+        self._max_retries = max_retries
+
+    async def scrape(self, url: str, **options: Unpack[t.ScrapeOptions]) -> t.Page:
+        """Read one page. You get markdown unless you ask for other formats."""
+        return await self._send(
+            Call("POST", "/v1/scrape", {**options, "url": url}, acts="actions" in options)
         )
 
-    def crawl_results(
+    async def search(self, query: str, **options: Unpack[t.SearchOptions]) -> t.SearchResults:
+        """Search the web, news, images or site tools.
+
+        With scrape_options each result also has its page, in result["page"].
+        """
+        acts = "actions" in options.get("scrape_options", {})
+        return await self._send(Call("POST", "/v1/search", {**options, "query": query}, acts=acts))
+
+    async def find_tools(self, words: str) -> List[t.Tool]:
+        """Find site tools, like "youtube transcript". Free."""
+        return found_tools(await self.search(words, sources=["tools"]))
+
+    async def tool(
         self,
-        id: str,
+        provider: str,
+        capability: str,
+        /,
         *,
-        checkpoint: str | None = None,
-        poll_interval: float = 2.0,
-        timeout: float = 900.0,
-        on_checkpoint: OnCheckpoint | None = None,
-    ) -> AsyncIterator[Any]:
-        """Yields every finished page of a crawl as it arrives, until the job ends.
-
-        Pass the checkpoint you kept to resume. It reads one status page per pull and
-        raises StophyError with code resultsTimeout, and the checkpoint in details, at timeout.
-        """
-        return async_checkpoint_results(
-            lambda checkpoint: self.crawl.status(id=id, checkpoint=checkpoint),
-            checkpoint=checkpoint,
-            poll_interval=poll_interval,
-            timeout=timeout,
-            on_checkpoint=on_checkpoint,
+        max_age: Optional[int] = None,
+        zero_data_retention: bool = False,
+        **options: Any,
+    ) -> Any:
+        """Run a site tool: tool("youtube", "transcript", video="...")."""
+        return await self._send(
+            tool_call(provider, capability, options, max_age, zero_data_retention)
         )
 
-    def batch_scrape_results(
+    async def map(self, url: str, **options: Unpack[t.MapOptions]) -> t.SiteMap:
+        """List a site's links."""
+        return await self._send(Call("POST", "/v1/map", {**options, "url": url}))
+
+    async def parse(
+        self, source: Union[str, bytes, Path], **options: Unpack[t.ParseOptions]
+    ) -> t.ParsedFile:
+        """Turn a file into markdown. A str is a link, a Path is a file on this computer."""
+        return await self._send(parse_call(source, options))
+
+    @overload
+    async def crawl(
         self,
-        id: str,
+        url: str,
         *,
-        checkpoint: str | None = None,
-        poll_interval: float = 2.0,
-        timeout: float = 900.0,
-        on_checkpoint: OnCheckpoint | None = None,
-    ) -> AsyncIterator[Any]:
-        """Yields every finished page of a batch as it arrives, until the job ends.
+        zero_data_retention: Literal[True],
+        **options: Unpack[t.PrivateCrawlOptions],
+    ) -> t.PrivateCrawl: ...
+    @overload
+    async def crawl(
+        self, url: str, *, wait_timeout: float = 900.0, **options: Unpack[t.CrawlOptions]
+    ) -> t.Job: ...
+    async def crawl(self, url: str, *, wait_timeout: float = 900.0, **options: Any) -> Any:
+        """Read a site's pages, and wait until all are read.
 
-        Pass the checkpoint you kept to resume. It reads one status page per pull and
-        raises StophyError with code resultsTimeout, and the checkpoint in details, at timeout.
+        With zero_data_retention there is no job: the pages come in the same call.
         """
-        return async_checkpoint_results(
-            lambda checkpoint: self.batch.scrape.status(id=id, checkpoint=checkpoint),
-            checkpoint=checkpoint,
-            poll_interval=poll_interval,
-            timeout=timeout,
-            on_checkpoint=on_checkpoint,
-        )
+        started = await self._send(Call("POST", CRAWL, {**options, "url": url}))
+        if "id" not in started:
+            return started
+        return await self.wait_crawl(started["id"], wait_timeout=wait_timeout)
+
+    async def start_crawl(self, url: str, **options: Unpack[t.CrawlOptions]) -> t.StartedJob:
+        """Start a crawl and return at once with its id."""
+        return await self._send(Call("POST", CRAWL, {**options, "url": url}))
+
+    async def get_crawl(self, id: str, *, cursor: Optional[str] = None) -> t.Job:
+        """Read a crawl's progress and up to 100 of its pages."""
+        return await self._send(page_call(at(CRAWL, id), cursor))
+
+    async def wait_crawl(self, id: str, *, wait_timeout: float = 900.0) -> t.Job:
+        """Wait for a crawl that was started, and return it with all its pages."""
+        return await self._wait(Wait(CRAWL, id, wait_timeout))
+
+    async def cancel_crawl(self, id: str) -> t.CancelledJob:
+        """Stop a crawl. The pages already read stay, and so does their cost."""
+        return await self._send(Call("DELETE", at(CRAWL, id)))
+
+    async def batch_scrape(
+        self,
+        urls: List[str],
+        *,
+        wait_timeout: float = 900.0,
+        **options: Unpack[t.BatchScrapeOptions],
+    ) -> t.Job:
+        """Read a list of pages, and wait until all are read."""
+        started = await self.start_batch_scrape(urls, **options)
+        return await self.wait_batch_scrape(started["id"], wait_timeout=wait_timeout)
+
+    async def start_batch_scrape(
+        self, urls: List[str], **options: Unpack[t.BatchScrapeOptions]
+    ) -> t.StartedJob:
+        """Start a batch and return at once with its id."""
+        return await self._send(Call("POST", BATCH, {**options, "urls": urls}))
+
+    async def get_batch_scrape(self, id: str, *, cursor: Optional[str] = None) -> t.Job:
+        """Read a batch's progress and up to 100 of its pages."""
+        return await self._send(page_call(at(BATCH, id), cursor))
+
+    async def wait_batch_scrape(self, id: str, *, wait_timeout: float = 900.0) -> t.Job:
+        """Wait for a batch that was started, and return it with all its pages."""
+        return await self._wait(Wait(BATCH, id, wait_timeout))
+
+    async def cancel_batch_scrape(self, id: str) -> t.CancelledJob:
+        """Stop a batch. The pages already read stay, and so does their cost."""
+        return await self._send(Call("DELETE", at(BATCH, id)))
+
+    async def create_browser(self, **options: Unpack[t.BrowserOptions]) -> t.OpenBrowser:
+        """Open a browser. It costs money until stop_browser or its timeout."""
+        return await self._send(Call("POST", BROWSERS, options))
+
+    async def get_browser(self, id: str) -> t.Browser:
+        """Read a browser's status and cost."""
+        return await self._send(Call("GET", at(BROWSERS, id)))
+
+    async def list_browsers(self, *, cursor: Optional[str] = None) -> t.BrowserList:
+        """List your browsers, newest first."""
+        return await self._send(page_call(BROWSERS, cursor))
+
+    async def act(self, id: str, actions: Optional[List[t.BrowserAction]] = None) -> t.BrowserPage:
+        """Take steps in a browser, and get the page as text. No steps: just the page."""
+        call = Call("POST", f"{at(BROWSERS, id)}/act", {"actions": actions or []}, acts=True)
+        return await self._send(call)
+
+    async def stop_browser(self, id: str) -> t.Browser:
+        """Stop a browser. The answer has what it cost."""
+        return await self._send(Call("DELETE", at(BROWSERS, id)))
+
+    async def create_monitor(self, **options: Unpack[t.MonitorOptions]) -> t.Monitor:
+        """Watch a page, a tool or a search, and get a webhook when it changes."""
+        return await self._send(Call("POST", MONITORS, options))
+
+    async def get_monitor(self, id: str) -> t.Monitor:
+        """Read a monitor and its last answer."""
+        return await self._send(Call("GET", at(MONITORS, id)))
+
+    async def list_monitors(self, *, cursor: Optional[str] = None) -> t.MonitorList:
+        """List your monitors, newest first."""
+        return await self._send(page_call(MONITORS, cursor))
+
+    async def update_monitor(self, id: str, **changes: Unpack[t.MonitorChanges]) -> t.Monitor:
+        """Change, pause or restart a monitor."""
+        return await self._send(Call("PATCH", at(MONITORS, id), changes))
+
+    async def delete_monitor(self, id: str) -> t.DeletedMonitor:
+        """Delete a monitor."""
+        return await self._send(Call("DELETE", at(MONITORS, id)))
+
+    async def usage(
+        self,
+        *,
+        from_: Optional[str] = None,
+        to: Optional[str] = None,
+        by: Optional[t.UsageBy] = None,
+    ) -> t.Usage:
+        """Read your balance and what you spent. Dates look like 2026-01-31."""
+        return await self._send(usage_call(from_, to, by))
+
+    async def receipt(self, id: str) -> t.Receipt:
+        """Read what one call or job cost, by its request_id or job id."""
+        return await self._send(Call("GET", at("/v1/usage", id)))
+
+    async def request(
+        self, method: str, path: str, body: Optional[Mapping[str, Any]] = None
+    ) -> Any:
+        """Call an endpoint that has no method here, with the same key, retries and errors."""
+        return await self._send(Call(method, path, body))
 
     async def close(self) -> None:
-        await self.client.aclose()
+        """Close the connections."""
+        await self._http.aclose()
 
     async def __aenter__(self) -> AsyncStophy:
         return self
 
-    async def __aexit__(self, *exc: Any) -> None:
+    async def __aexit__(self, *exc: object) -> None:
         await self.close()
+
+    async def _send(self, call: Call) -> Any:
+        for tries in count():
+            try:
+                return await self._try(call)
+            except StophyError as error:
+                pause = pause_before_retry(call, error, tries, self._max_retries)
+            await asyncio.sleep(pause)
+
+    async def _try(self, call: Call) -> Any:
+        try:
+            response = await self._http.request(call.method, call.path, **call.sent_with())
+        except LOST as error:
+            raise lost(call, error) from error
+        return read(call, response)
+
+    async def _wait(self, wait: Wait) -> Any:
+        while True:
+            try:
+                page = await self._send(wait.call())
+            except StophyError as error:
+                raise wait.failed(error)
+            if wait.finished(page):
+                return page
+            await asyncio.sleep(wait.pause)

@@ -1,12 +1,7 @@
 from .client import Stophy
 from .client_async import AsyncStophy
 from .errors import StophyError
-from .generated.models import ParserName
+from .transport import reply_of
 
-__all__ = [
-    "AsyncStophy",
-    "ParserName",
-    "Stophy",
-    "StophyError",
-]
-__version__ = "1.5.1"
+__all__ = ["AsyncStophy", "Stophy", "StophyError", "reply_of"]
+__version__ = "2.0.0"
