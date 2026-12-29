@@ -1,35 +1,52 @@
-import type { _Error } from "./generated/types.gen";
-import type { JsonValue } from "./json";
+export type StophyErrorCode =
+  | "invalid_input"
+  | "unauthorized"
+  | "insufficient_balance"
+  | "forbidden"
+  | "sso_required"
+  | "not_found"
+  | "method_not_allowed"
+  | "conflict"
+  | "payload_too_large"
+  | "blocked"
+  | "unsupported_content"
+  | "page_too_large"
+  | "site_not_found"
+  | "rate_limited"
+  | "internal"
+  | "upstream_unavailable"
+  | "timeout"
+  | "charge_unresolved"
+  | "connection_failed"
+  | "no_reply"
+  | "wait_timeout";
 
-export type StophyErrorCode = _Error["code"];
+export interface StophyErrorFields {
+  code: StophyErrorCode;
+  status: number;
+  request_id?: string;
+  param?: string;
+  retry_after?: number;
+  job_id?: string;
+  cause?: Error;
+}
 
 export class StophyError extends Error {
-  readonly code?: string;
-  readonly retryable: boolean;
-  readonly retryAfterSeconds?: number;
+  readonly code: StophyErrorCode;
   readonly status: number;
-  readonly requestId?: string;
-  readonly details: Record<string, JsonValue>;
-  declare readonly outcomeUnknown?: true;
+  readonly request_id?: string;
+  readonly param?: string;
+  readonly retry_after?: number;
+  readonly job_id?: string;
 
-  constructor(
-    message: string,
-    options: {
-      status: number;
-      code?: string;
-      retryable: boolean;
-      retryAfterSeconds?: number;
-      requestId?: string;
-      details?: Record<string, JsonValue>;
-    },
-  ) {
-    super(message);
+  constructor(message: string, fields: StophyErrorFields) {
+    super(message, { cause: fields.cause });
     this.name = "StophyError";
-    this.status = options.status;
-    this.code = options.code;
-    this.retryable = options.retryable;
-    this.retryAfterSeconds = options.retryAfterSeconds;
-    this.requestId = options.requestId;
-    this.details = options.details ?? {};
+    this.code = fields.code;
+    this.status = fields.status;
+    this.request_id = fields.request_id;
+    this.param = fields.param;
+    this.retry_after = fields.retry_after;
+    this.job_id = fields.job_id;
   }
 }

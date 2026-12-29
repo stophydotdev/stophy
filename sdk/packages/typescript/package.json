@@ -39,18 +39,17 @@
     }
   },
   "scripts": {
-    "generate": "openapi-ts && bun ../../scripts/gen-surface.ts",
     "build": "tsup",
     "test": "bun test ../../test/typescript",
     "check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.tests.json",
-    "prepublishOnly": "bun run generate && bun run build"
+    "prepublishOnly": "bun run build"
   },
   "devDependencies": {
-    "@hey-api/client-fetch": "^0.10.2",
-    "@hey-api/openapi-ts": "^0.64.0",
     "@types/bun": "^1.1.14",
-    "prettier": "2.8.8",
     "tsup": "^8.3.5",
     "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20.3"
   }
 }
