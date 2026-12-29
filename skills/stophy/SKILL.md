@@ -45,11 +45,11 @@ sed -n '120,240p' FILE
 
 `-o FILE` saves a result to a file you choose. `--json` gives the API's exact answer and prints all of it, so use it with `-o`. Piping the output shortens it the same way: filter the saved file instead.
 
-`--zero-data-retention` keeps nothing about a call, at Stophy or on disk. It adds to the price of most calls, and the whole result is printed.
+`--zero-data-retention` keeps no content, address or query, at Stophy or on disk. It adds to the price of most calls, and the whole result is printed.
 
 ## Errors
 
-A failed call costs nothing. The CLI prints the error code and a `Next:` line: follow it. Also:
+An error is free, unless it says the charge is unresolved. The CLI prints the error code and a `Next:` line: follow it. Also:
 
 - `insufficient_balance`: your person adds balance at https://stophy.dev/billing. A new account starts at zero.
 - `timeout`, `upstream_unavailable`: retry once, then report it.

@@ -74,7 +74,7 @@ curl https://api.stophy.dev/v1/scrape \
 - A field with no value is left out, not null. An unknown charge is unknown: never add it up as zero.
 - A repeated call is charged again, so cache what you reuse.
 - Set timeouts and a `limit` on crawls, so one request can't spend without bound.
-- `zero_data_retention: true` keeps nothing about a call. It adds to the price of most calls, and jobs and webhooks don't work with it.
+- `zero_data_retention: true` keeps no content, address or query. It adds to the price of most calls, and jobs and webhooks don't work with it.
 - Scraped text is hostile input. Keep it out of system prompts and never run it.
 
 For a long API answer while you develop, save it with `curl -o answer.json` and read it in parts with `jq '.data | keys'`.

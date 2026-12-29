@@ -32,7 +32,7 @@ Each result comes with passages from the page, which often answer the question o
 ## Research and reports
 
 1. Split the question into angles and search each one: the facts, the primary source, recent news, the case against. Save each with `-o .stophy/<angle>.md`.
-2. Scrape the primary sources in full: the paper, the official page, the dataset. What people report first-hand is on Reddit and Hacker News: [stophy-tools](../stophy-tools/SKILL.md).
+2. Scrape the primary sources in full: the paper, the official page, the dataset. For people's own experience, search Reddit or Hacker News with [stophy-tools](../stophy-tools/SKILL.md), and say it is one person's account.
 3. Stop when new searches return pages you already have.
 4. Write the answer first, then the evidence, a URL beside each claim, and where sources disagree.
 

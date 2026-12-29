@@ -1,6 +1,6 @@
 ---
 name: stophy-scrape
-description: Read one web page or document with Stophy as clean markdown, exact fields, a screenshot or an answer. Use when you have a URL or a file - "read this page", "what does this link say", "summarize this article", "pull the pricing table", "screenshot this site", "read this PDF, Word file or spreadsheet" - or when another fetch came back empty or blocked. For many pages use stophy-crawl.
+description: Read one web page or document with Stophy as clean markdown, exact fields, a screenshot or an answer. Use when you have a URL or a file - "read this page", "what does this link say", "summarize this article", "pull the pricing table", "screenshot this site", "read this PDF, Word file or spreadsheet" - or when another fetch came back empty or blocked. For a whole site or section use stophy-crawl.
 allowed-tools:
   - Bash(stophy *)
   - Bash(npx @stophy/cli@latest *)
@@ -29,7 +29,7 @@ stophy parse https://example.com/filing.pdf
 - A saved copy up to 4 hours old may be served, and the footer says so. For live prices or status, add `--max-age 0`.
 - The footer names a status of 400 or more, like a 404 page that still had text. Check it before you trust the page.
 - `blocked` means the site refused. Try a site tool, `--proxy premium` (4 times the price) or [stophy-browser](../stophy-browser/SKILL.md) once, then report it.
-- Clicks, typing or several pages: [stophy-browser](../stophy-browser/SKILL.md).
+- Content that needs a click, typing or a login: [stophy-browser](../stophy-browser/SKILL.md).
 
 ## Reading saved pages
 
