@@ -11,7 +11,9 @@ const job = z
     permissions,
     environment: z.string().optional(),
     needs: z.union([z.string(), z.array(z.string())]).optional(),
-    steps: z.array(z.object({ uses: z.string().default(""), run: z.string().default("") })),
+    steps: z
+      .array(z.object({ uses: z.string().default(""), run: z.string().default("") }))
+      .default([]),
   })
   .transform(({ permissions: granted, environment, needs, steps }) => ({
     writesIdentity: granted?.["id-token"] === "write",
@@ -47,6 +49,7 @@ const BUILDS = /\b(install|build|bun|bunx|uv|pip|pnpm|yarn|npx|make|cargo)\b/;
 test("only publisher jobs hold the publishing identity", () => {
   expect(publishers.map(({ file, name }) => `${file}:${name}`).sort()).toEqual([
     "publish.yml:publish-ai-sdk-npm",
+    "publish.yml:publish-cli-npm",
     "publish.yml:publish-sdk-npm",
     "publish.yml:publish-sdk-python",
     "pypi.yml:publish-langchain-stophy",

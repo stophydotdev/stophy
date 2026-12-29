@@ -232,11 +232,11 @@ main() {
   echo ""
   echo "  Binary  ${install_dir}/stophy"
   echo ""
-  echo "Next, run this. It needs no key."
-  echo "  stophy search \"latest bun release\""
+  echo "Next, sign in and search."
+  echo "  stophy login"
+  echo "  stophy search latest bun release"
   echo ""
-  echo "  stophy --help           list every command"
-  echo "  stophy login --browser  get a key for the rest"
+  echo "  stophy --help  list every command"
   echo ""
 }
 
