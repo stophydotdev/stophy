@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { problems, versionIn } from "./check-version-bump";
+import { isBurned, problems, versionIn } from "./check-version-bump";
 
 const same = { base: "1.0.9", head: "1.0.9" };
 
@@ -26,4 +26,15 @@ test("the plugin manifests share one version", () => {
 test("versionIn reads JSON and TOML", () => {
   expect(versionIn('{\n  "version": "1.0.9",\n}')).toBe("1.0.9");
   expect(versionIn('[project]\nname = "stophy"\nversion = "1.2.2"\n')).toBe("1.2.2");
+});
+
+test("a version npm removed can't be published again", () => {
+  const registry = {
+    time: { "1.5.0": "2026-11-25", "2.0.0": "2026-08-01" },
+    versions: { "1.5.0": {} },
+  };
+  expect(["1.5.0", "2.0.0", "4.0.0"].filter((version) => isBurned(version, registry))).toEqual([
+    "2.0.0",
+  ]);
+  expect(isBurned("2.0.0", {})).toBe(false);
 });

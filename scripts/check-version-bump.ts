@@ -27,6 +27,13 @@ export const MANIFESTS = [
 
 export const versionIn = (text: string) => /^\s*"?version"?\s*[:=]\s*"([^"]+)"/mu.exec(text)?.[1];
 
+export const NPM_PACKAGES = ["sdk/packages/typescript", "sdk/packages/ai-sdk", "cli"];
+
+export const isBurned = (
+  version: string,
+  { time = {}, versions = {} }: { time?: object; versions?: object },
+) => Object.hasOwn(time, version) && !Object.hasOwn(versions, version);
+
 export const problems = (
   changed: readonly string[],
   versions: (file: string) => { base: string | undefined; head: string | undefined },
@@ -58,6 +65,13 @@ if (import.meta.main) {
     changed,
     (file) => cache.get(file) ?? { base: undefined, head: undefined },
   );
+  for (const folder of process.env.CI ? NPM_PACKAGES : []) {
+    const { name, version } = await Bun.file(`${folder}/package.json`).json();
+    const registry = await fetch(`https://registry.npmjs.org/${encodeURIComponent(name)}`);
+    if (isBurned(version, await registry.json())) {
+      found.push(`${name} ${version} was removed from npm, so it can never be published again.`);
+    }
+  }
   for (const line of found) console.error(line);
   if (found.length > 0) process.exit(1);
 }
