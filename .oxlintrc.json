@@ -18,21 +18,21 @@
     ".pi/**",
     ".roo/**",
     ".windsurf/**",
-    "tools/oxlint/**",
+    "scripts/oxlint/**",
     "**/dist/**"
   ],
   "jsPlugins": [
     {
       "name": "anti-slop",
-      "specifier": "./tools/oxlint/anti-slop/index.ts"
+      "specifier": "./scripts/oxlint/anti-slop/index.ts"
     },
     {
       "name": "comments",
-      "specifier": "./tools/oxlint/comments/index.ts"
+      "specifier": "./scripts/oxlint/comments/index.ts"
     },
     {
       "name": "stophy",
-      "specifier": "./tools/oxlint/stophy/index.ts"
+      "specifier": "./scripts/oxlint/stophy/index.ts"
     }
   ],
   "overrides": [

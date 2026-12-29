@@ -13,8 +13,8 @@ export const SHIPPED: readonly Shipped[] = [
     why: "Claude Code caches the plugin by version, so users keep the old skills.",
   },
   {
-    files: /^sdk\/packages\/python\/(README\.md|pyproject\.toml)$/u,
-    versionFile: "sdk/packages/python/pyproject.toml",
+    files: /^sdk\/python\/(README\.md|pyproject\.toml)$/u,
+    versionFile: "sdk/python/pyproject.toml",
     why: "PyPI shows the README and summary of the last published version.",
   },
 ];
@@ -27,7 +27,7 @@ export const MANIFESTS = [
 
 export const versionIn = (text: string) => /^\s*"?version"?\s*[:=]\s*"([^"]+)"/mu.exec(text)?.[1];
 
-export const NPM_PACKAGES = ["sdk/packages/typescript", "sdk/packages/ai-sdk", "cli"];
+export const NPM_PACKAGES = ["sdk/typescript", "sdk/ai-sdk", "cli"];
 
 export const isBurned = (
   version: string,

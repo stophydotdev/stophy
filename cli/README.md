@@ -58,5 +58,9 @@ The page text shows a number for everything you can click or fill in. Steps use 
 ## Build from source
 
 ```sh
-cargo install --locked --path crates/stophy-cli
+cargo install --locked --path cli
 ```
+
+## Docs
+
+[The CLI guide](https://docs.stophy.dev/install-cli) and [prices](https://docs.stophy.dev/pricing).

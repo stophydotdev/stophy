@@ -28,7 +28,9 @@ jobs:
           filters: |
             nonrust:
               - '**'
-              - '!crates/**'
+              - '!cli/src/**'
+              - '!cli/tests/**'
+              - '!cli/Cargo.toml'
               - '!Cargo.toml'
               - '!Cargo.lock'
               - '!**/*.md'
@@ -38,18 +40,16 @@ jobs:
               - '!LICENSE'
             dependencies:
               - '**/requirements*.txt'
-              - 'sdk/packages/python/README.md'
-              - 'sdk/packages/langchain/README.md'
+              - 'sdk/python/README.md'
+              - 'sdk/langchain/README.md'
             cli_inputs:
               - 'cli/README.md'
               - 'cli/LICENSE'
             rust:
-              - 'crates/**'
               - 'cli/**'
               - '.cargo/**'
               - 'Cargo.toml'
               - 'Cargo.lock'
-              - 'sdk/test/typescript/windows-installer.ps1'
               - '.github/workflows/ci.yml'
               - '.github/workflows/cli.yml'
               - '!**/*.md'
@@ -84,15 +84,15 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: sdk
+        working-directory: sdk/typescript
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - run: bun install --frozen-lockfile
         working-directory: .
-      - run: bun run type-check
-      - run: bun run build:ts
-      - run: bun run test:ts
+      - run: bun run check-types
+      - run: bun run build
+      - run: bun run test
 
   ai-sdk:
     needs: changes
@@ -101,14 +101,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: sdk/packages/ai-sdk
+        working-directory: sdk/ai-sdk
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - run: bun install --frozen-lockfile
         working-directory: .
       - run: bun run build
-        working-directory: sdk/packages/typescript
+        working-directory: sdk/typescript
       - run: bun run check-types
       - run: bun run test
       - run: bun run build
@@ -120,17 +120,17 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: sdk
+        working-directory: sdk/python
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: true
-      - run: uv sync --locked --project packages/python --dev
-      - run: uv run --project packages/python ruff check packages/python/src test/python && uv run --project packages/python ruff format --check packages/python/src test/python
-      - run: uv run --directory packages/python pyright
-      - run: uv build --project packages/python
-      - run: uv --project packages/python run pytest
+      - run: uv sync --locked
+      - run: uv run ruff check src tests && uv run ruff format --check src tests
+      - run: uv run pyright
+      - run: uv build
+      - run: uv run pytest
 
   langchain:
     needs: changes
@@ -139,7 +139,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: sdk/packages/langchain
+        working-directory: sdk/langchain
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
