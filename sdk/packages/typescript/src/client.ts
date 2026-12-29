@@ -76,13 +76,13 @@ export class Stophy {
   scrape(url: string, options?: ScrapeOptions, call?: CallOptions): Promise<Page> {
     const body = JSON.stringify({ ...options, url });
     const once = options?.actions !== undefined;
-    return this.#send({ method: "POST", path: "/v1/scrape", body, once, ...call });
+    return this.#send({ method: "POST", path: "/v1/scrape", body, once, signal: call?.signal });
   }
 
   search(query: string, options?: SearchOptions, call?: CallOptions): Promise<SearchResults> {
     const body = JSON.stringify({ ...options, query });
     const once = options?.scrape_options?.actions !== undefined;
-    return this.#send({ method: "POST", path: "/v1/search", body, once, ...call });
+    return this.#send({ method: "POST", path: "/v1/search", body, once, signal: call?.signal });
   }
 
   async findTools(words: string, call?: CallOptions): Promise<Tool[]> {
@@ -111,7 +111,7 @@ export class Stophy {
     const body = new FormData();
     body.append("file", source);
     body.append("options", JSON.stringify(options ?? {}));
-    return this.#send({ method: "POST", path: "/v1/parse", body, ...call });
+    return this.#send({ method: "POST", path: "/v1/parse", body, signal: call?.signal });
   }
 
   crawl(url: string, options: PrivateCrawlOptions, wait?: WaitOptions): Promise<PrivateCrawl>;
@@ -190,7 +190,7 @@ export class Stophy {
       path: `${at(BROWSERS, id)}/act`,
       body,
       once: true,
-      ...call,
+      signal: call?.signal,
     });
   }
 
@@ -234,16 +234,17 @@ export class Stophy {
   ): Promise<Data> {
     const spelled = METHODS.find((name) => name === method.toUpperCase());
     if (spelled === undefined) throw new TypeError(`The method is one of ${METHODS.join(", ")}.`);
-    return this.#call(spelled, path, body, { ...call, once: spelled !== "GET" });
+    return this.#call(spelled, path, body, call, spelled !== "GET");
   }
 
   #call<Data extends object, Body extends object = object>(
     method: Method,
     path: string,
     body?: Body,
-    call?: CallOptions & { once?: boolean },
+    call?: CallOptions,
+    once?: boolean,
   ): Promise<Data> {
-    const request: Request = { method, path, ...call };
+    const request: Request = { method, path, once, signal: call?.signal };
     if (body !== undefined) request.body = JSON.stringify(body);
     return this.#send(request);
   }
@@ -276,6 +277,7 @@ export class Stophy {
     let cursor: string | undefined;
     for (let pause = 1_000; ;) {
       const page = await this.#get<Job>(path, { cursor }, { signal });
+      signal.throwIfAborted();
       const { next_cursor, ...job } = page;
       items.push(...page.items);
       cursor = next_cursor ?? cursor;

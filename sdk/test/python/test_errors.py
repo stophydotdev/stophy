@@ -1,14 +1,17 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import threading
 import time
 from typing import Any
 
+import httpx
 import pytest
 from conftest import FakeApi, Serve, failure, ok
 
 from stophy import AsyncStophy, Stophy, StophyError
+from stophy.transport import Wait
 
 ENTER = [{"type": "press", "key": "Enter"}]
 
@@ -233,6 +236,47 @@ def test_a_wait_ends_on_time_whatever_the_api_does(serve: Serve, ask, answer) ->
         ask(serve(answer), "wait_crawl", "crawl_1", wait_timeout=0.3)
     assert (caught.value.code, caught.value.job_id) == ("wait_timeout", "crawl_1")
     assert time.monotonic() - started < 2
+
+
+def test_a_sync_wait_keeps_one_deadline_from_start_to_success(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = [0.0]
+    monkeypatch.setattr(time, "monotonic", lambda: clock[0])
+    body = json.dumps(job("completed")["body"]).encode()
+
+    def wait_for(seconds_to_headers: float, chunks: list[bytes]) -> float:
+        def stream():
+            for chunk in chunks:
+                clock[0] += 0.5
+                yield chunk
+
+        def answer(_request: httpx.Request) -> httpx.Response:
+            clock[0] += seconds_to_headers
+            return httpx.Response(200, content=stream())
+
+        clock[0] = 0.0
+        stophy = Stophy(
+            "st_test", base_url="http://test", transport=httpx.MockTransport(answer)
+        )
+        with pytest.raises(StophyError) as caught:
+            stophy.wait_crawl("crawl_1", wait_timeout=5)
+        assert (caught.value.code, caught.value.job_id) == ("wait_timeout", "crawl_1")
+        return clock[0]
+
+    assert wait_for(10, [body]) == 10.5
+    assert wait_for(4, [b" "] * 20 + [body]) <= 6
+
+
+def test_a_success_after_the_deadline_is_not_a_success(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = [0.0]
+    monkeypatch.setattr(time, "monotonic", lambda: clock[0])
+    wait = Wait("/v1/crawl", "crawl_1", 5)
+    clock[0] = 6.0
+    with pytest.raises(StophyError, match="ran out"):
+        wait.finished({"id": "crawl_1", "status": "completed", "items": []})
 
 
 def test_a_private_crawl_answers_in_the_same_call(serve: Serve, ask) -> None:

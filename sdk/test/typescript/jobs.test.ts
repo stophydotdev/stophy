@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { replyOf, StophyError } from "../../packages/typescript/src/index";
+import { replyOf, Stophy, StophyError } from "../../packages/typescript/src/index";
 import { fakeApi, failure, ok } from "./fake-api";
 
 const started = ok({ id: "crawl_1", status: "queued" }, { cost_usd: 0 });
@@ -58,6 +58,22 @@ test("a wait ends on time while a check hangs, is retried, or reads the last pag
   expect(limited.stophy.waitCrawl("crawl_1", { waitTimeoutMs })).rejects.toMatchObject(late);
   using endless = await fakeApi([more]);
   expect(endless.stophy.waitCrawl("crawl_1", { waitTimeoutMs })).rejects.toMatchObject(late);
+});
+
+test("a wait that ran out is never a success, even if the answer still comes", async () => {
+  const stophy = new Stophy({
+    fetch: async (_url, { signal }) => {
+      await new Promise((resolve) => {
+        signal?.addEventListener("abort", resolve);
+      });
+      const data = { id: "crawl_1", status: "completed", items: [] };
+      return Response.json({ success: true, data, request_id: "req_1" });
+    },
+  });
+  expect(stophy.waitCrawl("crawl_1", { waitTimeoutMs: 20 })).rejects.toMatchObject({
+    code: "wait_timeout",
+    job_id: "crawl_1",
+  });
 });
 
 test("a check that fails for good keeps the job's id", async () => {

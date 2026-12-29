@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from itertools import count
 from pathlib import Path
 from typing import Any, List, Literal, Mapping, Optional, Union, overload
@@ -249,10 +250,10 @@ class AsyncStophy:
             await asyncio.sleep(pause)
 
     async def _try(self, call: Call) -> Any:
-        seconds = call.seconds(self._timeout)
-        request = built(self._http, call, seconds)
+        ends = call.ends(self._timeout)
+        request = built(self._http, call, ends)
         try:
-            response = await asyncio.wait_for(self._http.send(request), seconds)
+            response = await asyncio.wait_for(self._http.send(request), ends - time.monotonic())
         except (asyncio.TimeoutError, *LOST) as error:
             raise lost(call, error) from error
         return read(call, response, response.content)

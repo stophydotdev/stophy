@@ -22,6 +22,19 @@ test("a webhook signed by Stophy gives its event", async () => {
   expect((await readWebhook(BODY, twoSignatures, SECRET)).event_id).toBe("evt_1");
 });
 
+test("a webhook the live API sent is read", async () => {
+  setSystemTime(1_798_519_413_764);
+  const body =
+    '{"data":[],"event_id":"evt_34b114ea1ac548df926d0f4a84b56cfc","id":"crawl__3fwWXuwU835ntUd","kind":"crawl","metadata":null,"type":"job.started"}';
+  const signature =
+    "t=1798519413,v1=69b7bd40ed9b52bcc3823326ccd68fdd988b4ce892c6e1486ae8ebedb6fbe55b";
+  expect(await readWebhook(body, signature, SECRET)).toMatchObject({
+    type: "job.started",
+    id: "crawl__3fwWXuwU835ntUd",
+    kind: "crawl",
+  });
+});
+
 test("anything else is refused", async () => {
   const invalid = { code: "invalid_signature" };
   const bad = [

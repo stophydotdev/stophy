@@ -51,6 +51,18 @@ def test_anything_else_is_refused(body, signature, secret) -> None:
     assert caught.value.code == "invalid_signature"
 
 
+def test_a_webhook_the_live_api_sent_is_read(now) -> None:
+    now(1_798_519_413)
+    body = (
+        '{"data":[],"event_id":"evt_34b114ea1ac548df926d0f4a84b56cfc","id":"crawl__3fwWXuwU835ntUd",'
+        '"kind":"crawl","metadata":null,"type":"job.started"}'
+    )
+    signature = "t=1798519413,v1=69b7bd40ed9b52bcc3823326ccd68fdd988b4ce892c6e1486ae8ebedb6fbe55b"
+    event = read_webhook(body, signature, SECRET)
+    assert event["type"] == "job.started"
+    assert event["id"] == "crawl__3fwWXuwU835ntUd"
+
+
 def test_a_missing_secret_is_never_accepted() -> None:
     with pytest.raises(ValueError):
         read_webhook(BODY, SIGNATURE, "")

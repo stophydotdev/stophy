@@ -72,6 +72,35 @@ test("request sends a write once, however its method is spelled", async () => {
   expect(api.calls()).toEqual(["POST /v1/scrape", "DELETE /v1/profiles/p"]);
 });
 
+test("only the signal is read from a call's options", async () => {
+  using api = await fakeApi([failure(502, "upstream_unavailable", now)]);
+  const { signal } = new AbortController();
+  const call = { signal, once: false, method: "GET", path: "/v1/usage" };
+  const always = { signal, once: true };
+  await errorOf(api.stophy.act("br", [{ type: "press", key: "Enter" }], call));
+  await errorOf(
+    api.stophy.scrape("https://a.com", { actions: [{ type: "press", key: "Enter" }] }, call),
+  );
+  await errorOf(
+    api.stophy.search(
+      "a",
+      { scrape_options: { actions: [{ type: "press", key: "Enter" }] } },
+      call,
+    ),
+  );
+  await errorOf(api.stophy.request("DELETE", "/v1/profiles/p", undefined, call));
+  await errorOf(api.stophy.stopBrowser("br", always));
+  expect(api.calls()).toEqual([
+    "POST /v1/browsers/br/act",
+    "POST /v1/scrape",
+    "POST /v1/search",
+    "DELETE /v1/profiles/p",
+    "DELETE /v1/browsers/br",
+    "DELETE /v1/browsers/br",
+    "DELETE /v1/browsers/br",
+  ]);
+});
+
 test("request never sends the key to another host", async () => {
   using api = await fakeApi([
     { status: 307, body: "", headers: { location: "http://127.0.0.2:1/x" } },

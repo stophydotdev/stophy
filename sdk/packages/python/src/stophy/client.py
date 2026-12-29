@@ -247,11 +247,11 @@ class Stophy:
             time.sleep(pause)
 
     def _try(self, call: Call) -> Any:
-        seconds = call.seconds(self._timeout)
-        request = built(self._http, call, seconds)
+        ends = call.ends(self._timeout)
+        request = built(self._http, call, ends)
         try:
             with closing(self._http.send(request, stream=True)) as response:
-                return read(call, response, within(seconds, response))
+                return read(call, response, within(ends, response))
         except LOST as error:
             raise lost(call, error) from error
 

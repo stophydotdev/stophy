@@ -63,8 +63,8 @@ class Call:
             return {"json": self.body}
         return {"params": self.query} if self.query else {}
 
-    def seconds(self, timeout: float) -> float:
-        return max(min(timeout, self.deadline - time.monotonic()), 0.001)
+    def ends(self, timeout: float) -> float:
+        return min(time.monotonic() + timeout, self.deadline)
 
     def warned(self, message: str) -> str:
         return f"{message} {MAY_HAVE_RUN}" if self.method == "POST" else message
@@ -101,9 +101,8 @@ def raw_call(method: str, path: str, body: Optional[Mapping[str, Any]]) -> Call:
     return Call(method, path, body, once=method != "GET")
 
 
-def built(
-    http: Union[httpx.Client, httpx.AsyncClient], call: Call, seconds: float
-) -> httpx.Request:
+def built(http: Union[httpx.Client, httpx.AsyncClient], call: Call, ends: float) -> httpx.Request:
+    seconds = max(ends - time.monotonic(), 0.001)
     timeout = httpx.Timeout(seconds, connect=min(seconds, 10.0))
     request = http.build_request(call.method, call.path, timeout=timeout, **call.sent_with())
     if not re.match("/(?!/)", call.path) or _origin(request.url) != _origin(http.base_url):
@@ -115,8 +114,7 @@ def _origin(url: httpx.URL) -> tuple[str, str, Optional[int]]:
     return url.scheme, url.host, url.port
 
 
-def within(seconds: float, response: httpx.Response) -> bytes:
-    ends = time.monotonic() + seconds
+def within(ends: float, response: httpx.Response) -> bytes:
     chunks: List[bytes] = []
     for chunk in response.iter_bytes():
         chunks.append(chunk)
@@ -258,6 +256,8 @@ class Wait:
         )
 
     def finished(self, page: Job) -> bool:
+        if time.monotonic() > self.deadline:
+            raise self.over()
         self.items.extend(page["items"])
         self.cursor = page.get("next_cursor", self.cursor)
         if page["status"] not in ("queued", "running"):
