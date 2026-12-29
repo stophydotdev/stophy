@@ -51,7 +51,7 @@ sed -n '120,240p' FILE
 
 An error is free, unless it says the charge is unresolved. The CLI prints the error code and a `Next:` line: follow it. Also:
 
-- `insufficient_balance`: the user adds balance at https://stophy.dev/billing. A new account starts at zero.
+- `insufficient_balance`: the user adds balance at https://stophy.dev/billing. A new account starts with $2, once per verified email.
 - `timeout`, `upstream_unavailable`: retry once, then report it.
 - `blocked`, `unsupported_content`, `page_too_large`: this page can't be read this way. Try a site tool, a browser or another source.
 - `charge_unresolved`, or "the answer never arrived": the call may have charged. Run `stophy usage` before sending it again, and tell the user.
