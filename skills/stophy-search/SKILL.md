@@ -19,7 +19,7 @@ stophy search "bun sqlite" --include-domains bun.com --limit 3
 stophy search "heat pump efficiency cold climate" --limit 5 --read
 ```
 
-Each result has a title, a URL and a short description. To answer from a page, `stophy scrape` the best results. `--read` adds the full text of every result, and each page it reads is charged.
+Each result has a title, a URL and a description: one or two sentences, or a longer part of the page when Stophy already has a copy. To answer from a page, `stophy scrape` the best results. `--read` adds the full text of every result, and each page it reads is charged.
 
 ## Searching well
 
