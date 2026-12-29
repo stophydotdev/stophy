@@ -115,7 +115,7 @@ Send `scrape_options` to get each page's full content in the same call. It takes
 }
 ```
 
-The content is in `page` on each result, like `data.web[0].page.markdown`. You pay the [page price](/pricing#pages) for each one, so this search cost $0.002: one for the search and one for the page.
+This finds 2 results and reads the first one. Its text is in `data.web[0].page.markdown`. A result that wasn't read, or couldn't be, has no `page`. The call cost $0.002: $0.001 for the search and $0.001 for [the page](/pricing#pages).
 
 `headers`, `actions` with a screenshot, and the `screenshot` and `branding` formats don't work here. The proxy is `standard` unless you choose another.
 

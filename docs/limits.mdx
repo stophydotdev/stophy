@@ -36,13 +36,13 @@ The API answers `429` with the code `rate_limited`, and it is free. Wait the num
 
 | Call | Time | Size |
 | --- | --- | --- |
-| [Scrape](/scrape) | 30 seconds, or `timeout` up to 120 | 50 MB a page |
+| [Scrape](/scrape) | 30 seconds, or `timeout` up to 120,000 ms | 50 MB a page |
 | [Site tools](/site-tools) | 30 seconds | |
-| [Search](/search) | 60 seconds, or `timeout` from 3 | 100 results a source |
+| [Search](/search) | 60 seconds, or a shorter `timeout` from 3,000 ms | 100 results a source |
 | [Map](/map) | | 100,000 links |
 | [Crawl and batch](/crawl) | 23 hours | 1,000 pages |
 | [Parse](/parse) | 210 seconds | 50 MB a file |
-| [Browsers](/browsers) | 15 minutes, or `timeout` up to 4 hours | 1 GB of direct traffic |
+| [Browsers](/browsers) | 15 minutes, or `timeout` up to 14,400,000 ms (4 hours) | 1 GB of direct traffic |
 | [Monitors](/monitors) | | 1,000 monitors |
 
 A JSON body can be up to 1 MB. Set your HTTP client's timeout to at least 220 seconds, so it doesn't give up before the API answers.

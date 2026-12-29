@@ -12,10 +12,10 @@ icon: "rocket"
 read -rs STOPHY_API_KEY && export STOPHY_API_KEY
 ```
 
-Paste the key and press Enter. Calls spend your balance, so check that you have some on the [billing page](https://stophy.dev/billing).
+Paste the key and press Enter. A new account starts with $2 of free balance, once for each verified email. The [billing page](https://stophy.dev/billing) shows what you have.
 </Step>
 <Step title="Install a client">
-curl needs nothing. For the others, install one:
+If you use curl, skip this step. Otherwise install one:
 
 <CodeGroup>
 ```bash TypeScript
@@ -28,6 +28,8 @@ pip install stophy
 npm install -g @stophy/cli
 ```
 </CodeGroup>
+
+Save the TypeScript examples in `example.mjs` and run `node example.mjs`, with Node 20.3 or newer. Save the Python ones in `example.py` and run `python example.py`, with Python 3.9 or newer.
 </Step>
 <Step title="Read a page">
 <CodeGroup>
@@ -67,6 +69,8 @@ A number of domains such as `example.com` and `example.org` are maintained for d
 curl prints the whole answer, with the text in `data.markdown` and the price in `cost_usd`.
 </Step>
 <Step title="Search the web">
+In TypeScript and Python, add this to the same file.
+
 <CodeGroup>
 ```bash curl
 curl https://api.stophy.dev/v1/search \

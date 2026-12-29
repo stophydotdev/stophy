@@ -6,7 +6,7 @@ icon: "window-maximize"
 
 A browser is a Chromium in the cloud that your code or agent controls. Use one for work that takes several steps, like a login or a form. To read one page, [Scrape](/scrape) costs less.
 
-The SDK examples open a browser, take a step and stop it. The curl and CLI examples only open one, and the next sections show the rest.
+The SDK and CLI examples open a browser, take a step and stop it. The curl example only opens one, and the next sections show the rest. You pay until it stops.
 
 <CodeGroup>
 ```bash curl
@@ -40,6 +40,8 @@ finally:
 ```
 ```bash CLI
 stophy browser open https://example.com
+stophy browser act br_ID "scroll down"
+stophy browser close br_ID
 ```
 </CodeGroup>
 
@@ -55,9 +57,9 @@ stophy browser open https://example.com
     "proxy_bytes": 0,
     "direct_bytes": 0,
     "total_cost_usd": 0,
-    "cdp_url": "wss://api.stophy.dev/v1/browsers/br_YrVfk8-ZcWfe6tfs/cdp?token=TOKEN",
-    "live_url": "https://api.stophy.dev/v1/browsers/br_YrVfk8-ZcWfe6tfs/live?token=TOKEN",
-    "takeover_url": "https://api.stophy.dev/v1/browsers/br_YrVfk8-ZcWfe6tfs/live?token=TOKEN"
+    "cdp_url": "wss://api.stophy.dev/v1/browsers/br_YrVfk8-ZcWfe6tfs/cdp?token=CDP_TOKEN",
+    "live_url": "https://api.stophy.dev/v1/browsers/br_YrVfk8-ZcWfe6tfs/live?token=LIVE_TOKEN",
+    "takeover_url": "https://api.stophy.dev/v1/browsers/br_YrVfk8-ZcWfe6tfs/live?token=TAKEOVER_TOKEN"
   },
   "cost_usd": 0,
   "request_id": "req_H9_mXqAwvhrDe-qS"
@@ -70,9 +72,11 @@ Anyone with one of these three addresses can use or watch the browser. Keep them
 
 ## Take steps
 
-`act` takes a list of steps and answers with the page as text. Everything you can click or fill in has a number.
+`act` takes a list of steps and answers with the page as text. Everything you can click or fill in has a number. Put the id of your browser, from `data.id`, in `BROWSER_ID` first:
 
 ```bash
+BROWSER_ID=br_YrVfk8-ZcWfe6tfs
+
 curl https://api.stophy.dev/v1/browsers/$BROWSER_ID/act \
   -H "Authorization: Bearer $STOPHY_API_KEY" \
   -H "Content-Type: application/json" \
@@ -133,15 +137,17 @@ import { Stophy } from "stophy";
 
 const stophy = new Stophy();
 const { id, cdp_url } = await stophy.createBrowser();
-const browser = await chromium.connectOverCDP(cdp_url!);
-const page = browser.contexts()[0].pages()[0];
-await page.goto("https://example.com");
-console.log(await page.title());
-await browser.close();
-await stophy.stopBrowser(id);
+try {
+  const browser = await chromium.connectOverCDP(cdp_url!);
+  const page = await browser.contexts()[0].newPage();
+  await page.goto("https://example.com");
+  console.log(await page.title());
+} finally {
+  await stophy.stopBrowser(id);
+}
 ```
 
-`browser.close()` only disconnects Playwright. Stop the browser too, or you pay until its `timeout`.
+`stopBrowser` stops the browser even if a step fails. Playwright's own `browser.close()` only disconnects, and you would pay until the `timeout`.
 
 To open and connect in one step, use this address. The browser stops when the connection closes.
 

@@ -59,7 +59,15 @@ stophy parse https://www.irs.gov/pub/irs-pdf/fw9.pdf --pages 1
 
 ## Upload a file
 
-Send the file as a form. Put the options in a field named `options`, as JSON.
+Save this as `price.csv`:
+
+```csv
+name,price
+Pen,2
+Book,12
+```
+
+Send it as a form, with the options as JSON in a field named `options`. The SDKs and the CLI build the form for you.
 
 <CodeGroup>
 ```bash curl
@@ -68,8 +76,11 @@ curl https://api.stophy.dev/v1/parse \
   -F file=@price.csv \
   -F 'options={"formats": ["markdown"]}'
 ```
-```typescript TypeScript (Bun)
-const document = await stophy.parse(Bun.file("price.csv"));
+```typescript TypeScript
+import { readFile } from "node:fs/promises";
+
+const file = new File([await readFile("price.csv")], "price.csv");
+const document = await stophy.parse(file);
 ```
 ```python Python
 from pathlib import Path
@@ -126,7 +137,7 @@ Send a JSON Schema for an object, as you do with [Scrape](/scrape#get-fields-as-
 | Field | Default | What it does |
 | --- | --- | --- |
 | `url` | | A link to the document. Send this or upload a file. |
-| `pages` | all | One page, like `3`, or a range, like `1-5`. You pay only for these. |
+| `pages` | all | A string with one page, like `"3"`, or a range, like `"1-5"`. You pay only for these. |
 | `formats` | `["markdown"]` | `markdown`, `html`, `links`, `images`, `pages` (the text of each page on its own), `summary`, or a `json` object with a `schema`. |
 | `ocr` | `auto` | `auto` reads scanned pages, `off` never does, `force` treats every page of a PDF as a scan. |
 | `zero_data_retention` | `false` | [Private mode](/scrape#private-mode). Not with `json` or `summary`. |

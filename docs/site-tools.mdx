@@ -117,14 +117,19 @@ A tool that lists things returns `items`. When there are more, it also returns `
 <CodeGroup>
 ```typescript TypeScript
 const first = await stophy.tool("hackernews", "comments", { item: "8863" });
-const second = await stophy.tool("hackernews", "comments", {
-  item: "8863",
-  cursor: first.next_cursor,
-});
+if (first.next_cursor) {
+  const second = await stophy.tool("hackernews", "comments", {
+    item: "8863",
+    cursor: first.next_cursor,
+  });
+  console.log(second.items);
+}
 ```
 ```python Python
 first = stophy.tool("hackernews", "comments", item="8863")
-second = stophy.tool("hackernews", "comments", item="8863", cursor=first["next_cursor"])
+if first.get("next_cursor"):
+    second = stophy.tool("hackernews", "comments", item="8863", cursor=first["next_cursor"])
+    print(second["items"])
 ```
 ```json Body
 {

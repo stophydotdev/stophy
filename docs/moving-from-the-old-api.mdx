@@ -8,7 +8,7 @@ The new API has the same address, `https://api.stophy.dev`, and the same `Author
 
 ## Do this first
 
-1. Rename every field from camelCase to snake_case. `onlyMainContent` is now `only_main_content`. An old name answers `400 invalid_input` and names the field.
+1. Change the field names. Most only go from camelCase to snake_case, so `onlyMainContent` is now `only_main_content`. Some moved or are gone, so check [Fields](#fields). An old name answers `400 invalid_input` and names the field.
 2. Read results from `data`. Every answer has the [same shape](/api-reference/introduction#every-answer).
 3. Read errors from `error.code` and `error.message`. The [codes](/api-reference/errors#codes) are in snake_case too.
 4. Send a key with every call. No call works without one.

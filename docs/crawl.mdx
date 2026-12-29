@@ -79,9 +79,11 @@ curl https://api.stophy.dev/v1/crawl/crawl_kvabBeFFgjn4iEUv \
 }
 ```
 
-`status` is `queued`, `running`, `completed`, `failed` or `cancelled`. Ask again every few seconds until it is one of the last three. Finished pages are there while the job runs.
+`status` is `queued`, `running`, `completed`, `failed` or `cancelled`. Finished pages are there while the job runs, up to 100 in an answer. To get every page:
 
-An answer holds up to 100 pages. When it has `next_cursor`, add `?cursor=` and that value to get the next ones. A running job always has a `next_cursor`, so you can use it to get only the new pages.
+1. Save the `items`.
+2. If there is a `next_cursor`, send it as `?cursor=` in the next request. While the job is `queued` or `running`, wait a few seconds first.
+3. Stop when the answer has no `next_cursor`. A finished job can still have one, because it has more pages to read.
 
 A page that failed has an `error` instead of content, and costs nothing:
 
@@ -149,7 +151,7 @@ Use `/v1/batch/scrape` in place of `/v1/crawl` for a batch.
 
 ## Crawl in private mode
 
-With `"zero_data_retention": true` nothing is saved, so the crawl runs inside the call and the answer holds the pages. There is no id to come back to. `data.status` is `completed` or `partial`, `items` has the pages, `failed` the ones that failed and `remaining` the links it didn't reach. It can't be used with `prompt` or `webhook`. A batch has no private mode.
+With `"zero_data_retention": true`, the crawl runs inside the call and the answer holds the pages. There is no job id to ask about later. Stophy keeps only the billing record, without addresses or content. `data.status` is `completed` or `partial`, `items` has the pages, `failed` the ones that failed and `remaining` the links it didn't reach. It can't be used with `prompt` or `webhook`. A batch has no private mode.
 
 ## Limits and errors
 

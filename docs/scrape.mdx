@@ -72,13 +72,13 @@ Send one or more `formats`. The default is `["markdown"]`.
 | `{"type": "question", "question": "…"}` | `answer` | An answer from the page, written by AI |
 | `{"type": "highlights", "query": "…"}` | `highlights` | The passages of the page that match your words, without AI |
 
-A screenshot also takes `{"type": "screenshot", "full_page": true}` for the whole page, and `viewport` with a `width` and `height` from 240 to 1920.
+For the whole page, send `{"type": "screenshot", "full_page": true}`. For another size, add `"viewport": {"width": 800, "height": 600}` to it, with each side from 240 to 1920.
 
 The AI formats are `json`, `question` and `summary`. They add [one price per page](/pricing#pages), even if you ask for all three.
 
 ## Get fields as JSON
 
-Send a JSON Schema for an object. Add a `prompt` if the field names don't say enough.
+Send a JSON Schema for an object. If the field names don't say enough, add a `prompt` next to `schema`.
 
 ```bash
 curl https://api.stophy.dev/v1/scrape \
@@ -111,7 +111,7 @@ curl https://api.stophy.dev/v1/scrape \
 }
 ```
 
-A field the page doesn't have is `null` inside `json`. This is the one place a missing value is `null`, so that every field in your schema is there.
+A field the page doesn't have is `null` inside `json`. Every field in your schema is there.
 
 ## Ask a question
 
@@ -172,7 +172,7 @@ Set `location.country` to read the page from a country, and `location.languages`
 
 Stophy may answer with a saved copy up to 4 hours old. `metadata.cached_at` says when it was saved, and is missing when the page was read live. Set `max_age`, in milliseconds, to change how old it can be, up to 30 days. `"max_age": 0` always reads the page live. A saved copy costs the same as a new one.
 
-Stophy never saves a page read with `headers`, `languages`, `actions`, `wait_for`, `mobile`, a screenshot or `branding`, so those are always live.
+A page is always read live, and never saved, when you use `headers`, `location.languages`, `actions`, `wait_for`, `mobile`, or the `screenshot` or `branding` format.
 
 ## Private mode
 

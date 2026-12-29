@@ -6,7 +6,9 @@ icon: "bell"
 
 A monitor runs one scrape, search or site tool on a schedule and sends you a webhook when the answer changes.
 
-Before the first one, an owner or admin of your organization makes a [signing secret](/webhooks#get-the-signing-secret). Then create a monitor. This one checks a price every day and calls you when it drops below 40:
+First you need a [signing secret](/webhooks#get-the-signing-secret), made by an owner or admin, and a [public address](/webhooks#check-the-signature) that takes webhooks. Put yours in place of `your-app.example`.
+
+This monitor checks a price now and then every day, and calls you when it drops below 40. A check that works costs $0.008.
 
 <CodeGroup>
 ```bash curl
@@ -71,7 +73,7 @@ stophy monitor add --name "Book price" --every 1d --field price --below 40 \
 ```
 </CodeGroup>
 
-Stophy runs the call once right away. If it fails, no monitor is made. If it works, you get the monitor:
+Stophy runs the call once right away, to have something to compare with. That first check sends no webhook. If it fails, no monitor is made and you pay nothing. If it works, you get the monitor:
 
 | Field | What it holds |
 | --- | --- |
@@ -114,7 +116,7 @@ Without `alert`, every change sends a webhook.
 
 | Request | What it does |
 | --- | --- |
-| `GET /v1/monitor` | Lists your monitors, 20 a page. |
+| `GET /v1/monitor` | Lists your monitors, 20 a page. For the next page, send `next_cursor` back as `?cursor=`. |
 | `GET /v1/monitor/{id}` | Shows one. |
 | `PATCH /v1/monitor/{id}` | Changes `name`, `every`, `alert` or `webhook`. `{"paused": true}` pauses it, `{"paused": false}` starts it again. |
 | `DELETE /v1/monitor/{id}` | Deletes it. |
@@ -125,7 +127,7 @@ You can't change `run`. Make a new monitor instead.
 
 | Field | What it does |
 | --- | --- |
-| `run` | Required. The body of a [scrape](/scrape), [site tool](/site-tools) or [search](/search). |
+| `run` | Required. The body of a [scrape](/scrape), [site tool](/site-tools) or [search](/search). For [private mode](/scrape#private-mode), put `zero_data_retention` here, inside `run`. |
 | `every` | Required. `15m`, `1h`, `6h`, `1d` or `7d`. |
 | `webhook` | Required. `url`, and if you want them `headers` and `metadata`. |
 | `alert` | When to alert. |

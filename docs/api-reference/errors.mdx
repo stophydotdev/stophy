@@ -4,7 +4,7 @@ description: "Every error code the API returns, its HTTP status, what caused it 
 icon: "triangle-exclamation"
 ---
 
-An error has `"success": false`, a `code` your program can check and a `message` for people.
+An error has `"success": false`. Your program can check `error.code`, and people can read `error.message`.
 
 ```bash
 curl https://api.stophy.dev/v1/scrape \
@@ -26,7 +26,7 @@ curl https://api.stophy.dev/v1/scrape \
 }
 ```
 
-`param` names the field that is wrong, when there is one. Check `code`, not `message`, because the wording can change.
+`error.param` names the field that is wrong, when there is one. Don't check `message`, because the wording can change.
 
 ## Codes
 
@@ -53,11 +53,11 @@ curl https://api.stophy.dev/v1/scrape \
 
 ## Which errors to retry
 
-Retry `rate_limited`, `upstream_unavailable`, `internal` and `timeout`. Wait longer each time and stop after 3 tries. The rest fail again until you change something. The [SDKs](/sdks#errors) retry only when it can't charge you twice.
+Retry `rate_limited`, `upstream_unavailable`, `internal` and `timeout`. Wait longer each time and stop after 3 tries. For `charge_unresolved`, check the receipt first. The rest fail again until you change something. The [SDKs](/sdks#errors) retry only when it can't charge you twice.
 
 ## When a charge is not known
 
-For `charge_unresolved`, `cost_usd` is `null` and `receipt` is a path like `/v1/usage/req_…`. The error also has `"retryable": false`. [Read the receipt](/account#look-up-one-charge) to see if you paid before you send the call again.
+For `charge_unresolved`, `error.retryable` is `false`. Next to `error`, `cost_usd` is `null` and `receipt` is a path like `/v1/usage/req_…`. [Read the receipt](/account#look-up-one-charge) to see if you paid before you send the call again.
 
 If the connection drops before you get any answer, the call may also have been charged. Look for it in your [recent calls](/account#recent-calls).
 

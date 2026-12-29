@@ -47,14 +47,21 @@ The SDKs check it for you. Pass the raw body, because parsing it first can chang
 
 <CodeGroup>
 ```typescript TypeScript
-import { readWebhook } from "stophy";
+import { readWebhook, StophyError } from "stophy";
 
 export async function POST(request: Request) {
   const signature = request.headers.get("stophy-signature");
   const secret = process.env.STOPHY_WEBHOOK_SECRET ?? "";
-  const event = await readWebhook(await request.text(), signature, secret);
-  console.log(event.type, event.event_id);
-  return new Response();
+  try {
+    const event = await readWebhook(await request.text(), signature, secret);
+    console.log(event.type, event.event_id);
+    return new Response();
+  } catch (error) {
+    if (error instanceof StophyError && error.code === "invalid_signature") {
+      return new Response(null, { status: 400 });
+    }
+    throw error;
+  }
 }
 ```
 ```python Python
@@ -65,11 +72,11 @@ print(event["type"], event["event_id"])
 ```
 </CodeGroup>
 
-If the signature is wrong or more than 5 minutes old, they throw a `StophyError` with the code `invalid_signature`.
+If the signature is wrong or more than 5 minutes old, they throw a `StophyError` with the code `invalid_signature`. Answer `400` then.
 
 ### Without an SDK
 
-`t` is the time in seconds. `v1` is an HMAC-SHA256, in hex, of `t`, a dot and the raw body, with the whole secret as the key. Refuse a call older than 5 minutes.
+`t` is the time in seconds. `v1` is an HMAC-SHA256, in hex, of `t`, a dot and the raw body, with the whole secret as the key. Stop your app if the secret is empty, because anyone could sign with an empty key. Refuse a call older than 5 minutes.
 
 <CodeGroup>
 ```typescript TypeScript

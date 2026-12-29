@@ -4,7 +4,7 @@ description: "Create and limit API keys, read your balance and spending, look up
 icon: "key"
 ---
 
-Your balance, keys and data belong to your organization, and everyone in it shares them.
+Your balance and data belong to your organization, and everyone in it shares them. A new account starts with $2 of free balance, once for each verified email.
 
 ## API keys
 
@@ -22,9 +22,9 @@ When you create a key, you can limit it:
 | Spend cap | The key stops when it has spent this much. |
 | Expiry | The key stops working on this date. |
 | Permissions | Whether it can read usage, the team and other keys. |
-| Service key | Belongs to the organization, so it keeps working when its creator leaves. Only an admin or owner can create one. |
+| Service key | Keeps working when its creator leaves the organization. Other keys stop. Only an admin or owner can create one. |
 
-If a key leaks, give it a new secret on the same page. You choose how long the old one keeps working: 24 hours by default, 7 days at most. Delete the key to stop it at once. A key can't create or change keys.
+If a key leaks, delete it on the same page, and it stops at once. To replace a key without a break, give it a new secret there. The old one keeps working for 24 hours, or up to 7 days if you choose. A key can't create or change keys.
 
 A coding agent can ask you for a key instead. It shows you a link and a code, and you approve. See the [agent quickstart](/agent-quickstart).
 
@@ -76,7 +76,13 @@ curl https://api.stophy.dev/v1/usage/req_FSZ4zvtvX_AoXL__ \
 }
 ```
 
-`state` is `settled` when the charge is final. `charged_micros` is the same amount in millionths of a dollar.
+| `state` | What it means |
+| --- | --- |
+| `open` | The charge isn't final. Check again before you repeat the call. |
+| `settled` | The charge is final. |
+| `expired` | The call stopped before its last charge. You paid only what `cost_usd` shows. |
+
+`charged_micros` is the same amount in millionths of a dollar.
 
 ## Recent calls
 

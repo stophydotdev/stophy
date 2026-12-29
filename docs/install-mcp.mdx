@@ -7,7 +7,7 @@ icon: "plug"
 
 The MCP server gives an agent 9 tools to search, read pages and documents, use browsers and watch for changes.
 
-Connect to this address over HTTP, with your [API key](/account#api-keys) in the `Authorization` header:
+The server needs an [API key](/account#api-keys). Set it as `STOPHY_API_KEY` in the shell that starts your client, because `stophy login` doesn't do that. Then connect to this address over HTTP:
 
 ```text
 https://mcp.stophy.dev/mcp
@@ -22,7 +22,7 @@ claude mcp add --transport http stophy https://mcp.stophy.dev/mcp \
   --header "Authorization: Bearer $STOPHY_API_KEY"
 ```
 
-If you already have a Stophy server, run `claude mcp remove stophy` first. Run `/mcp` to check that it is connected.
+This saves your key in Claude Code's settings. If you already have a Stophy server, run `claude mcp remove stophy` first. Run `/mcp` to check that it is connected.
 </Tab>
 <Tab title="Codex" icon="/images/agent-clients/codex.svg">
 ```bash
@@ -76,7 +76,7 @@ Add this to `~/.codeium/windsurf/mcp_config.json`:
 </Tab>
 </Tabs>
 
-The server doesn't support signing in through a browser. A client that can't send a header can't connect to it.
+A key is the only way to connect. There is no sign-in through a browser, so a client that can't send a header can't use the server.
 
 ## Tools
 

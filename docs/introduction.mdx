@@ -7,7 +7,7 @@ icon: "house"
 
 Stophy gives your code and your agents the live web through one API. You send a query, a link or a file, and get back Markdown or JSON.
 
-This call reads one page:
+Set your key as in the [quickstart](/quickstart), then read a page:
 
 ```bash
 curl https://api.stophy.dev/v1/scrape \
@@ -36,8 +36,6 @@ curl https://api.stophy.dev/v1/scrape \
 }
 ```
 
-To run it yourself, start with the [quickstart](/quickstart).
-
 ## Choose an API
 
 | You have | Use | You get |
@@ -62,8 +60,8 @@ To run it yourself, start with the [quickstart](/quickstart).
 
 ## What to expect
 
-- You pay for results. An error costs nothing, and neither does a search, map or site tool that finds nothing.
-- Every answer that can cost money says what it cost in `cost_usd`.
-- A field without a value is left out.
+- You pay for results. An error is free, and so is a search, map or site tool that finds nothing.
+- `cost_usd` says what a call cost. A crawl, batch or browser has its total in `total_cost_usd`.
+- A field without a value is left out, with [few exceptions](/api-reference/introduction#every-answer).
 
 If your code calls the old API, read [Moving from the old API](/moving-from-the-old-api).

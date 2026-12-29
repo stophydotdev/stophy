@@ -25,7 +25,7 @@ curl https://api.stophy.dev/v1/queue \
 | `success` | `true`, or `false` for an [error](/api-reference/errors) |
 | `data` | The result |
 | `warnings` | What didn't work in a search or a monitor that still answered |
-| `cost_usd` | What the call cost, in dollars. It is there only when the call can cost money. |
+| `cost_usd` | What this call cost, in dollars. It is there only when the call can cost money. It is `null` when a [charge is not known](/api-reference/errors#when-a-charge-is-not-known). A crawl, batch or browser has its total in `data.total_cost_usd`. |
 | `request_id` | The call's id, also in the `x-request-id` header. Send it to support if something is wrong. |
 
 Usage and receipts under `/v1/usage` answer with their fields directly, without this wrapper.
@@ -40,7 +40,7 @@ A list comes in `data.items`. When there is more, `data.next_cursor` is there to
 
 ## Sending a call again
 
-The API has no idempotency key. If you send the same call twice, you pay for both. After an error it is safe to send a call again, except for [`charge_unresolved`](/api-reference/errors#when-a-charge-is-not-known).
+The API has no idempotency key. If you send the same call twice, you pay for both. If the answer is an error, you can send the call again without paying twice, unless the code is `charge_unresolved`. For that code, or if no answer arrived, [check the charge](/api-reference/errors#when-a-charge-is-not-known) first.
 
 ## Private mode
 

@@ -129,7 +129,7 @@ The SDK tries a call again up to 2 times, and only when that can't charge you tw
 | `timeoutMs` | `timeout` | 250 seconds | How long to wait for one answer. Milliseconds in TypeScript, seconds in Python. |
 | `maxRetries` | `max_retries` | `2` | How often to try again |
 
-Pass them when you create the client, like `new Stophy({ maxRetries: 0 })`. `crawl` and `batchScrape` wait up to 15 minutes. Change that with `{ waitTimeoutMs: 600_000 }` as the third argument, or `wait_timeout=600` in Python.
+Pass them when you create the client, like `new Stophy({ maxRetries: 0 })`. `crawl` and `batchScrape` wait up to 15 minutes. To change that, use `stophy.crawl(url, {}, { waitTimeoutMs: 600_000 })`, or `wait_timeout=600` in Python.
 
 ## Vercel AI SDK
 
