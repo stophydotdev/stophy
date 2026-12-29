@@ -9,16 +9,10 @@
         "stophy-search",
         "stophy-scrape",
         "stophy-crawl",
-        "stophy-deep-research",
+        "stophy-tools",
         "stophy-browser",
-        "stophy-build",
-        "stophy-video",
-        "stophy-social",
-        "stophy-places",
-        "stophy-shopping",
-        "stophy-jobs",
-        "stophy-real-estate",
-        "stophy-competitive-intel"
+        "stophy-monitor",
+        "stophy-build"
       ]
     }
   ]
