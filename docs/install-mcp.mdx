@@ -54,15 +54,17 @@ Sign-in: OAuth, no API key. Open the sign-in page for me.
 <Tab title="Claude Code" icon="/images/agent-clients/claude-code.svg">
 ```bash
 claude mcp add --transport http stophy https://mcp.stophy.dev/mcp
+claude mcp login stophy
 ```
 
-Then run `/mcp` in Claude Code, choose `stophy` and sign in.
+Your browser opens so you can sign in.
 </Tab>
 <Tab title="Codex" icon="/images/agent-clients/codex.svg">
 ```bash
 codex mcp add stophy --url https://mcp.stophy.dev/mcp
-codex mcp login stophy
 ```
+
+Your browser opens so you can sign in.
 </Tab>
 <Tab title="Cursor" icon="/images/agent-clients/cursor.svg">
 Add this to `~/.cursor/mcp.json`, then sign in from Cursor's MCP settings:
