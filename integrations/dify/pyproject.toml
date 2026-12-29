@@ -11,7 +11,7 @@ dev = ["pytest>=8", "ruff>=0.5"]
 package = false
 
 [tool.uv.sources]
-stophy = { path = "../../sdk/packages/python", editable = true }
+stophy = { path = "../../sdk/python", editable = true }
 
 [tool.ruff]
 line-length = 100

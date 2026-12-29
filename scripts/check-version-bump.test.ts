@@ -12,7 +12,7 @@ test("a skill change needs a plugin version bump", () => {
 });
 
 test("a PyPI README or summary change needs a version bump", () => {
-  expect(problems(["sdk/packages/python/README.md"], () => same)).toHaveLength(1);
+  expect(problems(["sdk/python/README.md"], () => same)).toHaveLength(1);
 });
 
 test("the plugin manifests share one version", () => {

@@ -9,7 +9,7 @@ interface Rule {
 export const RULES: readonly Rule[] = [
   {
     message: "Over MCP, endpoint ids are camelCase, like redditSearch, not reddit.search.",
-    paths: /^(docs\/install-mcp\.mdx|docs\/mcp\/|mcp\/README)/u,
+    paths: /^(docs\/install-mcp\.mdx|docs\/mcp\/)/u,
     pattern:
       /`(airbnb|amazon|appstore|booking|careers|chatgpt|craigslist|ebay|expedia|facebook|gemini|glassdoor|google|indeed|instagram|linkedin|luma|meta|pinterest|realtor|reddit|threads|tiktok|tripadvisor|trustpilot|upwork|web|x|yelp|youtube|zillow)(\.[a-z]+)+`/u,
   },

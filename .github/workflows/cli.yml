@@ -146,6 +146,6 @@ jobs:
         run: |
           stophy.cmd --version
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          ./sdk/test/typescript/windows-installer.ps1
+          ./cli/tests/install.ps1
       - if: runner.os == 'Linux'
         run: bash cli/tests/install.sh

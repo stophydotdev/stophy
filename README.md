@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/stophy"><img src="https://img.shields.io/npm/v/stophy?label=npm&color=000" alt="npm version" /></a>
   <a href="https://pypi.org/project/stophy/"><img src="https://img.shields.io/pypi/v/stophy?label=pypi&color=000" alt="PyPI version" /></a>
-  <a href="./mcp/LICENSE"><img src="https://img.shields.io/badge/license-MIT-000" alt="MIT license" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-000" alt="MIT license" /></a>
   <a href="https://x.com/stophydotdev"><img src="https://img.shields.io/badge/follow-@stophydotdev-000?logo=x" alt="Follow on X" /></a>
 </p>
 
@@ -51,15 +51,15 @@ Every price is on the [pricing page](https://docs.stophy.dev/pricing). This repo
 
 Each one calls the same API.
 
-| From                            | Install                                         | Guide                                                |
-| ------------------------------- | ----------------------------------------------- | ---------------------------------------------------- |
-| TypeScript                      | `npm install stophy`                            | [sdk/packages/typescript](./sdk/packages/typescript) |
-| Python                          | `pip install stophy`                            | [sdk/packages/python](./sdk/packages/python)         |
-| A terminal or a script          | `curl -fsSL https://stophy.dev/install \| bash` | [cli](./cli)                                         |
-| An agent over MCP               | Connect to `https://api.stophy.dev/mcp`         | [mcp](./mcp)                                         |
-| Claude Code, Cursor, Gemini CLI | `npx skills add stophydotdev/stophy`            | [skills](./skills)                                   |
-| Vercel AI SDK                   | `npm install @stophy/ai-sdk`                    | [sdk/packages/ai-sdk](./sdk/packages/ai-sdk)         |
-| LangChain                       | `pip install langchain-stophy`                  | [sdk/packages/langchain](./sdk/packages/langchain)   |
+| From                            | Install                                         | Guide                                        |
+| ------------------------------- | ----------------------------------------------- | -------------------------------------------- |
+| TypeScript                      | `npm install stophy`                            | [sdk/typescript](./sdk/typescript)           |
+| Python                          | `pip install stophy`                            | [sdk/python](./sdk/python)                   |
+| A terminal or a script          | `curl -fsSL https://stophy.dev/install \| bash` | [cli](./cli)                                 |
+| An agent over MCP               | Connect to `https://api.stophy.dev/mcp`         | [setup](https://docs.stophy.dev/install-mcp) |
+| Claude Code, Cursor, Gemini CLI | `npx skills add stophydotdev/stophy`            | [skills](./skills)                           |
+| Vercel AI SDK                   | `npm install @stophy/ai-sdk`                    | [sdk/ai-sdk](./sdk/ai-sdk)                   |
+| LangChain                       | `pip install langchain-stophy`                  | [sdk/langchain](./sdk/langchain)             |
 
 ## Documentation
 

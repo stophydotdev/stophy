@@ -27,7 +27,7 @@ test("MCP pages name endpoints in camelCase", () => {
 test("file names on MCP pages are not endpoint ids", () => {
   expect(
     findings(
-      "mcp/README.md",
+      "docs/install-mcp.mdx",
       "The plugin manifests (`.mcp.json`, `mcp.json`) only point at the server.",
     ),
   ).toEqual([]);
@@ -43,7 +43,7 @@ test("the Claude Desktop page uses the connector, not the local package", () => 
   expect(
     findings("docs/integrations/claude-desktop.mdx", '"args": ["-y", "@stophy/mcp"]'),
   ).toHaveLength(1);
-  expect(findings("mcp/README.md", '"args": ["-y", "@stophy/mcp"]')).toEqual([]);
+  expect(findings("README.md", '"args": ["-y", "@stophy/mcp"]')).toEqual([]);
 });
 
 test("the dead Smithery badge does not come back", () => {

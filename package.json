@@ -2,9 +2,8 @@
   "name": "stophy-monorepo",
   "private": true,
   "workspaces": [
-    "sdk",
-    "sdk/packages/typescript",
-    "sdk/packages/ai-sdk",
+    "sdk/typescript",
+    "sdk/ai-sdk",
     "cli",
     "docs"
   ],
