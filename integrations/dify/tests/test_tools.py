@@ -107,12 +107,13 @@ def test_each_site_tool_runs_its_stophy_tool(api: FakeStophy) -> None:
     list(JobSearchTool.from_credentials(credentials).invoke({"query": "nurse", "posted": "week"}))
     list(
         HomeSearchTool.from_credentials(credentials).invoke(
-            {"location": "Austin, TX", "min_bedrooms": 3.0}
+            {"location": "Austin, TX", "min_bedrooms": 3.0, "max_price": 450000.0}
         )
     )
 
     assert [message.message.json_object for message in reddit] == [DATA]
     assert [request["path"] for request in api.requests] == ["/v1/scrape"] * 6
+    assert type(api.requests[-1]["body"]["tool"]["options"]["max_price"]) is int
     assert [request["body"] for request in api.requests] == [
         {"url": "https://bun.com/docs"},
         {
@@ -147,7 +148,7 @@ def test_each_site_tool_runs_its_stophy_tool(api: FakeStophy) -> None:
             "tool": {
                 "provider": "zillow",
                 "capability": "search",
-                "options": {"location": "Austin, TX", "min_bedrooms": 3},
+                "options": {"location": "Austin, TX", "min_bedrooms": 3, "max_price": 450000},
             }
         },
     ]

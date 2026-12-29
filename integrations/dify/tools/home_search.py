@@ -4,7 +4,7 @@ from typing import Any
 from dify_plugin import Tool
 from dify_plugin.entities.tool import ToolInvokeMessage
 
-from stophy_call import amount, respond_tool, text, whole
+from stophy_call import respond_tool, text, whole
 
 
 class HomeSearchTool(Tool):
@@ -16,7 +16,7 @@ class HomeSearchTool(Tool):
             "search",
             location=str(p["location"]).strip(),
             status=text(p.get("status")),
-            min_price=amount(p.get("min_price")),
-            max_price=amount(p.get("max_price")),
+            min_price=whole(p.get("min_price")),
+            max_price=whole(p.get("max_price")),
             min_bedrooms=whole(p.get("min_bedrooms")),
         )

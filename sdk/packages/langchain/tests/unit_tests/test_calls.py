@@ -176,15 +176,16 @@ def test_site_tools_run_their_stophy_tool(api: FakeStophy) -> None:
     place = {"query": "coffee", "location": "Austin, TX"}
     product = {"query": "earbuds", "max_price": 50, "sort": "price_low"}
     job = {"query": "data analyst", "posted": "week"}
-    home = {"location": "Austin, TX", "min_bedrooms": 3}
+    home = {"location": "Austin, TX", "min_bedrooms": 3, "max_price": 450000}
 
     assert StophyRedditSearch(api_key=key).invoke(reddit) == DATA
     StophyPlaceSearch(api_key=key).invoke(place)
     StophyProductSearch(api_key=key).invoke(product)
     StophyJobSearch(api_key=key).invoke(job)
-    StophyHomeSearch(api_key=key).invoke(home)
+    StophyHomeSearch(api_key=key).invoke({**home, "max_price": 450000.0})
 
     assert {request["path"] for request in api.requests} == {"/v1/scrape"}
+    assert type(api.requests[-1]["body"]["tool"]["options"]["max_price"]) is int
     assert [request["body"]["tool"] for request in api.requests] == [
         {"provider": "reddit", "capability": "search", "options": reddit},
         {"provider": "google_maps", "capability": "search", "options": place},

@@ -142,8 +142,8 @@ export function jobSearch(options?: StophyOptions): Tool<z.infer<typeof jobSearc
 const homeSearchInput = z.object({
   location: z.string().min(1).describe("City, ZIP code or neighborhood, such as Austin, TX."),
   status: z.enum(["for_sale", "for_rent", "sold"]).optional(),
-  min_price: z.number().nonnegative().optional().describe("Lowest price in US dollars."),
-  max_price: z.number().nonnegative().optional().describe("Highest price in US dollars."),
+  min_price: z.number().int().nonnegative().optional().describe("Lowest price in US dollars."),
+  max_price: z.number().int().nonnegative().optional().describe("Highest price in US dollars."),
   min_bedrooms: z.number().int().nonnegative().optional(),
 });
 

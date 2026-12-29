@@ -219,12 +219,8 @@ class HomeSearchInput(BaseModel):
         min_length=1, description="City, ZIP code or neighborhood, such as Austin, TX."
     )
     status: Optional[ZillowSearchStatus] = None
-    min_price: Optional[float] = Field(
-        default=None, ge=0, description="Lowest price in US dollars."
-    )
-    max_price: Optional[float] = Field(
-        default=None, ge=0, description="Highest price in US dollars."
-    )
+    min_price: Optional[int] = Field(default=None, ge=0, description="Lowest price in US dollars.")
+    max_price: Optional[int] = Field(default=None, ge=0, description="Highest price in US dollars.")
     min_bedrooms: Optional[int] = Field(default=None, ge=0)
 
 
@@ -242,8 +238,8 @@ class StophyHomeSearch(StophyTool):
         self,
         location: str,
         status: Optional[ZillowSearchStatus] = None,
-        min_price: Optional[float] = None,
-        max_price: Optional[float] = None,
+        min_price: Optional[int] = None,
+        max_price: Optional[int] = None,
         min_bedrooms: Optional[int] = None,
     ):
         return self._tool(
