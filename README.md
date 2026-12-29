@@ -58,6 +58,7 @@ Each one calls the same API.
 | A terminal or a script          | `curl -fsSL https://stophy.dev/install \| bash` | [cli](./cli)                                         |
 | An agent over MCP               | Connect to `https://api.stophy.dev/mcp`         | [mcp](./mcp)                                         |
 | Claude Code, Cursor, Gemini CLI | `npx skills add stophydotdev/stophy`            | [skills](./skills)                                   |
+| Vercel AI SDK                   | `npm install @stophy/ai-sdk`                    | [sdk/packages/ai-sdk](./sdk/packages/ai-sdk)         |
 | LangChain                       | `pip install langchain-stophy`                  | [sdk/packages/langchain](./sdk/packages/langchain)   |
 
 ## Documentation

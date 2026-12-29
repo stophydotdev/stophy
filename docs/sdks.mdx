@@ -1,6 +1,6 @@
 ---
 title: "SDKs"
-description: "Call Stophy from TypeScript or Python, wait for crawls, handle errors, and give Stophy tools to a LangChain agent."
+description: "Call Stophy from TypeScript or Python, wait for crawls, handle errors, and give Stophy tools to the Vercel AI SDK or LangChain."
 icon: "code"
 ---
 
@@ -130,6 +130,28 @@ The SDK tries a call again up to 2 times, and only when that can't charge you tw
 | `maxRetries` | `max_retries` | `2` | How often to try again |
 
 Pass them when you create the client, like `new Stophy({ maxRetries: 0 })`. `crawl` and `batchScrape` wait up to 15 minutes. To change that, use `stophy.crawl(url, {}, { waitTimeoutMs: 600_000 })`, or `wait_timeout=600` in Python.
+
+## Vercel AI SDK
+
+`@stophy/ai-sdk` gives a model ready tools:
+
+```bash
+npm install @stophy/ai-sdk ai zod
+```
+
+```typescript
+import { generateText, stepCountIs } from "ai";
+import { readPage, webSearch } from "@stophy/ai-sdk";
+
+const { text } = await generateText({
+  model: "openai/gpt-5-mini",
+  prompt: "What changed in the latest Bun release?",
+  tools: { webSearch: webSearch(), readPage: readPage() },
+  stopWhen: stepCountIs(5),
+});
+```
+
+It also has `redditSearch`, `placeSearch`, `productSearch`, `jobSearch` and `homeSearch`.
 
 ## LangChain
 
