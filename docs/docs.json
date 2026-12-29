@@ -14,18 +14,28 @@
   },
   "background": {
     "color": {
-      "light": "#000000",
-      "dark": "#000000"
+      "light": "#0a0a0a",
+      "dark": "#0a0a0a"
     }
   },
   "favicon": "/favicon.svg",
+  "fonts": {
+    "heading": {
+      "family": "Satoshi",
+      "source": "https://cdn.fontshare.com/wf/NWBQYJIM7GCZ5XWD7D26ARB3VDY55ZRT/K63EV2KZIGKLE7RANQ2U42S6SVHU5RJ7/X6XYTKIVDUW7GZTZPZNN4EUM5KH54KHF.woff2",
+      "format": "woff2",
+      "weight": 500
+    },
+    "body": {
+      "family": "Switzer",
+      "source": "https://cdn.fontshare.com/wf/HJHZ26OECMTXRH7JXPFC7EVIHDSLT2RA/LJRNLR7WCPF3PY3SZ7B2LHNUTQMFNCHL/4MCJYGQDIOOXHWSIIB2OYNDBEALJSOGN.woff2",
+      "format": "woff2"
+    }
+  },
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg",
     "href": "https://stophy.dev"
-  },
-  "fonts": {
-    "family": "Geist"
   },
   "seo": {
     "indexing": "navigable",
@@ -41,7 +51,7 @@
         "href": "mailto:support@stophy.dev"
       },
       {
-        "label": "Sign Up",
+        "label": "Sign up",
         "href": "https://stophy.dev/signup"
       }
     ],
@@ -54,14 +64,12 @@
     "tabs": [
       {
         "tab": "Documentation",
-        "icon": "book-open",
         "groups": [
           {
             "group": "Get started",
             "pages": [
               "introduction",
               "quickstart",
-              "agent-quickstart",
               "moving-from-the-old-api"
             ]
           },
@@ -85,15 +93,6 @@
             ]
           },
           {
-            "group": "Connect",
-            "pages": [
-              "sdks",
-              "install-cli",
-              "install-mcp",
-              "install-skill"
-            ]
-          },
-          {
             "group": "Account",
             "pages": [
               "account",
@@ -104,8 +103,27 @@
         ]
       },
       {
+        "tab": "SDKs",
+        "groups": [
+          {
+            "group": "Client libraries",
+            "pages": [
+              "sdks",
+              "typescript",
+              "python"
+            ]
+          },
+          {
+            "group": "AI frameworks",
+            "pages": [
+              "ai-sdk",
+              "langchain"
+            ]
+          }
+        ]
+      },
+      {
         "tab": "API reference",
-        "icon": "code",
         "groups": [
           {
             "group": "Using the API",
@@ -120,6 +138,25 @@
               "source": "api-reference/openapi.json",
               "directory": "api-reference"
             }
+          }
+        ]
+      },
+      {
+        "tab": "Build with AI",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "agent-quickstart"
+            ]
+          },
+          {
+            "group": "Connect your agent",
+            "pages": [
+              "install-mcp",
+              "install-cli",
+              "install-skill"
+            ]
           }
         ]
       }
@@ -2626,11 +2663,11 @@
     },
     {
       "source": "/sdks/python",
-      "destination": "/sdks"
+      "destination": "/python"
     },
     {
       "source": "/sdks/typescript",
-      "destination": "/sdks"
+      "destination": "/typescript"
     },
     {
       "source": "/search/developer",

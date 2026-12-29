@@ -1,68 +1,23 @@
 ---
 title: "Site tools"
-description: "Get structured data from YouTube, Reddit, Amazon, Google Maps, LinkedIn and more. Find a tool for free, run it, and page through its results."
+description: "Get a transcript, reviews or other data as JSON from a site such as YouTube, Reddit, Amazon or Google Maps."
 icon: "screwdriver-wrench"
 ---
 
-A site tool returns one site's data as JSON, like a video's transcript or a product's reviews. There are 108 tools for 41 providers.
+import Setup from '/snippets/setup.mdx'
+import Example from '/snippets/site-tools-example.mdx'
 
-This call gets a YouTube transcript:
+- [Find a tool](#find-a-tool) by site or task and check its price for free.
+- Choose from [108 tools for 41 providers](#all-tools).
+- [Page through results](#get-the-next-page) or [watch for new items](/monitors).
 
-<CodeGroup>
-```bash curl
-curl https://api.stophy.dev/v1/scrape \
-  -H "Authorization: Bearer $STOPHY_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "tool": {
-      "provider": "youtube",
-      "capability": "transcript",
-      "options": {"video": "https://www.youtube.com/watch?v=jNQXAC9IVRw"}
-    }
-  }'
-```
-```typescript TypeScript
-import { Stophy } from "stophy";
+## Get a YouTube transcript
 
-const stophy = new Stophy();
-const transcript = await stophy.tool("youtube", "transcript", {
-  video: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
-});
-console.log(transcript.text);
-```
-```python Python
-from stophy import Stophy
+Send a video link to the `transcript` tool. Read `text` for the whole transcript or use `segments` to match each line to the video.
 
-stophy = Stophy()
-transcript = stophy.tool("youtube", "transcript", video="https://www.youtube.com/watch?v=jNQXAC9IVRw")
-print(transcript["text"])
-```
-```bash CLI
-stophy tool youtube transcript --video "https://www.youtube.com/watch?v=jNQXAC9IVRw"
-```
-</CodeGroup>
+<Example />
 
-```json Response (segments cut to the first two)
-{
-  "success": true,
-  "data": {
-    "available": ["en", "de"],
-    "duration_seconds": 19,
-    "generated": false,
-    "id": "jNQXAC9IVRw",
-    "language": "en",
-    "segments": [
-      { "end": 3.36, "start": 1.2, "text": "All right, so here we are, in front of the elephants" },
-      { "end": 7.974, "start": 5.318, "text": "the cool thing about these guys is that they have really..." }
-    ],
-    "text": "All right, so here we are, in front of the elephants the cool thing about these guys is that they have really... really really long trunks and that's cool (baaaaaaaaaaahhh!!) and that's pretty much all there is to say",
-    "track_name": "English",
-    "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw"
-  },
-  "cost_usd": 0.001,
-  "request_id": "req_iHB1teZd7py82Hqk"
-}
-```
+<Setup />
 
 ## Find a tool
 
@@ -108,7 +63,13 @@ stophy tools hackernews
 }
 ```
 
-Each result has what you need to run the tool: its `provider`, its `capability`, and `options` with a description of each one.
+To run a tool from the results, follow these steps.
+
+1. Check `price_usd` for the cost of a call.
+2. Copy `provider` and `capability` into `tool` in the body of `POST /v1/scrape`.
+3. Read the descriptions in `options`. Supply your own values in `tool.options`. For Hacker News comments, the required `item` can be a post ID or a comment ID.
+
+If you need the page itself, send its URL to [Scrape](/scrape) instead.
 
 ## Get the next page
 
@@ -192,13 +153,13 @@ Each page is one call and one charge. The last page has no `next_cursor`.
 
 ## Options
 
-| Field | What it does |
-| --- | --- |
-| `tool.provider` | The site, from the table above. |
-| `tool.capability` | What to get from it. |
-| `tool.options` | The tool's own options. Search with `tools` lists them. |
-| `max_age` | The oldest saved answer to accept, in milliseconds. Most answers are saved for an hour, slow data for a day and live data for a minute or less. `0` always reads live. |
-| `zero_data_retention` | [Private mode](/scrape#private-mode). |
+| Field | Default | What it does |
+| --- | --- | --- |
+| `tool.provider` | Required | The site, from the table above. |
+| `tool.capability` | Required | What to get from it. |
+| `tool.options` | None | [Look up the inputs](#find-a-tool) before you call the tool. |
+| `max_age` | Set by the tool | The oldest saved answer to accept, in milliseconds. Most answers are saved for an hour, slow data for a day and live data for a minute or less. `0` always reads live. |
+| `zero_data_retention` | `false` | [Private mode](/scrape#private-mode). |
 
 No other scrape option works with `tool`.
 

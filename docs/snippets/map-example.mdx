@@ -1,0 +1,38 @@
+<CodeGroup>
+```bash curl
+curl https://api.stophy.dev/v1/map \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://docs.stripe.com", "search": "webhooks", "limit": 3}'
+```
+```typescript TypeScript
+import { Stophy } from "stophy";
+
+const stophy = new Stophy();
+const { links } = await stophy.map("https://docs.stripe.com", { search: "webhooks", limit: 3 });
+```
+```python Python
+from stophy import Stophy
+
+stophy = Stophy()
+links = stophy.map("https://docs.stripe.com", search="webhooks", limit=3)["links"]
+```
+```bash CLI
+stophy map https://docs.stripe.com --search webhooks --limit 3
+```
+</CodeGroup>
+
+```json Response
+{
+  "success": true,
+  "data": {
+    "links": [
+      { "url": "https://docs.stripe.com/billing/subscriptions/webhooks" },
+      { "url": "https://docs.stripe.com/changelog/acacia/2024-09-30/billing-due-date-webhooks" },
+      { "url": "https://docs.stripe.com/changelog/basil/2025-03-31/billing-meter-webhooks" }
+    ]
+  },
+  "cost_usd": 0.001,
+  "request_id": "req_m83DDt-xqlH-MVb5"
+}
+```

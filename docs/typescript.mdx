@@ -1,0 +1,73 @@
+---
+title: "TypeScript"
+description: "Use Stophy in TypeScript or JavaScript to search the web, run a site tool, wait for a crawl and handle errors."
+icon: "/images/icons/typescript.svg"
+---
+
+## Install
+
+Use Node 20.3 or newer, Bun or Deno. Set [`STOPHY_API_KEY`](/quickstart) in your shell.
+
+```bash
+npm install stophy
+```
+
+## Read a page and search
+
+```typescript
+import { Stophy } from "stophy";
+
+const stophy = new Stophy();
+
+const page = await stophy.scrape("https://example.com");
+console.log(page.markdown, page.metadata.title);
+
+const { web = [] } = await stophy.search("web scraping api", { limit: 5 });
+console.log(web.map((result) => result.url));
+```
+
+Read fields directly on the returned object. See the [method list](/sdks#methods) and [how to check the cost](/sdks#see-what-a-call-cost).
+
+## Find a site tool
+
+Look up the provider, capability and options before you [run a tool](/site-tools).
+
+```typescript
+const [tool] = await stophy.findTools("youtube transcript");
+console.log(tool?.provider, tool?.capability, tool?.options);
+
+const transcript = await stophy.tool("youtube", "transcript", { video: "dQw4w9WgXcQ" });
+```
+
+## Wait for a crawl
+
+```typescript
+const job = await stophy.crawl("https://example.com", { limit: 20 }, { waitTimeoutMs: 600_000 });
+for (const page of job.items) {
+  console.log(page.error ? page.error.message : page.markdown);
+}
+```
+
+Check `job.status` when the job ends. If the wait times out, call `waitCrawl(error.job_id)`. The default wait for a crawl or batch is 15 minutes.
+
+## Errors
+
+Use the [error code](/sdks#errors) and field name to diagnose a failed call.
+
+```typescript
+import { StophyError } from "stophy";
+
+try {
+  await stophy.scrape("https://this-site-does-not-exist-9183.com");
+} catch (error) {
+  if (error instanceof StophyError) console.log(error.code, error.param);
+}
+```
+
+```text Output
+site_not_found url
+```
+
+## Settings
+
+Pass `apiKey` to override the environment key. Use `new Stophy({ maxRetries: 0 })` to turn off retries. Set `timeoutMs` to change the time allowed for each try. The default is 250,000 milliseconds. Pass `{ signal }` as the last argument to cancel a call.

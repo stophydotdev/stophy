@@ -1,13 +1,18 @@
 ---
 title: "MCP server"
-sidebarTitle: "MCP server"
 description: "Connect Claude Code, Codex, Cursor, OpenCode, Windsurf or any MCP client to Stophy with one address and your API key."
 icon: "plug"
 ---
 
+import Clients from '/snippets/clients.mdx'
+
 The MCP server gives an agent 9 tools to search, read pages and documents, use browsers and watch for changes.
 
-The server needs an [API key](/account#api-keys). Set it as `STOPHY_API_KEY` in the shell that starts your client, because `stophy login` doesn't do that. Then connect to this address over HTTP:
+## Connect over HTTP
+
+Your client must send an [API key](/account#api-keys) in the `Authorization` header. The server has no browser sign-in. If your client can't send headers but can run commands, use [skills](/install-skill).
+
+Use this server address in your client.
 
 ```text
 https://mcp.stophy.dev/mcp
@@ -15,68 +20,9 @@ https://mcp.stophy.dev/mcp
 
 ## Add it to your client
 
-<Tabs>
-<Tab title="Claude Code" icon="/images/agent-clients/claude-code.svg">
-```bash
-claude mcp add --transport http stophy https://mcp.stophy.dev/mcp \
-  --header "Authorization: Bearer $STOPHY_API_KEY"
-```
+For clients that use an environment variable, [set `STOPHY_API_KEY`](/quickstart) in the shell that starts your client. The CLI's `stophy login` command doesn't set it.
 
-This saves your key in Claude Code's settings. If you already have a Stophy server, run `claude mcp remove stophy` first. Run `/mcp` to check that it is connected.
-</Tab>
-<Tab title="Codex" icon="/images/agent-clients/codex.svg">
-```bash
-codex mcp add stophy --url https://mcp.stophy.dev/mcp --bearer-token-env-var STOPHY_API_KEY
-```
-
-Codex reads `STOPHY_API_KEY` from your environment when it starts.
-</Tab>
-<Tab title="Cursor" icon="/images/agent-clients/cursor.svg">
-Add this to `~/.cursor/mcp.json`:
-
-```json
-{
-  "mcpServers": {
-    "stophy": {
-      "url": "https://mcp.stophy.dev/mcp",
-      "headers": { "Authorization": "Bearer ${env:STOPHY_API_KEY}" }
-    }
-  }
-}
-```
-</Tab>
-<Tab title="OpenCode" icon="/images/agent-clients/opencode.svg">
-Add this to `opencode.json`:
-
-```json
-{
-  "mcp": {
-    "stophy": {
-      "type": "remote",
-      "url": "https://mcp.stophy.dev/mcp",
-      "headers": { "Authorization": "Bearer {env:STOPHY_API_KEY}" }
-    }
-  }
-}
-```
-</Tab>
-<Tab title="Windsurf">
-Add this to `~/.codeium/windsurf/mcp_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "stophy": {
-      "serverUrl": "https://mcp.stophy.dev/mcp",
-      "headers": { "Authorization": "Bearer YOUR_API_KEY" }
-    }
-  }
-}
-```
-</Tab>
-</Tabs>
-
-A key is the only way to connect. There is no sign-in through a browser, so a client that can't send a header can't use the server.
+<Clients />
 
 ## Tools
 
@@ -92,7 +38,9 @@ A key is the only way to connect. There is no sign-in through a browser, so a cl
 | `browser_close` | Closes it, so you stop paying |
 | `monitor` | Creates, lists or deletes [monitors](/monitors) |
 
-Try it with a prompt like this:
+## Check the connection
+
+Ask your agent to run a search and read the results.
 
 ```text
 Use Stophy to find the Postgres 18 release notes and tell me what changed for indexes.
@@ -104,4 +52,4 @@ Add `?zero_data_retention=true` to the address to use [private mode](/scrape#pri
 
 ## Limits and errors
 
-Calls through MCP have the same [prices](/pricing) and [limits](/limits) as the API, and the tools show what each call cost. A missing or wrong key answers `401`.
+Calls through MCP have the same [prices](/pricing) and [limits](/limits) as the API, and the tools show what each call cost. If you get `401`, check the key and make sure your client sends it with each call.

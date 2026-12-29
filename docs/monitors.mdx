@@ -1,90 +1,21 @@
 ---
 title: "Monitors"
-description: "Watch a page, a search or a site tool and get a webhook when it changes, when a value crosses a limit, or when a list has new items."
+description: "Run a scrape, search or site tool on a schedule and get a webhook when a page changes or a new item appears."
 icon: "bell"
 ---
 
-A monitor runs one scrape, search or site tool on a schedule and sends you a webhook when the answer changes.
+import Setup from '/snippets/setup.mdx'
+import Example from '/snippets/monitors-example.mdx'
 
-First you need a [signing secret](/webhooks#get-the-signing-secret), made by an owner or admin, and a [public address](/webhooks#check-the-signature) that takes webhooks. Put yours in place of `your-app.example`.
+- [Watch a page](#choose-what-to-watch) for edits or track new search results.
+- [Set an alert](#choose-when-to-alert) for a single field, such as a price.
+- [Pause checks](#change-pause-or-delete) when you no longer need updates.
 
-This monitor checks a price now and then every day, and calls you when it drops below 40. A check that works costs $0.008.
+## Watch a book price
 
-<CodeGroup>
-```bash curl
-curl https://api.stophy.dev/v1/monitor \
-  -H "Authorization: Bearer $STOPHY_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Book price",
-    "run": {
-      "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
-      "formats": [{
-        "type": "json",
-        "schema": {"type": "object", "properties": {"price": {"type": "number"}}}
-      }]
-    },
-    "every": "1d",
-    "alert": {"field": "price", "below": 40},
-    "webhook": {"url": "https://your-app.example/hooks/stophy"}
-  }'
-```
-```typescript TypeScript
-import { Stophy } from "stophy";
+<Example />
 
-const stophy = new Stophy();
-const monitor = await stophy.createMonitor({
-  name: "Book price",
-  run: {
-    url: "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
-    formats: [
-      { type: "json", schema: { type: "object", properties: { price: { type: "number" } } } },
-    ],
-  },
-  every: "1d",
-  alert: { field: "price", below: 40 },
-  webhook: { url: "https://your-app.example/hooks/stophy" },
-});
-```
-```python Python
-from stophy import Stophy
-
-stophy = Stophy()
-monitor = stophy.create_monitor(
-    name="Book price",
-    run={
-        "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
-        "formats": [
-            {
-                "type": "json",
-                "schema": {"type": "object", "properties": {"price": {"type": "number"}}},
-            }
-        ],
-    },
-    every="1d",
-    alert={"field": "price", "below": 40},
-    webhook={"url": "https://your-app.example/hooks/stophy"},
-)
-```
-```bash CLI
-stophy monitor add --name "Book price" --every 1d --field price --below 40 \
-  --webhook https://your-app.example/hooks/stophy \
-  --run '{"url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html", "formats": [{"type": "json", "schema": {"type": "object", "properties": {"price": {"type": "number"}}}}]}'
-```
-</CodeGroup>
-
-Stophy runs the call once right away, to have something to compare with. That first check sends no webhook. If it fails, no monitor is made and you pay nothing. If it works, you get the monitor:
-
-| Field | What it holds |
-| --- | --- |
-| `id` | The monitor's id. It starts with `mon_`. |
-| `status` | `active`, `paused` or `stopped` |
-| `monthly_cost_usd` | What the checks will cost in 30 days |
-| `last_check` | `status` (`first`, `same`, `alerted` or `failed`), `checked_at`, and `error` if it failed |
-| `next_check_at` | When it runs next |
-| `webhook_error` | Why the last webhook didn't arrive |
-
-It also has the `name`, `run`, `every`, `alert` and `webhook` you sent. A field with no value is left out.
+<Setup />
 
 ## Choose what to watch
 
@@ -108,9 +39,20 @@ Without `alert`, every change sends a webhook.
 | `{"field": "price", "above": 60}` | The number goes above 60. |
 | `{"new": true}` | A site tool or search returns an item it hasn't returned before. |
 
-`field` needs the `json` format or a site tool. One change sends one alert: a price that stays below 40 doesn't alert again.
+`field` needs the `json` format or a site tool. A price that stays below 40 won't trigger another alert.
 
 [Webhooks](/webhooks#monitor-events) shows what you receive.
+
+## Check a missing alert
+
+Use `GET /v1/monitor/{id}` to read `last_check.status`.
+
+| Status | What to check |
+| --- | --- |
+| `first` | The first check sets the value to compare against. Wait for the next check. |
+| `same` | Check your alert rule. |
+| `alerted` | Look for `webhook_error` and check how your server [answers the call](/webhooks#answer-the-call). |
+| `failed` | Read `last_check.error` to see why the call failed. |
 
 ## Change, pause or delete
 
@@ -121,17 +63,17 @@ Without `alert`, every change sends a webhook.
 | `PATCH /v1/monitor/{id}` | Changes `name`, `every`, `alert` or `webhook`. `{"paused": true}` pauses it, `{"paused": false}` starts it again. |
 | `DELETE /v1/monitor/{id}` | Deletes it. |
 
-You can't change `run`. Make a new monitor instead.
+Send `name` or `alert` as `null` to clear it. To change `run`, make a new monitor.
 
 ## Options
 
-| Field | What it does |
-| --- | --- |
-| `run` | Required. The body of a [scrape](/scrape), [site tool](/site-tools) or [search](/search). For [private mode](/scrape#private-mode), put `zero_data_retention` here, inside `run`. |
-| `every` | Required. `15m`, `1h`, `6h`, `1d` or `7d`. |
-| `webhook` | Required. `url`, and if you want them `headers` and `metadata`. |
-| `alert` | When to alert. |
-| `name` | Up to 100 characters. |
+| Field | Default | What it does |
+| --- | --- | --- |
+| `run` | Required | The body of a [scrape](/scrape), [site tool](/site-tools) or [search](/search). For [private mode](/scrape#private-mode), put `zero_data_retention` here, inside `run`. |
+| `every` | Required | Time between checks. Choose `15m`, `1h`, `6h`, `1d` or `7d`. |
+| `webhook` | Required | A public `url` with optional `headers` and `metadata`. |
+| `alert` | Every change | [Choose which changes to report](#choose-when-to-alert). |
+| `name` | None | Use 1 to 100 characters. |
 
 ## Limits and errors
 

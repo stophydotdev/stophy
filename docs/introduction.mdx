@@ -1,67 +1,82 @@
 ---
-title: "Stophy API documentation"
-sidebarTitle: "Introduction"
-description: "Search the web, read pages and documents, get data from known sites, drive a browser and watch for changes with one API."
+title: "Introduction"
+description: "Stophy lets your app or agent search the web, read pages and files, and control a browser through one API."
 icon: "house"
 ---
 
-Stophy gives your code and your agents the live web through one API. You send a query, a link or a file, and get back Markdown or JSON.
+import Clients from '/snippets/clients.mdx'
+import SearchExample from '/snippets/search-example.mdx'
+import ScrapeExample from '/snippets/scrape-example.mdx'
+import ToolsExample from '/snippets/site-tools-example.mdx'
+import BrowserExample from '/snippets/browsers-example.mdx'
 
-Set your key as in the [quickstart](/quickstart), then read a page:
+Send a question, a link or a document and get back search results, Markdown or structured data.
+
+## Get started
+
+Install the [CLI](/install-cli) and run setup. You can sign in without pasting a key.
 
 ```bash
-curl https://api.stophy.dev/v1/scrape \
-  -H "Authorization: Bearer $STOPHY_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"url": "https://www.iana.org/help/example-domains"}'
+npm install -g @stophy/cli
+stophy init --all
 ```
 
-```json Response (markdown cut at …)
-{
-  "success": true,
-  "data": {
-    "markdown": "# Example Domains\n\nA number of domains such as `example.com` and `example.org` are maintained for documentation purposes. …",
-    "metadata": {
-      "title": "Example Domains",
-      "favicon": "https://www.iana.org/static/img/bookmark_icon.e14a2530b3e9.ico",
-      "url": "https://www.iana.org/help/example-domains",
-      "source_url": "https://www.iana.org/help/example-domains",
-      "status_code": 200,
-      "content_type": "text/html; charset=utf-8",
-      "proxy_used": "standard"
-    }
-  },
-  "cost_usd": 0.001,
-  "request_id": "req_9xC1Fmt0bIsiY41j"
-}
-```
+Open the link, check the code and approve sign-in. Setup installs [skills](/install-skill) for your agents and adds the [MCP server](/install-mcp) to Claude Code. You can now [send your first request](#send-your-first-request).
 
-## Choose an API
+### Connect an MCP client manually
 
-| You have | Use | You get |
-| --- | --- | --- |
-| A question or a topic | [Search](/search) | Web, news or image results |
-| A link | [Scrape](/scrape) | The page as Markdown, HTML, JSON or a screenshot |
-| A site like YouTube, Reddit or Amazon | [Site tools](/site-tools) | That site's data as JSON |
-| A website, and you need its links | [Map](/map) | A list of its pages |
-| A website, and you need its content | [Crawl](/crawl) | Many pages, read in the background |
-| A list of links | [Batch scrape](/crawl#read-a-list-of-links) | Every page in the list |
-| A PDF, Word file, spreadsheet or image | [Parse](/parse) | The document as Markdown or JSON |
-| A task that needs clicks or a login | [Browsers](/browsers) | A Chromium you control |
-| A page, search or list that changes | [Monitors](/monitors) | A webhook when it changes |
+For other clients or manual setup, [create an API key](https://stophy.dev/dashboard/api-keys). If your client reads `STOPHY_API_KEY`, [set it in your shell](/quickstart) before you add the server. Start the client from that shell.
 
-## Choose how to call it
+<Clients />
 
-- [SDKs](/sdks) for TypeScript and Python.
-- [CLI](/install-cli) for your terminal and for coding agents that run commands.
-- [MCP server](/install-mcp) for agents that connect to tools.
-- [Skills](/install-skill) that teach a coding agent when to use Stophy.
-- [API reference](/api-reference/introduction) for plain HTTP.
+### Send your first request
 
-## What to expect
+Choose **CLI** if you ran setup above. For curl, TypeScript or Python, [set your key first](/quickstart). This request reads IANA’s page about example domains.
 
-- You pay for results. An error is free, and so is a search, map or site tool that finds nothing.
-- `cost_usd` says what a call cost. A crawl, batch or browser has its total in `total_cost_usd`.
-- A field without a value is left out, with [few exceptions](/api-reference/introduction#every-answer).
+<ScrapeExample />
 
-If your code calls the old API, read [Moving from the old API](/moving-from-the-old-api).
+## Choose a product
+
+<Columns cols={2}>
+  <Card title="Search" icon="magnifying-glass" href="/search">Find pages, news or images by topic.</Card>
+  <Card title="Scrape" icon="file-lines" href="/scrape">Read a page or pick out specific fields.</Card>
+  <Card title="Site tools" icon="screwdriver-wrench" href="/site-tools">Get transcripts, reviews or listings as JSON.</Card>
+  <Card title="Map" icon="sitemap" href="/map">List the links on a site.</Card>
+  <Card title="Crawl" icon="spider" href="/crawl">Follow links and read pages in the background.</Card>
+  <Card title="Batch scrape" icon="list" href="/crawl#read-a-list-of-links">Read a list of URLs you already have.</Card>
+  <Card title="Parse" icon="file-pdf" href="/parse">Read a document or scan.</Card>
+  <Card title="Browsers" icon="window-maximize" href="/browsers">Sign in, fill out forms and move between pages.</Card>
+  <Card title="Monitors" icon="bell" href="/monitors">Watch for a price drop or new result.</Card>
+  <Card title="Webhooks" icon="bolt" href="/webhooks">Receive job updates and alerts at your own URL.</Card>
+</Columns>
+
+## Search
+
+[Search](/search) for the Postgres 18 release notes. Use the titles and descriptions to decide which result to read.
+
+<SearchExample />
+
+## Site tools
+
+To get a YouTube transcript, pass the video URL to the [YouTube tool](/site-tools). The result includes timestamps.
+
+<ToolsExample />
+
+## Browsers
+
+Open a [browser](/browsers) for a task that needs several steps.
+
+<BrowserExample />
+
+## More capabilities
+
+- [Read a list of links](/crawl#read-a-list-of-links) in one batch.
+- [Verify a webhook](/webhooks#check-the-signature) before you act on a change.
+- [Use private mode](/scrape#private-mode) when you need to limit what Stophy keeps.
+
+## Resources
+
+- [API reference](/api-reference/introduction) covers authentication, response fields and [errors](/api-reference/errors).
+- [Pricing](/pricing) explains which results you pay for. Check `cost_usd` for one call or `total_cost_usd` for a crawl, batch or browser.
+- [Limits](/limits) lists request rates, sizes and timeouts.
+- [Moving from the old API](/moving-from-the-old-api) lists the names and calls that changed.

@@ -3956,13 +3956,8 @@
           },
           "proxy": {
             "type": "string",
-            "description": "`auto` tries others if the site refuses. `premium` costs more.",
-            "enum": [
-              "auto",
-              "standard",
-              "premium"
-            ],
-            "default": "auto"
+            "enum": ["standard"],
+            "default": "standard"
           },
           "headers": {
             "type": "object",
@@ -4320,7 +4315,7 @@
                   "standard",
                   "premium"
                 ],
-                "default": "auto"
+                "default": "standard"
               },
               "max_age": {
                 "type": "integer",

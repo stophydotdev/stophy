@@ -4,7 +4,11 @@ description: "Teach Claude Code, Cursor, Codex and other coding agents when to u
 icon: "wand-magic-sparkles"
 ---
 
-Skills are short instructions that teach a coding agent when to use Stophy and how. They use the [CLI](/install-cli), so install that and sign in too.
+Skills use the [CLI](/install-cli). If your agent can't run shell commands, connect it to the [MCP server](/install-mcp) instead.
+
+## Install the skills
+
+Run these commands in your terminal. Check the code on the sign-in page before you approve.
 
 ```bash
 npm install -g @stophy/cli
@@ -12,7 +16,7 @@ stophy login
 npx skills add stophydotdev/stophy
 ```
 
-In Claude Code, you can install them as a plugin instead:
+In Claude Code, you can replace the last command with these two plugin commands. You still need the CLI and a key.
 
 ```text
 /plugin marketplace add stophydotdev/stophy
@@ -32,7 +36,9 @@ In Claude Code, you can install them as a plugin instead:
 | `stophy-monitor` | Watch for changes |
 | `stophy-build` | Add Stophy to your app's code |
 
-Try it with a prompt like this:
+## Try a skill
+
+Ask your agent to use the [YouTube transcript tool](/site-tools).
 
 ```text
 Get the transcript of https://www.youtube.com/watch?v=jNQXAC9IVRw and summarize it.
@@ -40,4 +46,4 @@ Get the transcript of https://www.youtube.com/watch?v=jNQXAC9IVRw and summarize 
 
 ## Skills or MCP
 
-Use skills when your agent can run shell commands. Use the [MCP server](/install-mcp) when it can't, or when it runs somewhere you can't install the CLI.
+Skills tell the agent which commands to run. [MCP](/install-mcp) gives it tools it can call over HTTP. In Claude Code, `stophy init` signs you in and sets up both.

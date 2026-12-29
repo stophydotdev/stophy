@@ -10,7 +10,9 @@ Paste this prompt into Claude Code, Codex, Cursor or another coding agent, and i
 Use curl to read https://docs.stophy.dev/agent-quickstart.md, then follow it to set up Stophy for me.
 ```
 
-To do it yourself, use the [quickstart](/quickstart). The rest of this page is for the agent.
+When the agent gives you a link and a code, open the link and check the code before you approve. Keep your API key out of chat.
+
+To set up Stophy yourself, use the [quickstart](/quickstart). The rest of this page is for the agent.
 
 ## Instructions for the agent
 
@@ -27,9 +29,18 @@ npm install -g @stophy/cli
 stophy login
 ```
 
-`stophy login` prints a link and a code. Give both to your person. They open the link, check the code and approve, and the CLI saves the key. If you can't install the CLI, follow [auth.md](https://stophy.dev/auth.md) to get a key over HTTP, and use MCP or an SDK. The skills and the commands below need the CLI.
+`stophy login` prints a link and a code. Give both to your person. They open the link, check the code and approve, and the CLI saves the key.
+
+If you can't install the CLI, follow [auth.md](https://stophy.dev/auth.md) to get a key over HTTP. Use the key as `STOPHY_API_KEY` and check it with `GET /v1/queue`.
+
+```bash
+curl https://api.stophy.dev/v1/queue \
+  -H "Authorization: Bearer $STOPHY_API_KEY"
+```
+
+If the response has `"success": true`, the key works. Skip the CLI checks below and use MCP or an SDK. The skills need the CLI.
 </Step>
-<Step title="Check it">
+<Step title="Check the CLI">
 ```bash
 stophy status
 ```
@@ -48,7 +59,7 @@ stophy scrape https://example.com
 | Stophy in their app | Use an [SDK](https://docs.stophy.dev/sdks.md) or the [HTTP API](https://docs.stophy.dev/api-reference/introduction.md) |
 </Step>
 <Step title="Report">
-Tell your person what you installed, what you ran, and the balance that `stophy status` shows now.
+Tell your person what you installed and what you checked. For the CLI, include the balance from `stophy status`. For HTTP, report whether the queue request worked.
 </Step>
 </Steps>
 

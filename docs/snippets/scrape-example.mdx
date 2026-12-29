@@ -1,0 +1,38 @@
+<CodeGroup>
+```bash curl
+curl https://api.stophy.dev/v1/scrape \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://www.iana.org/help/example-domains"}'
+```
+```typescript TypeScript
+import { Stophy } from "stophy";
+
+const stophy = new Stophy();
+const page = await stophy.scrape("https://www.iana.org/help/example-domains");
+console.log(page.markdown);
+```
+```python Python
+from stophy import Stophy
+
+stophy = Stophy()
+page = stophy.scrape("https://www.iana.org/help/example-domains")
+print(page["markdown"])
+```
+```bash CLI
+stophy scrape https://www.iana.org/help/example-domains
+```
+</CodeGroup>
+
+The [CLI](/install-cli#output) prints the text. The [SDKs](/sdks) return `data`. In the HTTP response, the text is in `data.markdown`.
+
+```json HTTP response (metadata omitted, Markdown cut at …)
+{
+  "success": true,
+  "data": {
+    "markdown": "# Example Domains\n\nA number of domains such as `example.com` and `example.org` are maintained for documentation purposes. …"
+  },
+  "cost_usd": 0.001,
+  "request_id": "req_9xC1Fmt0bIsiY41j"
+}
+```

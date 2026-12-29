@@ -1,0 +1,55 @@
+<CodeGroup>
+```bash curl
+curl https://api.stophy.dev/v1/scrape \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tool": {
+      "provider": "youtube",
+      "capability": "transcript",
+      "options": {"video": "https://www.youtube.com/watch?v=jNQXAC9IVRw"}
+    }
+  }'
+```
+```typescript TypeScript
+import { Stophy } from "stophy";
+
+const stophy = new Stophy();
+const transcript = await stophy.tool("youtube", "transcript", {
+  video: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+});
+console.log(transcript.text);
+```
+```python Python
+from stophy import Stophy
+
+stophy = Stophy()
+transcript = stophy.tool("youtube", "transcript", video="https://www.youtube.com/watch?v=jNQXAC9IVRw")
+print(transcript["text"])
+```
+```bash CLI
+stophy tool youtube transcript --video "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+```
+</CodeGroup>
+
+```json Response (segments cut to the first two)
+{
+  "success": true,
+  "data": {
+    "available": ["en", "de"],
+    "duration_seconds": 19,
+    "generated": false,
+    "id": "jNQXAC9IVRw",
+    "language": "en",
+    "segments": [
+      { "end": 3.36, "start": 1.2, "text": "All right, so here we are, in front of the elephants" },
+      { "end": 7.974, "start": 5.318, "text": "the cool thing about these guys is that they have really..." }
+    ],
+    "text": "All right, so here we are, in front of the elephants the cool thing about these guys is that they have really... really really long trunks and that's cool (baaaaaaaaaaahhh!!) and that's pretty much all there is to say",
+    "track_name": "English",
+    "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+  },
+  "cost_usd": 0.001,
+  "request_id": "req_iHB1teZd7py82Hqk"
+}
+```

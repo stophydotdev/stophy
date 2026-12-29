@@ -14,7 +14,11 @@ Create a key on the [API keys page](https://stophy.dev/dashboard/api-keys). Stop
 Authorization: Bearer YOUR_API_KEY
 ```
 
-When you create a key, you can limit it:
+Keep keys on a server, in a secret store or an environment variable. Never put one in a web page or an app you ship. The [quickstart](/quickstart) shows how to load a key into your shell.
+
+### Limit a key
+
+Choose these settings when you create the key.
 
 | Setting | What it does |
 | --- | --- |
@@ -24,13 +28,20 @@ When you create a key, you can limit it:
 | Permissions | Whether it can read usage, the team and other keys. |
 | Service key | Keeps working when its creator leaves the organization. Other keys stop. Only an admin or owner can create one. |
 
-If a key leaks, delete it on the same page, and it stops at once. To replace a key without a break, give it a new secret there. The old one keeps working for 24 hours, or up to 7 days if you choose. A key can't create or change keys.
+### Replace or revoke a key
+
+- **If a key leaks**, delete it on the [API keys page](https://stophy.dev/dashboard/api-keys). It stops working at once.
+- **For a planned change**, give the key a new secret. Update your apps while the old secret still works. You have 24 hours by default, or up to 7 days if you choose.
+
+A key can't create or change keys.
+
+### Connect a coding agent
 
 A coding agent can ask you for a key instead. It shows you a link and a code, and you approve. See the [agent quickstart](/agent-quickstart).
 
-Keep keys on a server, in a secret store or an environment variable. Never put one in a web page or an app you ship.
-
 ## Balance and usage
+
+Use a key with `usage:read` to see your balance and group spending by endpoint.
 
 ```bash
 curl "https://api.stophy.dev/v1/usage?by=endpoint" \
@@ -55,7 +66,7 @@ curl "https://api.stophy.dev/v1/usage?by=endpoint" \
 | `from`, `to` | the last 30 days | Dates like `2026-12-01`. At most 366 days apart. |
 | `by` | `day` | Groups by `day`, `key`, `endpoint` or `endpoint_day`. |
 
-A key needs the `usage:read` permission for this. The SDKs have `stophy.usage()`, and the CLI has `stophy usage`.
+The SDKs have `stophy.usage()`, and the CLI has `stophy usage`.
 
 ## Look up one charge
 

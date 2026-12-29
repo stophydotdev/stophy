@@ -1,78 +1,26 @@
 ---
 title: "Browsers"
-description: "Open a Chromium in the cloud. Control it with Playwright or simple steps, watch it live, take over by hand and stay signed in with profiles."
+description: "Run Chromium in the cloud, fill in forms with your code or agent, and save a sign-in for the next session."
 icon: "window-maximize"
 ---
 
-A browser is a Chromium in the cloud that your code or agent controls. Use one for work that takes several steps, like a login or a form. To read one page, [Scrape](/scrape) costs less.
+import Setup from '/snippets/setup.mdx'
+import Example from '/snippets/browsers-example.mdx'
 
-The SDK and CLI examples open a browser, take a step and stop it. The curl example only opens one, and the next sections show the rest. You pay until it stops.
+- [Click and type](#take-steps) with numbered controls or [connect Playwright](#connect-playwright-or-puppeteer).
+- [Take over](#watch-it-or-take-over) to enter a login code and [keep your cookies](#stay-signed-in-with-a-profile) for next time.
 
-<CodeGroup>
-```bash curl
-curl https://api.stophy.dev/v1/browsers \
-  -H "Authorization: Bearer $STOPHY_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"timeout": 120000}'
-```
-```typescript TypeScript
-import { Stophy } from "stophy";
+For a single page, [Scrape](/scrape) costs less.
 
-const stophy = new Stophy();
-const browser = await stophy.createBrowser({ timeout: 120_000 });
-try {
-  const seen = await stophy.act(browser.id, [{ type: "goto", url: "https://example.com" }]);
-  console.log(seen.title, seen.content);
-} finally {
-  await stophy.stopBrowser(browser.id);
-}
-```
-```python Python
-from stophy import Stophy
+## Open a browser
 
-stophy = Stophy()
-browser = stophy.create_browser(timeout=120_000)
-try:
-    seen = stophy.act(browser["id"], [{"type": "goto", "url": "https://example.com"}])
-    print(seen["title"], seen["content"])
-finally:
-    stophy.stop_browser(browser["id"])
-```
-```bash CLI
-stophy browser open https://example.com
-stophy browser act br_ID "scroll down"
-stophy browser close br_ID
-```
-</CodeGroup>
+<Example />
 
-```json Response (201, tokens replaced)
-{
-  "success": true,
-  "data": {
-    "id": "br_YrVfk8-ZcWfe6tfs",
-    "status": "running",
-    "created_at": "2026-12-29T04:11:20Z",
-    "expires_at": "2026-12-29T04:13:22Z",
-    "duration_ms": 0,
-    "proxy_bytes": 0,
-    "direct_bytes": 0,
-    "total_cost_usd": 0,
-    "cdp_url": "wss://api.stophy.dev/v1/browsers/br_YrVfk8-ZcWfe6tfs/cdp?token=CDP_TOKEN",
-    "live_url": "https://api.stophy.dev/v1/browsers/br_YrVfk8-ZcWfe6tfs/live?token=LIVE_TOKEN",
-    "takeover_url": "https://api.stophy.dev/v1/browsers/br_YrVfk8-ZcWfe6tfs/live?token=TAKEOVER_TOKEN"
-  },
-  "cost_usd": 0,
-  "request_id": "req_H9_mXqAwvhrDe-qS"
-}
-```
-
-<Warning>
-Anyone with one of these three addresses can use or watch the browser. Keep them secret. They come only in this answer.
-</Warning>
+<Setup />
 
 ## Take steps
 
-`act` takes a list of steps and answers with the page as text. Everything you can click or fill in has a number. Put the id of your browser, from `data.id`, in `BROWSER_ID` first:
+`act` takes a list of steps and answers with the page as text. Everything you can click or fill in has a number. Replace the sample `BROWSER_ID` with `data.id` from your own running browser.
 
 ```bash
 BROWSER_ID=br_YrVfk8-ZcWfe6tfs
@@ -110,7 +58,7 @@ Use a number as `ref` in the next steps, or use a CSS `selector`:
 }
 ```
 
-The numbers change when the page does, so take them from the newest answer.
+The numbers change when the page does, so take them from the newest answer. Check `more_above` and `more_below` to see which way to scroll.
 
 | Step | Fields |
 | --- | --- |
@@ -186,16 +134,24 @@ curl https://api.stophy.dev/v1/profiles \
 
 Send `"profile_id": "prof_3wIFwv5y9H5lu5EQ"` when you open a browser, sign in once, and stop it. The next browser with that profile starts signed in. One browser at a time can use a profile, and you can have 100 profiles.
 
+List profiles with `GET /v1/profiles`. Use `PATCH /v1/profiles/{id}` to rename one. A name can have 1 to 100 characters. To remove the profile and its cookies, use `DELETE /v1/profiles/{id}`.
+
 ## Save downloads
 
 `GET /v1/browsers/{id}/downloads` lists the files the browser downloaded, with a `url` for each. It works only while the browser runs, so fetch the files before you stop it.
+
+## Check usage and cost
+
+Use `GET /v1/browsers` to find an open browser. The list has up to 100 entries per page. Pass `next_cursor` as `?cursor=` for the next page.
+
+Send `GET /v1/browsers/{id}` to check one browser. Read `expires_at` to see when it will stop, `total_cost_usd` for the cost so far and `direct_bytes` and `proxy_bytes` for traffic.
 
 ## Options
 
 | Field | Default | What it does |
 | --- | --- | --- |
 | `timeout` | `900000` | Milliseconds until the browser stops by itself, from 60,000 to 14,400,000 (4 hours). |
-| `proxy` | `none` | `residential` sends traffic through a home connection. |
+| `proxy` | `none` | `residential` sends traffic through a home connection. `GET /v1/browsers/{id}/proxy` shows the proxy and the address sites see. Send a `PATCH` to the same path to change `proxy`, `country` or `proxy_limit_mb` while the browser runs. |
 | `country` | | Where the residential proxy is. The same countries as [Scrape](/scrape#choose-a-proxy). |
 | `proxy_limit_mb` | `200` | The most residential traffic to use, from 10 to 20,000 MB. |
 | `profile_id` | | Starts with a profile's cookies. |
@@ -203,9 +159,9 @@ Send `"profile_id": "prof_3wIFwv5y9H5lu5EQ"` when you open a browser, sign in on
 | `viewport` | 1280 by 720 | `width` from 320 to 1920 and `height` from 240 to 1080. |
 | `zero_data_retention` | `false` | [Private mode](/scrape#private-mode). Not with a profile. |
 
-`PATCH /v1/browsers/{id}/proxy` changes `proxy`, `country` or `proxy_limit_mb` while the browser runs.
-
 ## Stop it
+
+Save any [downloads](#save-downloads) first. Use the ID from the call that opened the browser.
 
 ```bash
 curl -X DELETE https://api.stophy.dev/v1/browsers/$BROWSER_ID \

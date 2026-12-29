@@ -1,10 +1,14 @@
 ---
 title: "Errors"
-description: "Every error code the API returns, its HTTP status, what caused it and what to do. Errors are free."
+description: "Look up each API error code and its HTTP status, find the cause and decide whether to retry. Errors are free."
 icon: "triangle-exclamation"
 ---
 
-An error has `"success": false`. Your program can check `error.code`, and people can read `error.message`.
+An error has `"success": false`. Your code can check `error.code`, and people can read `error.message`.
+
+## Find the field to fix
+
+This request uses the old name `onlyMainContent`. Stophy expects `only_main_content`, so the request fails.
 
 ```bash
 curl https://api.stophy.dev/v1/scrape \
