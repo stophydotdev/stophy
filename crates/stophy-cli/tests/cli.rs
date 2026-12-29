@@ -633,7 +633,7 @@ fn links_in_the_folder_never_lead_a_save_outside_it() -> Result<()> {
 }
 
 #[test]
-fn a_private_monitor_stays_private() -> Result<()> {
+fn a_private_monitor_is_asked_for_in_its_run() -> Result<()> {
     let fake = Fake::new(vec![ok(json!({ "id": "mon_1" }))])?;
     fake.run(&[
         "monitor",

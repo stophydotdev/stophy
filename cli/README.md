@@ -29,7 +29,7 @@ stophy tool reddit search --query rust --sort top
 ## Output
 
 - You get readable text, the same at a terminal and in a pipe.
-- Every result prints whole. `-o FILE` saves it to a file instead.
+- Every result prints whole. `-o FILE` saves it to a file instead, and `-o page.png` saves a screenshot.
 - `stophy scrape URL --max-chars 5000` cuts a long page.
 - `--json` prints the API's exact answer. A crawl puts all its pages in one answer.
 - Counts and costs go to stderr.

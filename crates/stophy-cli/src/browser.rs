@@ -136,7 +136,7 @@ async fn open(out: &Output, url: Option<String>, body: &Value) -> Result<()> {
     {
         note(&ended(&api, &id).await);
         if out.json {
-            out.show(page, &Page::default())?;
+            out.show(page, "")?;
         }
         return Err(error);
     }
