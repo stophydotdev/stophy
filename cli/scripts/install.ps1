@@ -97,11 +97,11 @@ function Install-Stophy {
         Write-Host ""
         Write-Host "  Binary  $installDir\stophy.exe"
         Write-Host ""
-        Write-Host "Next, run this. It needs no key."
-        Write-Host '  stophy search "latest bun release"'
+        Write-Host "Next, sign in and search."
+        Write-Host "  stophy login"
+        Write-Host "  stophy search latest bun release"
         Write-Host ""
-        Write-Host "  stophy --help           list every command"
-        Write-Host "  stophy login --browser  get a key for the rest"
+        Write-Host "  stophy --help  list every command"
         Write-Host ""
     } finally {
         Remove-Item -Recurse -Force $tmpDir -ErrorAction SilentlyContinue

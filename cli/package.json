@@ -1,6 +1,6 @@
 {
   "name": "@stophy/cli",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "description": "Search, read, and act on the web. The Stophy command line.",
   "keywords": [
     "ads",
@@ -32,17 +32,11 @@
     "stophy": "./bin.cjs"
   },
   "files": [
+    "bin",
     "bin.cjs",
     "README.md"
   ],
   "type": "module",
-  "optionalDependencies": {
-    "@stophy/native-darwin-arm64": "2.3.0",
-    "@stophy/native-darwin-x64": "2.3.0",
-    "@stophy/native-linux-arm64": "2.3.0",
-    "@stophy/native-linux-x64": "2.3.0",
-    "@stophy/native-win32-x64": "2.3.0"
-  },
   "engines": {
     "node": ">=20"
   }

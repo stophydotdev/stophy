@@ -1,7 +1,7 @@
 class Stophy < Formula
   desc "Search, read, and act on the web. The Stophy command line"
   homepage "https://stophy.dev"
-  version "2.3.0"
+  version "3.0.0"
   license "MIT"
 
   on_macos do

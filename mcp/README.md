@@ -1,18 +1,9 @@
 # Stophy MCP
 
-For a client that starts a local server, configure the `stophy` executable with the argument `mcp`.
+The Stophy MCP server is hosted. There is nothing to install or run.
 
-```json
-{
-  "mcpServers": {
-    "stophy": {
-      "command": "stophy",
-      "args": ["mcp"]
-    }
-  }
-}
-```
+Connect to `https://api.stophy.dev/mcp` with your key in the header `Authorization: Bearer <your key>`. Get a key at [stophy.dev/dashboard/api-keys](https://stophy.dev/dashboard/api-keys).
 
-The local server connects to `/mcp` on the configured API origin. It uses `STOPHY_API_KEY` or the key saved for that origin by `stophy login`. Use `STOPHY_MCP_URL` to choose a different MCP endpoint.
+[Setup for each client](https://docs.stophy.dev/install-mcp)
 
-For a client that supports remote MCP, use `https://mcp.stophy.dev/mcp` and sign in in the browser. [Remote setup](https://docs.stophy.dev/install-mcp)
+`stophy mcp` was a local server until version 3 of the CLI. It now prints this address.

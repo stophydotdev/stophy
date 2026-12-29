@@ -1,33 +1,62 @@
 # Stophy CLI
 
+Search, read and act on the web from your terminal or your coding agent.
+
 ```sh
-stophy search "rust reqwest" --limit 3
+npm install -g @stophy/cli
+stophy login
+```
+
+```sh
+stophy search rust web frameworks --limit 5
 stophy scrape https://example.com
+stophy map https://example.com --search pricing
+stophy crawl https://docs.example.com --limit 20
+stophy parse report.pdf --pages 1-5
 ```
 
-API commands print compact JSON to stdout. Errors and next steps go to stderr. Pipe output to another command or redirect it to a file.
+Run `stophy --help` for every command, and `stophy <command> --help` for its options.
 
-## Find a command or site parser
+## Site tools
+
+A tool gets clean data from one site. Finding one is free.
 
 ```sh
-stophy endpoints
-stophy endpoints transcript
-stophy describe youtube-transcript
-stophy scrape 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' --parser youtube-transcript
+stophy tools reddit
+stophy tool reddit search --query rust --sort top
 ```
 
-Use `stophy parsers` for the list of parser names and the URLs each parser takes. Use `stophy describe <name>` for an example. In a request body, the parser name goes in `formats[].parser`.
+## Output
+
+- You get readable text, the same at a terminal and in a pipe.
+- A result over 8,000 characters is saved in `.stophy/`. You see the first part and the path.
+- `-o FILE` saves everything to a file. `-o -` prints everything.
+- `--json` prints the API's exact answer. A crawl puts all its pages in one answer.
+- Counts and costs go to stderr.
+- With `--zero-data-retention`, nothing is written to disk unless you add `-o`.
+
+## Browser
+
+```sh
+stophy browser open https://example.com
+stophy browser act br_123 "write 2 hello" "click 3"
+stophy browser close br_123
+```
+
+The page text shows a number for everything you can click or fill in. Steps use those numbers.
 
 ## Sign in
 
-Run `stophy login --browser`. Check the code before approving. Set `NO_OPEN_BROWSER=1` to open the printed URL yourself.
+`stophy login` prints a link and a code. Approve it in any browser. Set `NO_OPEN_BROWSER=1` to stop it from opening one.
 
-Run `stophy login --api-key` to enter a key in the terminal or read it from stdin. Scripts can use `STOPHY_API_KEY` from a secret store. Use `stophy status` to see the active credentials and balance. Use `stophy logout` to revoke the saved key.
+`stophy login --api-key` asks for a key you already have, or reads it from stdin. Scripts can set `STOPHY_API_KEY` from a secret store. `STOPHY_BASE_URL` points the CLI at another API.
+
+## Coding agents
+
+`stophy init` signs you in, installs the Stophy skills and adds the MCP server to Claude Code with your key.
 
 ## Build from source
 
 ```sh
 cargo install --locked --path crates/stophy-cli
 ```
-
-The binary also runs the [local MCP server](../mcp).
