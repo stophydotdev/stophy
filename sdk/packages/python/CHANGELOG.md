@@ -1,8 +1,8 @@
 # stophy
 
-## 2.0.0
+## 4.0.0
 
-The client is new, for the new Stophy API. Code written for 1.x has to change.
+The client is new, for the new Stophy API. Code written for 1.x has to change. Versions 2.0.0 to 3.1.0 were already used, so this release is 4.0.0.
 
 - A method returns the data itself: `stophy.scrape("https://example.com")["markdown"]`. `reply_of(result)` gives `cost_usd`, `request_id` and `warnings`.
 - `find_tools` and `tool` replace `parsers` and `parsed`.

@@ -1,2 +1,2 @@
 dify_plugin>=0.11.0,<0.12
-stophy>=2.0.0,<3
+stophy>=4.0.0,<5
