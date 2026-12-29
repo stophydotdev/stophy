@@ -184,6 +184,7 @@ async fn close(out: &Output, id: &str) -> Result<()> {
 
 fn seen(page: &Value) -> String {
     let mut lines = vec![plain(&page["title"]), plain(&page["url"])];
+    lines.retain(|line| !line.is_empty());
     let tabs = list(&page["tabs"]);
     if tabs.len() > 1 {
         for (at, tab) in tabs.iter().enumerate() {
