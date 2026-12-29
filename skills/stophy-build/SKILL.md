@@ -65,7 +65,7 @@ curl https://api.stophy.dev/v1/scrape \
 | `POST /v1/batch/scrape`, `GET /v1/batch/scrape/{id}` | `urls`; a job, polled the same way |
 | `POST /v1/parse` | a file upload or a `url` |
 | `POST /v1/browsers` | opens a browser and returns its CDP address |
-| `POST /v1/monitor` | `schedule`, `webhook` and what to watch |
+| `POST /v1/monitor` | `run` (the call to repeat), `every`, `alert`, `webhook` |
 
 ## What the app must handle
 
