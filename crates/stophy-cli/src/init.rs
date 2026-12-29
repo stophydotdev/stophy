@@ -6,9 +6,8 @@ use std::{
 use anyhow::{Result, bail};
 use clap::Args;
 
-use crate::{login, output::note};
+use crate::{config::Config, login, output::note};
 
-const MCP: &str = "https://mcp.stophy.dev/mcp";
 const NPX: &str = if cfg!(windows) { "npx.cmd" } else { "npx" };
 
 #[derive(Args)]
@@ -87,24 +86,37 @@ impl Init {
     fn mcp(&self) -> Result<()> {
         let agent = self.agent.as_deref().unwrap_or("claude-code");
         let claude = matches!(agent, "claude-code" | "claude");
-        let args = ["mcp", "add", "--transport", "http", "stophy", MCP];
+        let config = Config::load()?;
+        let address = format!("{}/mcp", config.origin());
+        let add = ["mcp", "add", "--transport", "http", "stophy", &address];
+        let header = |key: &str| format!("Authorization: Bearer {key}");
         let installed = Command::new("claude").arg("--version").output().is_ok();
-        if claude && installed {
+        if let Some(key) = config.key().filter(|_| claude && installed) {
             if self.wants("Add the Stophy MCP server to Claude Code?")? {
-                ran("claude", &args)?;
+                let done = Command::new("claude")
+                    .args(add)
+                    .args(["--header", &header(&key)])
+                    .status()?;
+                if !done.success() {
+                    bail!(
+                        "Claude Code did not add it. If it has an older Stophy server, run `claude mcp remove stophy`, then `stophy init` again."
+                    );
+                }
             }
         } else if claude {
             note(&format!(
-                "For the MCP server, run: claude {}",
-                args.join(" ")
+                "For the MCP server, run: claude {} --header \"{}\"",
+                add.join(" "),
+                header("<your key>")
             ));
         } else if agent == "codex" {
             note(&format!(
-                "For the MCP server, run: codex mcp add stophy --url {MCP} && codex mcp login stophy"
+                "For the MCP server, run: codex mcp add stophy --url {address} --bearer-token-env-var STOPHY_API_KEY"
             ));
         } else {
             note(&format!(
-                "For the MCP server, add {MCP} to your agent's settings."
+                "For the MCP server, add {address} to your agent's settings, with the header `{}`.",
+                header("<your key>")
             ));
         }
         Ok(())

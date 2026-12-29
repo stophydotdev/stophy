@@ -106,6 +106,22 @@ pub fn address(text: &str) -> String {
     }
 }
 
+pub fn page(text: &str) -> Option<String> {
+    if text.contains(char::is_whitespace) {
+        return None;
+    }
+    if text.contains("://") {
+        return Some(text.to_owned());
+    }
+    let host = text.split(['/', '?', '#', ':']).next()?;
+    let (name, ending) = host.rsplit_once('.')?;
+    let site = !name.is_empty()
+        && !host.contains('@')
+        && ending.len() > 1
+        && ending.chars().all(char::is_alphabetic);
+    site.then(|| address(text))
+}
+
 pub fn origin(text: &str) -> Result<Url> {
     Url::parse(text)
         .ok()

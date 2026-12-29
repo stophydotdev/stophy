@@ -15,6 +15,7 @@ use crate::{api::Answer, body, config};
 
 pub const LIMIT: usize = 8_000;
 const FOLDER: &str = ".stophy";
+pub const PRIVATE: &str = "This is private, so it is not saved. Here is everything.";
 
 #[derive(Args)]
 pub struct Output {
@@ -42,7 +43,7 @@ pub struct Page {
     pub text: String,
     pub short: Option<String>,
     pub pictures: Vec<String>,
-    pub private: bool,
+    pub unsaved: Option<&'static str>,
 }
 
 impl Page {
@@ -50,7 +51,7 @@ impl Page {
         Self {
             name: name(command, subject, body),
             text,
-            private: body::private(body),
+            unsaved: body::private(body).then_some(PRIVATE),
             ..Self::default()
         }
     }
@@ -122,8 +123,8 @@ impl Output {
         if count <= LIMIT || self.file.is_some() || redirected() {
             return print(&page.text);
         }
-        if page.private {
-            note("This is private, so it is not saved. Here is everything.");
+        if let Some(why) = page.unsaved {
+            note(why);
             return print(&page.text);
         }
         let path = Path::new(FOLDER).join(format!("{}.md", page.name));
@@ -160,7 +161,7 @@ impl Output {
             let folder = Path::new(FOLDER).join(&page.name);
             let base = match self.path() {
                 Some(path) => path.to_owned(),
-                None if page.private => continue,
+                None if page.unsaved.is_some() => continue,
                 None => folder,
             };
             saved += 1;

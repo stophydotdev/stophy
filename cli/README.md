@@ -53,7 +53,7 @@ The page text shows a number for everything you can click or fill in. Steps use 
 
 ## Coding agents
 
-`stophy init` signs you in, installs the Stophy skills and adds the MCP server to Claude Code.
+`stophy init` signs you in, installs the Stophy skills and adds the MCP server to Claude Code with your key.
 
 ## Build from source
 

@@ -3,9 +3,9 @@ use clap::{Args, Subcommand};
 use serde_json::{Map, Value, json};
 
 use crate::{
-    api::Api,
+    api::{self, Api},
     body::{self, Extra},
-    output::{Output, Page, count},
+    output::{Output, PRIVATE, Page, count},
     text,
 };
 
@@ -38,7 +38,7 @@ enum Command {
 struct Add {
     #[arg(
         value_name = "URL|WORDS",
-        help = "A page with https://, or words to search"
+        help = "A page like example.com, or words to search"
     )]
     target: Vec<String>,
     #[arg(long, value_name = "TIME", help = "15m, 1h, 6h, 1d or 7d")]
@@ -111,8 +111,10 @@ impl Add {
         let target = self.target.join(" ");
         let run = match (self.run, target.is_empty()) {
             (Some(run), true) => Value::Object(run),
-            (None, false) if target.contains("://") => json!({ "url": target }),
-            (None, false) => json!({ "query": target }),
+            (None, false) => match api::page(&target) {
+                Some(url) => json!({ "url": url }),
+                None => json!({ "query": target }),
+            },
             _ => bail!("Give a page or words to search, or --run, but not both."),
         };
         let mut alert = json!({});
@@ -140,7 +142,7 @@ impl Add {
         }
         let answer = Api::connect()?.post(&["monitor"], &body).await?;
         let mut page = Page::new("monitor", "new", &body, text::listing(answer.data()));
-        page.private = body::private(&run);
+        page.unsaved = body::private(&run).then_some(PRIVATE);
         out.show(&answer, &page)?;
         out.footer(&answer, &[]);
         Ok(())

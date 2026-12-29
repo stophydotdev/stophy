@@ -22,6 +22,8 @@ const VERBS: [&str; 10] = [
     "tab",
 ];
 
+const UNSAVED: &str = "Browser pages are not saved. Here is everything. Add -o FILE to keep it.";
+
 const STEPS: &str =
     "Steps, each in quotes. Numbers come from the page text, like [3] button \"Sign in\":
   \"goto example.com\"   \"back\"               \"tab 2\"
@@ -122,7 +124,7 @@ async fn open(out: &Output, url: Option<String>, body: &Value) -> Result<()> {
     }
     let page = Page {
         text,
-        private: true,
+        unsaved: Some(UNSAVED),
         ..Page::default()
     };
     out.show(&answer, &page)?;
@@ -149,7 +151,7 @@ async fn act(out: &Output, id: &str, steps: &[String]) -> Result<()> {
     let page = Page {
         text: seen(data),
         pictures: list(&data["screenshots"]).iter().map(plain).collect(),
-        private: true,
+        unsaved: Some(UNSAVED),
         ..Page::default()
     };
     out.show(&answer, &page)?;

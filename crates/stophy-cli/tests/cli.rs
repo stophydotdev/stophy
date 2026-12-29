@@ -466,6 +466,105 @@ fn login_shows_the_code_and_saves_the_key_for_later_calls() -> Result<()> {
     Ok(())
 }
 
+#[cfg(target_os = "linux")]
+#[test]
+fn a_login_saved_by_version_2_still_works() -> Result<()> {
+    let spent = json!({ "balance_usd": 1.5, "from": "a", "to": "b", "usage": [] });
+    let start = json!({
+        "device_secret": "sth_1", "code": "ABCD-EFGH", "expires_in": 600, "interval": 1,
+        "verification_uri": "https://stophy.dev/agent?code=ABCD-EFGH",
+    });
+    let fake = Fake::new(vec![
+        (200, spent),
+        (200, start),
+        (200, json!({ "status": "denied" })),
+    ])?;
+    let settings = fake.home.path().join("settings");
+    let file = settings.join("stophy/config.json");
+    fs::create_dir_all(settings.join("stophy"))?;
+    let saved = json!({
+        "apiKey": "st_from_version_2",
+        "baseUrl": fake.origin,
+        "frontendUrl": "https://stophy.dev",
+        "sessionCookie": "cookie",
+        "pendingSignups": [{ "code": "c", "claimUrl": "https://a.com", "expiresAt": "2026-01-01" }],
+    });
+    fs::write(&file, saved.to_string())?;
+    let run = |args: &[&str]| {
+        fake.command(args)
+            .env("XDG_CONFIG_HOME", &settings)
+            .env_remove("STOPHY_API_KEY")
+            .env_remove("STOPHY_BASE_URL")
+            .output()
+    };
+    let done = run(&["status"])?;
+    assert!(out(&done).contains("Balance: $1.5"), "{}", err(&done));
+    assert_eq!(fake.asked()[0].key, "Bearer st_from_version_2");
+    let done = run(&["login", "--browser"])?;
+    assert!(err(&done).contains("denied"), "{}", err(&done));
+    let kept: Value = serde_json::from_slice(&fs::read(&file)?)?;
+    assert_eq!(kept, saved);
+    Ok(())
+}
+
+#[test]
+fn a_monitor_watches_a_page_when_it_gets_an_address() -> Result<()> {
+    for (target, run) in [
+        (
+            &["example.com"][..],
+            json!({ "url": "https://example.com" }),
+        ),
+        (
+            &["http://example.com/a?b=c.d"],
+            json!({ "url": "http://example.com/a?b=c.d" }),
+        ),
+        (
+            &["docs.rs/anyhow"],
+            json!({ "url": "https://docs.rs/anyhow" }),
+        ),
+        (&["rust", "1.100"], json!({ "query": "rust 1.100" })),
+        (
+            &["example.com pricing"],
+            json!({ "query": "example.com pricing" }),
+        ),
+        (&["3.5"], json!({ "query": "3.5" })),
+        (&["bun"], json!({ "query": "bun" })),
+    ] {
+        let fake = Fake::new(vec![ok(json!({ "id": "mon_1" }))])?;
+        let rest = ["--every", "1d", "--webhook", "https://a.com/hook"];
+        fake.run(&[&["monitor", "add"][..], target, &rest].concat())?;
+        assert_eq!(fake.body()?["run"], run, "{target:?}");
+    }
+    Ok(())
+}
+
+#[test]
+fn a_long_browser_page_is_not_called_private() -> Result<()> {
+    let fake = Fake::new(vec![ok(
+        json!({ "title": "A", "url": "https://a.com", "content": long() }),
+    )])?;
+    let done = fake.run(&["browser", "act", "br_1"])?;
+    assert!(out(&done).ends_with(&long()));
+    assert!(err(&done).contains("Browser pages are not saved."));
+    assert!(!err(&done).contains("private"));
+    Ok(())
+}
+
+#[test]
+fn mcp_setup_asks_for_a_key_and_never_prints_it() -> Result<()> {
+    let fake = Fake::new(vec![])?;
+    let args = ["init", "--skip-auth", "--skip-skills", "--agent"];
+    for (agent, advice) in [
+        ("codex", "/mcp --bearer-token-env-var STOPHY_API_KEY"),
+        ("cursor", "`Authorization: Bearer <your key>`"),
+    ] {
+        let done = fake.run(&[&args[..], &[agent]].concat())?;
+        assert!(err(&done).contains(advice), "{}", err(&done));
+        assert!(!err(&done).contains("st_test_key"));
+    }
+    Ok(())
+}
+
 #[test]
 fn old_and_misspelled_commands_say_what_to_use() -> Result<()> {
     let fake = Fake::new(vec![])?;
