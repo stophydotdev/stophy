@@ -4,8 +4,7 @@ The SDKs, CLI, MCP server, docs and agent skills for the Stophy API.
 
 - `sdk`: TypeScript (`sdk/packages/typescript`) and Python (`sdk/packages/python`) clients, generated from the live API.
 - `crates/stophy`: the Rust SDK.
-- `crates/stophy-cli`: the `stophy` binary. It reads the live endpoint catalog.
-- `crates/stophy-mcp`: the library behind `stophy mcp`.
+- `crates/stophy-cli`: the `stophy` binary. One file per command, thin over the API.
 - `docs`: the Mintlify site. Read `docs/AGENTS.md` before editing it.
 - `skills`: agent skills in `skills/<name>/SKILL.md`. The plugin manifests sit at the repo root.
 

@@ -27,25 +27,23 @@ An agent that needs the live web usually needs a search API, a scraper and a hea
 
 ## Try it
 
-You don't need a key:
-
 ```bash
-npx -y @stophy/cli search "bun runtime" --limit 2
+npm install -g @stophy/cli
+stophy login
+stophy search bun runtime --limit 2
 ```
-
-Search, scrape, map and parse work without a key. For the rest, [sign up](https://stophy.dev/signup).
 
 ## What you get
 
-| Feature                  | What it does                                                         | Try it                                                                              |
-| ------------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| **Search**               | The web, news, images, papers and YouTube in one call.               | `stophy search "bun runtime" --limit 5`                                             |
-| **Read any page**        | Markdown, HTML, links, a screenshot or JSON.                         | `stophy scrape https://bun.com/docs`                                                |
-| **Crawl and map**        | List a site's URLs, or read the whole site in the background.        | `stophy map https://bun.com --limit 20`                                             |
-| **Extract**              | The fields you name, each checked against the page.                  | `stophy extract --urls https://bun.com --prompt "the latest version"`               |
-| **Site parsers**         | Structured data from Amazon, Reddit, LinkedIn, Google Maps and more. | `stophy scrape https://youtu.be/M4TufsFlv_o --parser youtube-transcript`            |
-| **Cloud browser, tasks** | A real browser that fills forms and clicks through a site for you.   | `stophy browser task --url https://www.python.org --goal "find the latest release"` |
-| **MCP and CLI**          | All of the above inside your coding agent.                           | `stophy mcp`                                                                        |
+| Feature            | What it does                                                       | Try it                                                              |
+| ------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| **Search**         | The web, news and images in one call.                              | `stophy search bun runtime --limit 5`                               |
+| **Read any page**  | Markdown, HTML, links, a screenshot or an answer to your question. | `stophy scrape https://bun.com/docs`                                |
+| **Crawl and map**  | List a site's pages, or read them all.                             | `stophy crawl https://bun.com/docs --limit 20`                      |
+| **Read documents** | PDF, Word, spreadsheets, slides and scans.                         | `stophy parse report.pdf`                                           |
+| **Site tools**     | Clean data from Amazon, Reddit, LinkedIn, Google Maps and more.    | `stophy tools reddit`                                               |
+| **Browser**        | A real browser your agent drives step by step.                     | `stophy browser open https://example.com`                           |
+| **Monitor**        | A webhook when a page, a search or a price changes.                | `stophy monitor add https://example.com --every 1d --webhook <url>` |
 
 Every price is on the [pricing page](https://docs.stophy.dev/account/pricing). This repo holds what you install to use it: the SDKs, the `stophy` command, the MCP server, the agent skills and the docs.
 
@@ -59,7 +57,7 @@ Each one calls the same API.
 | Python                          | `pip install stophy`                            | [sdk/packages/python](./sdk/packages/python)         |
 | Rust                            | Use the `stophy` crate                          | [crates/stophy](./crates/stophy)                     |
 | A terminal or a script          | `curl -fsSL https://stophy.dev/install \| bash` | [cli](./cli)                                         |
-| An agent over MCP               | `stophy mcp`                                    | [mcp](./mcp)                                         |
+| An agent over MCP               | Connect to `https://api.stophy.dev/mcp`         | [mcp](./mcp)                                         |
 | Claude Code, Cursor, Gemini CLI | `npx skills add stophydotdev/stophy`            | [skills](./skills)                                   |
 | Vercel AI SDK                   | `npm install @stophy/ai-sdk`                    | [sdk/packages/ai-sdk](./sdk/packages/ai-sdk)         |
 | LangChain                       | `pip install langchain-stophy`                  | [sdk/packages/langchain](./sdk/packages/langchain)   |

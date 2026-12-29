@@ -19,32 +19,32 @@
         "stophy": "./bin.cjs",
       },
       "optionalDependencies": {
-        "@stophy/native-darwin-arm64": "2.3.0",
-        "@stophy/native-darwin-x64": "2.3.0",
-        "@stophy/native-linux-arm64": "2.3.0",
-        "@stophy/native-linux-x64": "2.3.0",
-        "@stophy/native-win32-x64": "2.3.0",
+        "@stophy/native-darwin-arm64": "3.0.0",
+        "@stophy/native-darwin-x64": "3.0.0",
+        "@stophy/native-linux-arm64": "3.0.0",
+        "@stophy/native-linux-x64": "3.0.0",
+        "@stophy/native-win32-x64": "3.0.0",
       },
     },
     "cli/platforms/darwin-arm64": {
       "name": "@stophy/native-darwin-arm64",
-      "version": "2.3.0",
+      "version": "3.0.0",
     },
     "cli/platforms/darwin-x64": {
       "name": "@stophy/native-darwin-x64",
-      "version": "2.3.0",
+      "version": "3.0.0",
     },
     "cli/platforms/linux-arm64": {
       "name": "@stophy/native-linux-arm64",
-      "version": "2.3.0",
+      "version": "3.0.0",
     },
     "cli/platforms/linux-x64": {
       "name": "@stophy/native-linux-x64",
-      "version": "2.3.0",
+      "version": "3.0.0",
     },
     "cli/platforms/win32-x64": {
       "name": "@stophy/native-win32-x64",
-      "version": "2.3.0",
+      "version": "3.0.0",
     },
     "docs": {
       "name": "stophy-docs",

@@ -1,6 +1,6 @@
 {
   "name": "@stophy/native-win32-x64",
-  "version": "2.3.0",
+  "version": "3.0.0",
   "description": "Stophy for win32 x64",
   "license": "MIT",
   "repository": {

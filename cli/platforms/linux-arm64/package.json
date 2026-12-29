@@ -1,6 +1,6 @@
 {
   "name": "@stophy/native-linux-arm64",
-  "version": "2.3.0",
+  "version": "3.0.0",
   "description": "Stophy for linux arm64",
   "license": "MIT",
   "repository": {

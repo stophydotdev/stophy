@@ -5,20 +5,24 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-use reqwest::header::{HeaderName, USER_AGENT};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use tempfile::NamedTempFile;
 
-pub const FRONTEND: &str = "https://stophy.dev";
+use crate::api;
+
+const ORIGIN: &str = "https://api.stophy.dev";
 
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Pending {
-    pub origin: Option<String>,
-    pub claim_url: String,
+    pub origin: String,
+    pub verifier: String,
+    pub secret: String,
     pub code: String,
-    pub expires_at: String,
+    pub url: String,
+    pub expires_at: u64,
+    pub interval: u64,
 }
 
 #[derive(Default, Deserialize, Serialize)]
@@ -29,9 +33,7 @@ pub struct Config {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub base_url: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub frontend_url: Option<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub pending_signups: Vec<Pending>,
+    pub pending_login: Option<Pending>,
     #[serde(flatten)]
     extra: Map<String, Value>,
 }
@@ -91,45 +93,31 @@ impl Config {
         lock.lock().with_context(issue)?;
         let mut config = Self::load()?;
         change(&mut config);
-        write_json(&path, &config).with_context(issue)
-    }
-
-    pub fn save_key(key: String, origin: String) -> Result<()> {
-        Self::edit(|stored| {
-            stored.base_url = Some(origin);
-            stored.api_key = Some(key);
-            stored.pending_signups.clear();
-        })
+        write(&path, &config).with_context(issue)
     }
 
     pub fn origin(&self) -> String {
-        origin(
-            "STOPHY_BASE_URL",
-            self.base_url.as_deref(),
-            stophy::API_ORIGIN,
-        )
-    }
-
-    pub fn frontend(&self) -> String {
-        origin(
-            "STOPHY_FRONTEND_URL",
-            self.frontend_url.as_deref(),
-            FRONTEND,
-        )
+        clean(env::var("STOPHY_BASE_URL").ok().as_deref())
+            .as_deref()
+            .unwrap_or_else(|| self.stored_origin())
+            .trim_end_matches('/')
+            .to_owned()
     }
 
     pub fn stored_origin(&self) -> &str {
-        self.base_url.as_deref().unwrap_or(stophy::API_ORIGIN)
+        self.base_url.as_deref().unwrap_or(ORIGIN)
     }
 
     pub fn source(&self) -> &'static str {
         if env_key().is_some() {
-            "env"
-        } else if self.stored_key_for(&self.origin()).is_some() {
-            "stored"
+            "from STOPHY_API_KEY"
         } else {
-            "none"
+            "saved by `stophy login`"
         }
+    }
+
+    pub fn key(&self) -> Option<String> {
+        env_key().or_else(|| self.stored_key_for(&self.origin()).map(str::to_owned))
     }
 
     fn stored_key_for(&self, target: &str) -> Option<&str> {
@@ -137,34 +125,16 @@ impl Config {
             .as_deref()
             .filter(|_| same_origin(self.stored_origin(), target))
     }
-
-    pub fn key_for(&self, target: &str) -> Option<String> {
-        env_key().or_else(|| self.stored_key_for(target).map(str::to_owned))
-    }
-
-    pub fn client(&self, command: &str) -> Result<stophy::Client> {
-        let origin = self.origin();
-        let mut client = stophy::Client::with_origin(&origin, self.key_for(&origin).as_deref())?;
-        client.set_header(
-            USER_AGENT,
-            concat!("stophy-cli/", env!("CARGO_PKG_VERSION")),
-        )?;
-        client.set_header(HeaderName::from_static("x-stophy-command"), command)?;
-        if let Some(agent) = agent() {
-            client.set_header(HeaderName::from_static("x-stophy-agent"), &agent)?;
-        }
-        Ok(client)
-    }
 }
 
-pub fn same_origin(left: &str, right: &str) -> bool {
-    stophy::http_url(left)
+fn same_origin(left: &str, right: &str) -> bool {
+    api::origin(left)
         .ok()
-        .zip(stophy::http_url(right).ok())
+        .zip(api::origin(right).ok())
         .is_some_and(|(left, right)| left.origin() == right.origin())
 }
 
-pub fn write_json(path: &Path, value: &impl Serialize) -> Result<()> {
+pub fn write(path: &Path, value: &impl Serialize) -> Result<()> {
     let dir = path
         .parent()
         .context("The file needs a parent directory.")?;
@@ -186,13 +156,6 @@ fn clean(value: Option<&str>) -> Option<String> {
 
 pub fn env_key() -> Option<String> {
     clean(env::var("STOPHY_API_KEY").ok().as_deref())
-}
-
-fn origin(variable: &str, stored: Option<&str>, default: &str) -> String {
-    clean(env::var(variable).ok().as_deref().or(stored))
-        .unwrap_or_else(|| default.to_owned())
-        .trim_end_matches('/')
-        .to_owned()
 }
 
 pub fn agent() -> Option<String> {
@@ -228,7 +191,7 @@ pub fn agent() -> Option<String> {
 #[test]
 fn saved_key_stays_on_its_origin() -> Result<()> {
     let config: Config = serde_json::from_str(r#"{"apiKey":"fixture"}"#)?;
-    assert_eq!(config.stored_key_for(stophy::API_ORIGIN), Some("fixture"));
+    assert_eq!(config.stored_key_for(ORIGIN), Some("fixture"));
     assert_eq!(config.stored_key_for("https://other.example"), None);
     Ok(())
 }
