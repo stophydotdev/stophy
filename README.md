@@ -45,7 +45,7 @@ stophy search bun runtime --limit 2
 | **Browser**        | A real browser your agent drives step by step.                     | `stophy browser open https://example.com`                           |
 | **Monitor**        | A webhook when a page, a search or a price changes.                | `stophy monitor add https://example.com --every 1d --webhook <url>` |
 
-Every price is on the [pricing page](https://docs.stophy.dev/pricing). This repo holds what you install to use it: the SDKs, the `stophy` command, the MCP server, the agent skills and the docs.
+Every price is on the [pricing page](https://docs.stophy.dev/pricing). This repo holds what you install to use it: the SDKs, the `stophy` command, the agent skills and the docs.
 
 ## Install
 
