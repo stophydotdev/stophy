@@ -15,7 +15,7 @@ npm install stophy
 pip install stophy
 ```
 
-The SDKs and REST read a key from `STOPHY_API_KEY`. Your person creates it at https://stophy.dev/dashboard/api-keys and puts it in the app's secret store or an ignored `.env` file, so it never passes through chat or code. A key can be limited to the endpoints the app uses and given a spend cap.
+The SDKs and REST read a key from `STOPHY_API_KEY`. The user creates it at https://stophy.dev/dashboard/api-keys and puts it in the app's secret store or an ignored `.env` file, so it never passes through chat or code. A key can be limited to the endpoints the app uses and given a spend cap.
 
 ## Quick start
 
@@ -62,9 +62,10 @@ curl https://api.stophy.dev/v1/scrape \
 | `POST /v1/scrape` | `url`, or `tool: {provider, capability, options}` |
 | `POST /v1/map` | `url`, `search` |
 | `POST /v1/crawl`, `GET /v1/crawl/{id}` | a job: poll until `completed`, follow `next_cursor`, or send a `webhook` |
-| `POST /v1/batch/scrape` | your own list of URLs, also a job |
+| `POST /v1/batch/scrape`, `GET /v1/batch/scrape/{id}` | `urls`; a job, polled the same way |
 | `POST /v1/parse` | a file upload or a `url` |
-| `POST /v1/browsers`, `/v1/monitor` | a browser over CDP, a change alert |
+| `POST /v1/browsers` | opens a browser and returns its CDP address |
+| `POST /v1/monitor` | `schedule`, `webhook` and what to watch |
 
 ## What the app must handle
 
