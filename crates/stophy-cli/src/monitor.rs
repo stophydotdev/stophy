@@ -84,13 +84,19 @@ impl Monitor {
                 let query: Vec<_> = cursor.iter().map(|at| ("cursor", at.as_str())).collect();
                 let answer = Api::connect()?.get(&["monitor"], &query).await?;
                 let data = answer.data();
-                let found = text::list(&data["items"]).len();
+                let items = text::list(&data["items"]);
+                let found = items.len();
                 let text = if found == 0 {
                     "No monitors yet.".to_owned()
                 } else {
                     text::listing(data)
                 };
-                out.show(&answer, &Page::new("monitor", "list", &Value::Null, text))?;
+                let mut page = Page::new("monitor", "list", &Value::Null, text);
+                page.unsaved = items
+                    .iter()
+                    .any(|item| body::private(&item["run"]))
+                    .then_some(PRIVATE);
+                out.show(&answer, &page)?;
                 out.footer(&answer, &[count(found, "monitor")]);
                 if let Some(cursor) = data["next_cursor"].as_str() {
                     out.note(&format!("For more, add --cursor {cursor}"));

@@ -140,7 +140,10 @@ fn failed(error: &anyhow::Error, json: bool) {
         return output::note(&format!("Error: {error:#}"));
     };
     if json && !refused.body.is_null() {
-        return output::print(&refused.text);
+        if let Err(error) = output::print(&refused.text) {
+            output::note(&format!("Error: {error:#}"));
+        }
+        return;
     }
     output::note(&format!("Error: {refused} ({})", refused.code));
     output::note(&format!("Next: {}", refused.next()));

@@ -1,13 +1,15 @@
 use std::{
     io::{self, IsTerminal, Write},
-    process::Command,
+    process::{Command, Stdio},
 };
 
 use anyhow::{Result, bail};
 use clap::Args;
+use serde_json::{Value, json};
 
 use crate::{config::Config, login, output::note};
 
+const HEADER: &str = "Authorization: Bearer <your key>";
 const NPX: &str = if cfg!(windows) { "npx.cmd" } else { "npx" };
 
 #[derive(Args)]
@@ -89,25 +91,20 @@ impl Init {
         let config = Config::load()?;
         let address = format!("{}/mcp", config.origin());
         let add = ["mcp", "add", "--transport", "http", "stophy", &address];
-        let header = |key: &str| format!("Authorization: Bearer {key}");
         let installed = Command::new("claude").arg("--version").output().is_ok();
         if let Some(key) = config.key().filter(|_| claude && installed) {
             if self.wants("Add the Stophy MCP server to Claude Code?")? {
-                let done = Command::new("claude")
-                    .args(add)
-                    .args(["--header", &header(&key)])
-                    .status()?;
-                if !done.success() {
-                    bail!(
-                        "Claude Code did not add it. If it has an older Stophy server, run `claude mcp remove stophy`, then `stophy init` again."
-                    );
-                }
+                give_claude(&json!({
+                    "type": "http",
+                    "url": address,
+                    "headers": { "Authorization": format!("Bearer {key}") },
+                }))?;
             }
         } else if claude {
             note(&format!(
                 "For the MCP server, run: claude {} --header \"{}\"",
                 add.join(" "),
-                header("<your key>")
+                HEADER
             ));
         } else if agent == "codex" {
             note(&format!(
@@ -116,11 +113,27 @@ impl Init {
         } else {
             note(&format!(
                 "For the MCP server, add {address} to your agent's settings, with the header `{}`.",
-                header("<your key>")
+                HEADER
             ));
         }
         Ok(())
     }
+}
+
+fn give_claude(server: &Value) -> Result<()> {
+    let mut claude = Command::new("claude")
+        .args(["mcp", "add-json", "stophy", "-"])
+        .stdin(Stdio::piped())
+        .spawn()?;
+    if let Some(mut input) = claude.stdin.take() {
+        input.write_all(server.to_string().as_bytes())?;
+    }
+    if !claude.wait()?.success() {
+        bail!(
+            "Claude Code did not add it. Update Claude Code. If it has an older Stophy server, run `claude mcp remove stophy`. Then run `stophy init` again."
+        );
+    }
+    Ok(())
 }
 
 fn ran(program: &str, args: &[&str]) -> Result<()> {

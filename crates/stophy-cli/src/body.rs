@@ -19,11 +19,11 @@ pub struct Extra {
 impl Extra {
     pub fn with(self, fields: Value) -> Value {
         let mut body = self.options.unwrap_or_default();
-        if self.zero_data_retention {
-            body.insert("zero_data_retention".to_owned(), Value::Bool(true));
-        }
         if let Value::Object(fields) = fields {
             body.extend(fields.into_iter().filter(|(_, value)| given(value)));
+        }
+        if self.zero_data_retention {
+            body.insert("zero_data_retention".to_owned(), Value::Bool(true));
         }
         Value::Object(body)
     }

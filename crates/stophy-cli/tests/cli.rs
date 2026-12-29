@@ -3,9 +3,10 @@ use std::{
     io::{BufRead, BufReader, Read, Write},
     net::{TcpListener, TcpStream},
     path::PathBuf,
-    process::{Command, Output},
+    process::{Command, Output, Stdio},
     sync::{Arc, Mutex, PoisonError},
     thread,
+    time::Duration,
 };
 
 use anyhow::{Context, Result};
@@ -13,6 +14,8 @@ use serde_json::{Value, json};
 use tempfile::TempDir;
 
 type Reply = (u16, Value);
+
+const NEVER: u16 = 0;
 
 #[derive(Clone)]
 struct Asked {
@@ -52,12 +55,14 @@ fn serve(stream: &TcpStream, reply: &Reply) -> Result<Asked> {
     let mut body = vec![0; size];
     reader.read_exact(&mut body)?;
     let text = reply.1.to_string();
-    write!(
-        &mut &*stream,
-        "HTTP/1.1 {} x\r\ncontent-type: application/json\r\nconnection: close\r\ncontent-length: {}\r\n\r\n{text}",
-        reply.0,
-        text.len()
-    )?;
+    if reply.0 != NEVER {
+        write!(
+            &mut &*stream,
+            "HTTP/1.1 {} x\r\ncontent-type: application/json\r\nconnection: close\r\ncontent-length: {}\r\n\r\n{text}",
+            reply.0,
+            text.len()
+        )?;
+    }
     Ok(Asked {
         line: line.replace(" HTTP/1.1\r\n", ""),
         key,
@@ -72,6 +77,7 @@ impl Fake {
         let asked = Arc::new(Mutex::new(Vec::new()));
         let seen = Arc::clone(&asked);
         thread::spawn(move || {
+            let mut open = Vec::new();
             for reply in replies {
                 let Ok((stream, _)) = listener.accept() else {
                     return;
@@ -81,6 +87,7 @@ impl Fake {
                         .unwrap_or_else(PoisonError::into_inner)
                         .push(request);
                 }
+                open.push(stream);
             }
         });
         Ok(Self {
@@ -562,6 +569,168 @@ fn mcp_setup_asks_for_a_key_and_never_prints_it() -> Result<()> {
         assert!(err(&done).contains(advice), "{}", err(&done));
         assert!(!err(&done).contains("st_test_key"));
     }
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn an_interrupt_closes_a_browser_nobody_has_seen_yet() -> Result<()> {
+    let fake = Fake::new(vec![
+        ok(json!({ "id": "br_1" })),
+        (NEVER, Value::Null),
+        ok(json!({ "status": "stopped" })),
+    ])?;
+    let child = fake
+        .command(&["browser", "open", "a.com"])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    while fake.asked().len() < 2 {
+        thread::sleep(Duration::from_millis(20));
+    }
+    Command::new("kill")
+        .args(["-INT", &child.id().to_string()])
+        .status()?;
+    let done = child.wait_with_output()?;
+    assert!(!done.status.success());
+    assert!(err(&done).contains("Browser br_1 is open."));
+    assert!(err(&done).contains("Browser br_1 is closed."));
+    assert_eq!(fake.asked()[2].line, "DELETE /v1/browsers/br_1");
+    Ok(())
+}
+
+#[test]
+fn a_first_page_that_does_not_open_is_a_failure() -> Result<()> {
+    let failed = json!({ "action": 0, "message": "It timed out." });
+    let fake = Fake::new(vec![
+        ok(json!({ "id": "br_1" })),
+        ok(json!({ "url": "about:blank", "failed": failed })),
+    ])?;
+    let done = fake.run(&["browser", "open", "a.com"])?;
+    assert_eq!(done.status.code(), Some(1));
+    assert!(err(&done).contains("It timed out."));
+    assert!(out(&done).contains("Browser: br_1"));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn claude_gets_the_key_through_stdin() -> Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    let fake = Fake::new(vec![])?;
+    let home = fake.home.path();
+    let claude = home.join("claude");
+    fs::write(
+        &claude,
+        "#!/bin/sh\n[ \"$1\" = --version ] && exit\necho \"$@\" > args\ncat > input\n",
+    )?;
+    fs::set_permissions(&claude, fs::Permissions::from_mode(0o755))?;
+    let path = format!("{}:/usr/bin:/bin", home.display());
+    fake.command(&["init", "--all", "--skip-auth", "--skip-skills"])
+        .env("PATH", path)
+        .output()?;
+    assert_eq!(
+        fs::read_to_string(home.join("args"))?,
+        "mcp add-json stophy -\n"
+    );
+    let input: Value = serde_json::from_slice(&fs::read(home.join("input"))?)?;
+    assert_eq!(input["headers"]["Authorization"], "Bearer st_test_key");
+    assert_eq!(input["url"], format!("{}/mcp", fake.origin));
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn links_in_the_folder_never_lead_a_save_outside_it() -> Result<()> {
+    use std::os::unix::fs::symlink;
+    let fake = Fake::new(vec![page(&long()), page(&long())])?;
+    let home = fake.home.path();
+    fs::create_dir(home.join("elsewhere"))?;
+    symlink("elsewhere", home.join(".stophy"))?;
+    let done = fake.run(&["scrape", "a.com"])?;
+    assert_eq!(out(&done), long());
+    assert!(err(&done).contains("is a link to another place"));
+    assert_eq!(fs::read_dir(home.join("elsewhere"))?.count(), 0);
+    fs::remove_file(home.join(".stophy"))?;
+    fs::create_dir(home.join(".stophy"))?;
+    symlink("../outside", home.join(".stophy/.gitignore"))?;
+    fake.run(&["scrape", "a.com"])?;
+    assert!(!home.join("outside").exists());
+    Ok(())
+}
+
+#[test]
+fn a_private_monitor_stays_private() -> Result<()> {
+    let item = |private: bool| {
+        json!({
+            "id": "mon_1",
+            "run": { "url": "https://a.com", "zero_data_retention": private },
+            "name": long(),
+        })
+    };
+    let fake = Fake::new(vec![
+        ok(item(true)),
+        ok(json!({ "items": [item(false), item(true)] })),
+    ])?;
+    fake.run(&[
+        "monitor",
+        "add",
+        "--run",
+        r#"{"url":"https://a.com","zero_data_retention":false}"#,
+        "--zero-data-retention",
+        "--every",
+        "1d",
+        "--webhook",
+        "https://a.com/hook",
+    ])?;
+    assert_eq!(fake.body()?["run"]["zero_data_retention"], true);
+    let done = fake.run(&["monitor", "list"])?;
+    assert!(err(&done).contains("This is private"));
+    assert!(!fake.home.path().join(".stophy").exists());
+    Ok(())
+}
+
+#[test]
+fn a_crawl_says_its_id_and_its_planning_cost() -> Result<()> {
+    let started = json!({
+        "success": true, "data": { "id": "crawl_1", "status": "queued" }, "cost_usd": 0.007,
+    });
+    let fake = Fake::new(vec![
+        (202, started.clone()),
+        (202, started),
+        ok(json!({ "status": "completed", "items": [] })),
+    ])?;
+    let done = fake.run(&["crawl", "a.com", "--prompt", "docs", "--no-wait"])?;
+    assert_eq!(err(&done), "[$0.007]\n");
+    let done = fake.run(&["crawl", "a.com", "--json"])?;
+    assert!(err(&done).contains("Crawl crawl_1 started."));
+    assert!(serde_json::from_str::<Value>(&out(&done)).is_ok());
+    Ok(())
+}
+
+#[test]
+fn a_key_that_cannot_read_usage_is_still_signed_in() -> Result<()> {
+    let refusal = json!({
+        "success": false,
+        "error": { "code": "forbidden", "message": "You don't have access to this." },
+    });
+    let fake = Fake::new(vec![(403, refusal)])?;
+    let done = fake.run(&["status"])?;
+    assert!(done.status.success());
+    assert!(out(&done).contains("Balance: unknown."));
+    Ok(())
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn a_full_disk_is_a_failure() -> Result<()> {
+    let fake = Fake::new(vec![page("Text")])?;
+    let done = fake
+        .command(&["scrape", "a.com"])
+        .stdout(File::options().write(true).open("/dev/full")?)
+        .output()?;
+    assert_eq!(done.status.code(), Some(1));
+    assert!(err(&done).contains("Could not print the answer"));
     Ok(())
 }
 

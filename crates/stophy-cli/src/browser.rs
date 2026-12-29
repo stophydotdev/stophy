@@ -1,11 +1,12 @@
 use anyhow::{Context, Result, bail};
 use clap::{Args, Subcommand};
 use serde_json::{Value, json};
+use tokio::signal::ctrl_c;
 
 use crate::{
     api::{Api, address},
     body::Extra,
-    output::{Output, Page, dollars},
+    output::{Output, Page, dollars, note},
     text::{list, plain},
 };
 
@@ -40,7 +41,7 @@ pub struct Browser {
 
 #[derive(Subcommand)]
 enum Command {
-    #[command(about = "Open a browser ($0.06 an hour until you close it)")]
+    #[command(about = "Open a browser ($0.06 an hour plus $0.20 per GB)")]
     Open {
         #[arg(help = "The first page to go to")]
         url: Option<String>,
@@ -50,7 +51,11 @@ enum Command {
             help = "Close by itself after this (default 900000)"
         )]
         timeout: Option<u64>,
-        #[arg(long, value_name = "KIND", help = "residential ($5 per GB) or none")]
+        #[arg(
+            long,
+            value_name = "KIND",
+            help = "residential ($5 per GB instead) or none"
+        )]
         proxy: Option<String>,
         #[arg(long, value_name = "CODE", help = "Country, with --proxy residential")]
         country: Option<String>,
@@ -100,8 +105,27 @@ impl Browser {
 
 async fn open(out: &Output, url: Option<String>, body: &Value) -> Result<()> {
     let api = Api::connect()?;
+    let mut interrupt = tokio::spawn(ctrl_c());
     let mut answer = api.post(&["browsers"], body).await?;
     let id = plain(&answer.data()["id"]);
+    let traffic = if body["proxy"] == "residential" {
+        "$5"
+    } else {
+        "$0.20"
+    };
+    note(&format!(
+        "Browser {id} is open. It costs $0.06 an hour plus {traffic} per GB. Close it with `stophy browser close {id}`."
+    ));
+    let first = async {
+        let Some(url) = url else { return Ok(None) };
+        let first = json!({ "actions": [{ "type": "goto", "url": address(&url) }] });
+        api.post(&["browsers", &id, "act"], &first).await.map(Some)
+    };
+    let first = tokio::select! {
+        biased;
+        Ok(Ok(())) = &mut interrupt => return stopped(&api, &id).await,
+        first = first => first,
+    };
     let mut text = [
         ("Browser", "id"),
         ("Watch it", "live_url"),
@@ -110,28 +134,43 @@ async fn open(out: &Output, url: Option<String>, body: &Value) -> Result<()> {
     ]
     .map(|(label, name)| format!("{label}: {}", plain(&answer.data()[name])))
     .join("\n");
-    let mut trouble = None;
-    if let Some(url) = url {
-        let first = json!({ "actions": [{ "type": "goto", "url": address(&url) }] });
-        match api.post(&["browsers", &id, "act"], &first).await {
-            Ok(page) => {
-                text.push_str(&format!("\n\n{}", seen(page.data())));
-                answer.body["data"]["page"] = page.data().clone();
-                answer.text = answer.body.to_string();
-            }
-            Err(error) => trouble = Some(error),
+    let went = match first {
+        Ok(Some(page)) => {
+            text.push_str(&format!("\n\n{}", seen(page.data())));
+            answer.body["data"]["page"] = page.data().clone();
+            answer.text = answer.body.to_string();
+            worked(page.data())
         }
-    }
+        Ok(None) => Ok(()),
+        Err(error) => Err(error),
+    };
     let page = Page {
         text,
         unsaved: Some(UNSAVED),
         ..Page::default()
     };
     out.show(&answer, &page)?;
-    out.note(&format!(
-        "It costs $0.06 an hour. Close it with `stophy browser close {id}`."
-    ));
-    trouble.map_or(Ok(()), Err)
+    went
+}
+
+async fn stopped(api: &Api, id: &str) -> Result<()> {
+    match api.delete(&["browsers", id]).await {
+        Ok(_) => bail!("Stopped. Browser {id} is closed."),
+        Err(error) => {
+            bail!("Browser {id} may still be open ({error:#}). Run `stophy browser close {id}`.")
+        }
+    }
+}
+
+fn worked(data: &Value) -> Result<()> {
+    if let Some(at) = data["failed"]["action"].as_u64() {
+        bail!(
+            "Step {} did not work: {} Later steps did not run.",
+            at + 1,
+            plain(&data["failed"]["message"])
+        );
+    }
+    Ok(())
 }
 
 async fn act(out: &Output, id: &str, steps: &[String]) -> Result<()> {
@@ -155,14 +194,7 @@ async fn act(out: &Output, id: &str, steps: &[String]) -> Result<()> {
         ..Page::default()
     };
     out.show(&answer, &page)?;
-    if let Some(at) = data["failed"]["action"].as_u64() {
-        bail!(
-            "Step {} did not work: {} Later steps did not run.",
-            at + 1,
-            plain(&data["failed"]["message"])
-        );
-    }
-    Ok(())
+    worked(data)
 }
 
 async fn close(out: &Output, id: &str) -> Result<()> {

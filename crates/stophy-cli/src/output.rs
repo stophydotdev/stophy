@@ -62,19 +62,13 @@ impl Output {
         if self.json {
             return match self.path() {
                 Some(path) => keep(path, &answer.text),
-                None => {
-                    print(&answer.text);
-                    Ok(())
-                }
+                None => print(&answer.text),
             };
         }
         let drawn = self.pictures(page)?;
         match self.path().filter(|path| !(drawn && picture(path))) {
             Some(path) => keep(path, &page.text),
-            None => {
-                self.text(page);
-                Ok(())
-            }
+            None => self.text(page),
         }
     }
 
@@ -118,7 +112,7 @@ impl Output {
             .map(Path::new)
     }
 
-    fn text(&self, page: &Page) {
+    fn text(&self, page: &Page) -> Result<()> {
         let count = page.text.chars().count();
         if count <= LIMIT || self.file.is_some() || redirected() {
             return print(&page.text);
@@ -146,7 +140,7 @@ impl Output {
             thousands(part.chars().count()),
             thousands(count),
             path.display()
-        ));
+        ))
     }
 
     fn pictures(&self, page: &Page) -> Result<bool> {
@@ -194,7 +188,7 @@ fn keep(path: &Path, text: &str) -> Result<()> {
         .and_then(|()| fs::write(path, line(text)));
     if let Err(error) = written {
         note("Could not save the file. Here is everything.");
-        print(text);
+        print(text)?;
         return Err(error).with_context(|| format!("Could not save {}", path.display()));
     }
     note(&format!(
@@ -210,10 +204,16 @@ fn store(path: &Path, bytes: &[u8]) -> Result<()> {
         Some(folder) if folder != Path::new("") => folder,
         _ => Path::new("."),
     };
-    fs::create_dir_all(folder)?;
-    if folder == Path::new(FOLDER) && !folder.join(".gitignore").exists() {
-        fs::write(folder.join(".gitignore"), "*\n")?;
+    if folder == Path::new(FOLDER) {
+        if folder.is_symlink() {
+            bail!("{FOLDER} is a link to another place");
+        }
+        fs::create_dir_all(folder)?;
+        if let Ok(mut ignore) = File::create_new(folder.join(".gitignore")) {
+            ignore.write_all(b"*\n")?;
+        }
     }
+    fs::create_dir_all(folder)?;
     let mut file = NamedTempFile::new_in(folder)?;
     file.write_all(bytes)?;
     file.persist(path)?;
@@ -281,13 +281,14 @@ fn safe(text: &str, terminal: bool) -> String {
     }
 }
 
-pub fn print(text: &str) {
+pub fn print(text: &str) -> Result<()> {
     let mut out = io::stdout();
     let text = safe(&line(text), out.is_terminal());
-    if let Err(error) = out.write_all(text.as_bytes()).and_then(|()| out.flush())
-        && error.kind() != io::ErrorKind::BrokenPipe
-    {
-        note(&format!("Could not print the answer: {error}"));
+    match out.write_all(text.as_bytes()).and_then(|()| out.flush()) {
+        Err(error) if error.kind() != io::ErrorKind::BrokenPipe => {
+            Err(error).context("Could not print the answer")
+        }
+        _ => Ok(()),
     }
 }
 

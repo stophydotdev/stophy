@@ -8,7 +8,7 @@ use tokio::time::sleep;
 use crate::{
     api::{Answer, Api, address},
     body::{self, Extra},
-    output::{Output, Page, count, dollars},
+    output::{Output, Page, count, dollars, note},
     text,
 };
 
@@ -82,9 +82,11 @@ impl Crawl {
         };
         if self.no_wait {
             let text = format!("Crawl {id} started. Read it with `stophy crawl {id}`.");
-            return out.show(&started, &Page::new("crawl", id, &body, text));
+            out.show(&started, &Page::new("crawl", id, &body, text))?;
+            out.footer(&started, &[]);
+            return Ok(());
         }
-        out.note(&format!(
+        note(&format!(
             "Crawl {id} started. You can stop waiting and read it later with `stophy crawl {id}`."
         ));
         let answer = finished(&api, out, id, true).await?;
