@@ -1,5 +1,11 @@
 # @stophy/cli
 
+## 3.2.1
+
+### Patch Changes
+
+- Restore Linux distribution packages and the Windows ZIP. Reject `stophy monitor list` requests that combine an ID with `--cursor`.
+
 ## 3.2.0
 
 ### Minor Changes

@@ -10,7 +10,7 @@
     },
     "apps/cli": {
       "name": "@stophy/cli",
-      "version": "3.2.0",
+      "version": "3.2.1",
       "bin": {
         "stophy": "./bin.cjs",
       },

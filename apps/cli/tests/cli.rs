@@ -383,6 +383,16 @@ fn a_site_alone_lists_its_tools() -> Result<()> {
 }
 
 #[test]
+fn a_single_monitor_cannot_have_a_list_cursor() -> Result<()> {
+    let fake = Fake::new(vec![ok(json!({ "id": "mon_1" }))])?;
+    let done = fake.run(&["monitor", "list", "mon_1", "--cursor", "next"])?;
+    assert!(!done.status.success());
+    assert!(err(&done).contains("--cursor"));
+    assert!(fake.asked().is_empty());
+    Ok(())
+}
+
+#[test]
 fn a_monitor_update_sends_only_what_changes() -> Result<()> {
     for (args, body) in [
         (&["--pause"][..], json!({ "paused": true })),

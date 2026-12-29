@@ -22,7 +22,9 @@ def part(page: Mapping[str, Any], start: int, most: int) -> dict[str, Any]:
 class ReadPageTool(Tool):
     def _invoke(self, tool_parameters: dict[str, Any]) -> Generator[ToolInvokeMessage, None, None]:
         url = str(tool_parameters["url"]).strip()
-        most = whole(tool_parameters.get("max_chars")) or 40_000
+        most = whole(tool_parameters.get("max_chars"))
+        if most is None:
+            most = 40_000
         start = whole(tool_parameters.get("start")) or 0
         if most < 1 or start < 0:
             raise ValueError("max_chars must be 1 or more, and start 0 or more.")

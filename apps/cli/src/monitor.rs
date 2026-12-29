@@ -23,7 +23,7 @@ enum Command {
     List {
         #[arg(help = "Show only this monitor")]
         id: Option<String>,
-        #[arg(long, help = "The cursor from the last list")]
+        #[arg(long, conflicts_with = "id", help = "The cursor from the last list")]
         cursor: Option<String>,
     },
     #[command(about = "Change, pause or resume a monitor")]

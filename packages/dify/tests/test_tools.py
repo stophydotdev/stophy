@@ -168,6 +168,16 @@ def test_a_long_page_comes_in_parts_that_join_into_the_whole_page(api: FakeStoph
     assert read(start=99.0) == {"markdown": "", "total_chars": 18}
 
 
+@pytest.mark.parametrize("limit", [0, "0"])
+def test_zero_page_limit_is_refused_before_any_call(api: FakeStophy, limit: int | str) -> None:
+    tool = ReadPageTool.from_credentials({"api_key": "st_test"})
+
+    with pytest.raises(ValueError, match="max_chars must be 1 or more"):
+        list(tool.invoke({"url": "https://example.com", "max_chars": limit}))
+
+    assert api.requests == []
+
+
 def test_a_fractional_price_is_refused_before_any_call(api: FakeStophy) -> None:
     tool = HomeSearchTool.from_credentials({"api_key": "st_test"})
 

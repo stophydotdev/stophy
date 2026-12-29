@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "stophy": {
+      "type": "http",
+      "url": "https://mcp.stophy.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer ${STOPHY_API_KEY:-}"
+      }
+    }
+  }
+}
