@@ -243,6 +243,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       exists: ${{ steps.version.outputs.exists }}
+      released: ${{ steps.version.outputs.released }}
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -253,9 +254,12 @@ jobs:
           node-version: "24"
           package-manager-cache: false
       - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(node -p "require('./cli/package.json').version")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" > /dev/null 2>&1; then echo "released=true" >> "$GITHUB_OUTPUT"; else echo "released=false" >> "$GITHUB_OUTPUT"; fi
           if npm view "@stophy/cli@${VERSION}" version > /dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "exists=false" >> "$GITHUB_OUTPUT"
           grep -qx "version = \"$VERSION\"" crates/stophy-cli/Cargo.toml || { echo "Set the version in crates/stophy-cli/Cargo.toml to $VERSION" >&2; exit 1; }
@@ -263,12 +267,13 @@ jobs:
   build-cli:
     name: Build the CLI
     needs: check-cli
-    if: needs.check-cli.outputs.exists == 'false'
+    if: needs.check-cli.outputs.exists == 'false' || needs.check-cli.outputs.released == 'false'
     uses: ./.github/workflows/cli.yml
 
   publish-cli-npm:
     name: Publish the CLI to npm
-    needs: build-cli
+    needs: [check-cli, build-cli]
+    if: needs.check-cli.outputs.exists == 'false'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -292,7 +297,8 @@ jobs:
 
   release-cli:
     name: Release the CLI on GitHub
-    needs: [check-cli, publish-cli-npm]
+    needs: [check-cli, build-cli, publish-cli-npm]
+    if: ${{ !cancelled() && needs.build-cli.result == 'success' && needs.publish-cli-npm.result != 'failure' && needs.check-cli.outputs.released == 'false' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

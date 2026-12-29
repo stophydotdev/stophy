@@ -1,25 +1,30 @@
 use anyhow::Result;
+use serde_json::json;
 
 use crate::{
-    api::{Api, Refused},
+    api::{Answer, Api, Refused},
     config::Config,
-    output::{Output, Page, print},
+    output::{Output, Page},
     usage,
 };
 
 pub async fn run(out: &Output) -> Result<()> {
     let source = Config::load()?.source();
-    let shown = |balance: &str| {
-        let version = env!("CARGO_PKG_VERSION");
-        format!("Stophy {version}\nKey: {source}\n{balance}")
-    };
     let answer = match usage::read(&Api::connect()?).await {
-        Err(error) if !out.json && limited(&error) => {
-            return print(&shown("Balance: unknown. This key can't read it."));
+        Err(error) if limited(&error) => {
+            let body = json!({ "balance_usd": null });
+            Answer {
+                text: body.to_string(),
+                body,
+            }
         }
         answer => answer?,
     };
-    let text = shown(&usage::balance(&answer));
+    let text = format!(
+        "Stophy {}\nKey: {source}\n{}",
+        env!("CARGO_PKG_VERSION"),
+        usage::balance(&answer)
+    );
     let page = Page {
         text,
         ..Page::default()

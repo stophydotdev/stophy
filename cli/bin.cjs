@@ -17,7 +17,7 @@ function run(args) {
   const child = spawn(binary, args, { stdio: "inherit" });
   const handlers = new Map();
   for (const signal of ["SIGINT", "SIGTERM"]) {
-    const forward = () => child.kill(signal);
+    const forward = () => platform === "win32" || child.kill(signal);
     handlers.set(signal, forward);
     process.on(signal, forward);
   }

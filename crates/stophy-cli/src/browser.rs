@@ -123,8 +123,15 @@ async fn open(out: &Output, url: Option<String>, body: &Value) -> Result<()> {
     };
     let first = tokio::select! {
         biased;
-        Ok(Ok(())) = &mut interrupt => return stopped(&api, &id).await,
+        Ok(Ok(())) = &mut interrupt => bail!("Stopped. {}", ended(&api, &id).await),
         first = first => first,
+    };
+    let first = match first {
+        Ok(first) => first,
+        Err(error) => {
+            note(&ended(&api, &id).await);
+            return Err(error);
+        }
     };
     let mut text = [
         ("Browser", "id"),
@@ -135,14 +142,13 @@ async fn open(out: &Output, url: Option<String>, body: &Value) -> Result<()> {
     .map(|(label, name)| format!("{label}: {}", plain(&answer.data()[name])))
     .join("\n");
     let went = match first {
-        Ok(Some(page)) => {
+        Some(page) => {
             text.push_str(&format!("\n\n{}", seen(page.data())));
             answer.body["data"]["page"] = page.data().clone();
             answer.text = answer.body.to_string();
             worked(page.data())
         }
-        Ok(None) => Ok(()),
-        Err(error) => Err(error),
+        None => Ok(()),
     };
     let page = Page {
         text,
@@ -153,13 +159,23 @@ async fn open(out: &Output, url: Option<String>, body: &Value) -> Result<()> {
     went
 }
 
-async fn stopped(api: &Api, id: &str) -> Result<()> {
+async fn ended(api: &Api, id: &str) -> String {
     match api.delete(&["browsers", id]).await {
-        Ok(_) => bail!("Stopped. Browser {id} is closed."),
+        Ok(answer) => closed(id, answer.data()),
         Err(error) => {
-            bail!("Browser {id} may still be open ({error:#}). Run `stophy browser close {id}`.")
+            format!("Browser {id} may still be open ({error:#}). Run `stophy browser close {id}`.")
         }
     }
+}
+
+fn closed(id: &str, data: &Value) -> String {
+    let seconds = data["duration_ms"].as_u64().unwrap_or_default() / 1_000;
+    let cost = data["total_cost_usd"].as_f64().map(dollars);
+    format!(
+        "Browser {id} is {}. It ran for {seconds} seconds and cost {}.",
+        plain(&data["status"]),
+        cost.as_deref().unwrap_or("an unknown amount")
+    )
 }
 
 fn worked(data: &Value) -> Result<()> {
@@ -199,14 +215,7 @@ async fn act(out: &Output, id: &str, steps: &[String]) -> Result<()> {
 
 async fn close(out: &Output, id: &str) -> Result<()> {
     let answer = Api::connect()?.delete(&["browsers", id]).await?;
-    let data = answer.data();
-    let seconds = data["duration_ms"].as_u64().unwrap_or_default() / 1_000;
-    let cost = data["total_cost_usd"].as_f64().map(dollars);
-    let text = format!(
-        "Browser {id} is {}. It ran for {seconds} seconds and cost {}.",
-        plain(&data["status"]),
-        cost.unwrap_or_default()
-    );
+    let text = closed(id, answer.data());
     out.show(
         &answer,
         &Page {

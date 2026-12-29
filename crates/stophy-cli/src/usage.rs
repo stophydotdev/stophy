@@ -39,7 +39,12 @@ pub async fn read(api: &Api) -> Result<Answer> {
 
 pub fn balance(answer: &Answer) -> String {
     let amount = answer.data()["balance_usd"].as_f64().map(dollars);
-    format!("Balance: {}", amount.unwrap_or_default())
+    format!(
+        "Balance: {}",
+        amount
+            .as_deref()
+            .unwrap_or("unknown. This key can't read it.")
+    )
 }
 
 fn table(answer: &Answer) -> String {

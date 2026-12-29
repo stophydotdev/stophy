@@ -578,7 +578,7 @@ fn an_interrupt_closes_a_browser_nobody_has_seen_yet() -> Result<()> {
     let fake = Fake::new(vec![
         ok(json!({ "id": "br_1" })),
         (NEVER, Value::Null),
-        ok(json!({ "status": "stopped" })),
+        ok(json!({ "status": "stopped", "duration_ms": 2_000, "total_cost_usd": 0.001 })),
     ])?;
     let child = fake
         .command(&["browser", "open", "a.com"])
@@ -594,7 +594,7 @@ fn an_interrupt_closes_a_browser_nobody_has_seen_yet() -> Result<()> {
     let done = child.wait_with_output()?;
     assert!(!done.status.success());
     assert!(err(&done).contains("Browser br_1 is open."));
-    assert!(err(&done).contains("Browser br_1 is closed."));
+    assert!(err(&done).contains("Browser br_1 is stopped. It ran for 2 seconds and cost $0.001."));
     assert_eq!(fake.asked()[2].line, "DELETE /v1/browsers/br_1");
     Ok(())
 }
@@ -610,6 +610,24 @@ fn a_first_page_that_does_not_open_is_a_failure() -> Result<()> {
     assert_eq!(done.status.code(), Some(1));
     assert!(err(&done).contains("It timed out."));
     assert!(out(&done).contains("Browser: br_1"));
+    Ok(())
+}
+
+#[test]
+fn a_refused_first_page_closes_the_browser_and_prints_one_answer() -> Result<()> {
+    let refusal = json!({
+        "success": false,
+        "error": { "code": "invalid_input", "message": "`url` is not valid." },
+    });
+    let fake = Fake::new(vec![
+        ok(json!({ "id": "br_1" })),
+        (400, refusal.clone()),
+        ok(json!({ "status": "stopped" })),
+    ])?;
+    let done = fake.run(&["browser", "open", "nowhere", "--json"])?;
+    assert_eq!(done.status.code(), Some(1));
+    assert_eq!(out(&done), format!("{refusal}\n"));
+    assert_eq!(fake.asked()[2].line, "DELETE /v1/browsers/br_1");
     Ok(())
 }
 
@@ -714,10 +732,20 @@ fn a_key_that_cannot_read_usage_is_still_signed_in() -> Result<()> {
         "success": false,
         "error": { "code": "forbidden", "message": "You don't have access to this." },
     });
-    let fake = Fake::new(vec![(403, refusal)])?;
+    let fake = Fake::new(vec![
+        (403, refusal.clone()),
+        (403, refusal.clone()),
+        (403, refusal),
+    ])?;
     let done = fake.run(&["status"])?;
     assert!(done.status.success());
     assert!(out(&done).contains("Balance: unknown."));
+    let done = fake.run(&["status", "--json"])?;
+    assert!(done.status.success());
+    assert_eq!(out(&done), "{\"balance_usd\":null}\n");
+    let done = fake.run(&["status", "-o", "status.txt"])?;
+    assert!(done.status.success());
+    assert!(fs::read_to_string(fake.home.path().join("status.txt"))?.contains("Balance: unknown."));
     Ok(())
 }
 
