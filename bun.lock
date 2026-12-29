@@ -63,7 +63,7 @@
       "name": "@stophy/ai-sdk",
       "version": "1.3.3",
       "dependencies": {
-        "stophy": "^1.4.2",
+        "stophy": "^4.0.0",
       },
       "devDependencies": {
         "@types/bun": "^1.1.14",
@@ -80,7 +80,7 @@
     },
     "sdk/packages/typescript": {
       "name": "stophy",
-      "version": "1.5.0",
+      "version": "4.0.0",
       "devDependencies": {
         "@types/bun": "^1.1.14",
         "tsup": "^8.3.5",
