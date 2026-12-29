@@ -103,6 +103,10 @@ Try [Scrape](/scrape) with the `json` format, or [Search](/search) with `include
 
 A field in the old API that is not in the options of the new page is gone. The API answers `400` if you send it.
 
+## MCP
+
+The MCP server no longer opens a browser to sign you in. Remove the old server from your client, then [add it again with your API key](/install-mcp#add-it-to-your-client).
+
 ## Webhooks
 
 The old `event` field is now `type`, with values like `job.completed` and `monitor.alert`. `eventId` is `event_id`. The new API signs with its own secret, so [make one](/webhooks#get-the-signing-secret) and check your code against [Check the signature](/webhooks#check-the-signature).
