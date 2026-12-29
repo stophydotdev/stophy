@@ -18,12 +18,18 @@ const FOLDER: &str = ".stophy";
 
 #[derive(Args)]
 pub struct Output {
-    #[arg(long, global = true, help = "Print the API's exact answer")]
+    #[arg(
+        long,
+        global = true,
+        display_order = 102,
+        help = "Print the API's exact answer"
+    )]
     pub json: bool,
     #[arg(
-        short,
+        short = 'o',
         long = "output",
         global = true,
+        display_order = 103,
         value_name = "FILE",
         help = "Save everything to a file (- prints everything)"
     )]

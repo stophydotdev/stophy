@@ -39,6 +39,7 @@ Results over 8,000 characters are saved in .stophy/ and the first part is shown.
 #[derive(Parser)]
 #[command(
     name = "stophy",
+    bin_name = "stophy",
     version,
     about = "Search, read and act on the web.",
     after_help = EXAMPLES,
