@@ -1,6 +1,6 @@
 [package]
 name = "stophy-cli"
-version = "3.0.0"
+version = "3.1.0"
 description = "Search, read, and act on the web from the command line"
 edition.workspace = true
 license.workspace = true
