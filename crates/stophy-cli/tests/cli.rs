@@ -600,16 +600,23 @@ fn an_interrupt_closes_a_browser_nobody_has_seen_yet() -> Result<()> {
 }
 
 #[test]
-fn a_first_page_that_does_not_open_is_a_failure() -> Result<()> {
+fn a_first_page_that_does_not_open_closes_the_browser() -> Result<()> {
     let failed = json!({ "action": 0, "message": "It timed out." });
-    let fake = Fake::new(vec![
+    let page = ok(json!({ "url": "about:blank", "failed": failed }));
+    let replies = [
         ok(json!({ "id": "br_1" })),
-        ok(json!({ "url": "about:blank", "failed": failed })),
-    ])?;
+        page.clone(),
+        ok(json!({ "status": "stopped" })),
+    ];
+    let fake = Fake::new([replies.clone(), replies].concat())?;
     let done = fake.run(&["browser", "open", "a.com"])?;
     assert_eq!(done.status.code(), Some(1));
     assert!(err(&done).contains("It timed out."));
-    assert!(out(&done).contains("Browser: br_1"));
+    assert_eq!(out(&done), "");
+    let done = fake.run(&["browser", "open", "a.com", "--json"])?;
+    assert_eq!(done.status.code(), Some(1));
+    assert_eq!(out(&done), format!("{}\n", page.1));
+    assert_eq!(fake.asked()[5].line, "DELETE /v1/browsers/br_1");
     Ok(())
 }
 

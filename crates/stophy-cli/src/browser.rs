@@ -133,6 +133,15 @@ async fn open(out: &Output, url: Option<String>, body: &Value) -> Result<()> {
             return Err(error);
         }
     };
+    if let Some(page) = &first
+        && let Err(error) = worked(page.data())
+    {
+        note(&ended(&api, &id).await);
+        if out.json {
+            out.show(page, &Page::default())?;
+        }
+        return Err(error);
+    }
     let mut text = [
         ("Browser", "id"),
         ("Watch it", "live_url"),
@@ -141,22 +150,17 @@ async fn open(out: &Output, url: Option<String>, body: &Value) -> Result<()> {
     ]
     .map(|(label, name)| format!("{label}: {}", plain(&answer.data()[name])))
     .join("\n");
-    let went = match first {
-        Some(page) => {
-            text.push_str(&format!("\n\n{}", seen(page.data())));
-            answer.body["data"]["page"] = page.data().clone();
-            answer.text = answer.body.to_string();
-            worked(page.data())
-        }
-        None => Ok(()),
-    };
+    if let Some(page) = first {
+        text.push_str(&format!("\n\n{}", seen(page.data())));
+        answer.body["data"]["page"] = page.data().clone();
+        answer.text = answer.body.to_string();
+    }
     let page = Page {
         text,
         unsaved: Some(UNSAVED),
         ..Page::default()
     };
-    out.show(&answer, &page)?;
-    went
+    out.show(&answer, &page)
 }
 
 async fn ended(api: &Api, id: &str) -> String {
