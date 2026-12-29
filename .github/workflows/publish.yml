@@ -8,6 +8,7 @@ on:
       - sdk/packages/typescript/package.json
       - sdk/packages/python/pyproject.toml
       - sdk/packages/ai-sdk/package.json
+      - cli/package.json
 
 permissions:
   contents: read
@@ -236,3 +237,78 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist/
+
+  check-cli:
+    name: Check the CLI version
+    runs-on: ubuntu-latest
+    outputs:
+      exists: ${{ steps.version.outputs.exists }}
+      released: ${{ steps.version.outputs.released }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./cli/package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" > /dev/null 2>&1; then echo "released=true" >> "$GITHUB_OUTPUT"; else echo "released=false" >> "$GITHUB_OUTPUT"; fi
+          if npm view "@stophy/cli@${VERSION}" version > /dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "exists=false" >> "$GITHUB_OUTPUT"
+          grep -qx "version = \"$VERSION\"" crates/stophy-cli/Cargo.toml || { echo "Set the version in crates/stophy-cli/Cargo.toml to $VERSION" >&2; exit 1; }
+
+  build-cli:
+    name: Build the CLI
+    needs: check-cli
+    if: needs.check-cli.outputs.exists == 'false' || needs.check-cli.outputs.released == 'false'
+    uses: ./.github/workflows/cli.yml
+
+  publish-cli-npm:
+    name: Publish the CLI to npm
+    needs: [check-cli, build-cli]
+    if: needs.check-cli.outputs.exists == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: cli-npm
+          path: pack
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+      - env:
+          FILE: ${{ needs.build-cli.outputs.file }}
+          SHA: ${{ needs.build-cli.outputs.sha256 }}
+        run: |
+          echo "$SHA  pack/$FILE" | sha256sum --check --strict
+          npm publish "./pack/$FILE" --access public --tag latest --ignore-scripts
+
+  release-cli:
+    name: Release the CLI on GitHub
+    needs: [check-cli, build-cli, publish-cli-npm]
+    if: ${{ !cancelled() && needs.build-cli.result == 'success' && needs.publish-cli-npm.result != 'failure' && needs.check-cli.outputs.released == 'false' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: cli-release
+          path: files
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ needs.check-cli.outputs.version }}
+        run: gh release create "$TAG" files/* --target "$GITHUB_SHA" --title "CLI $TAG" --notes "See [the changelog](https://github.com/$GH_REPO/blob/$GITHUB_SHA/cli/CHANGELOG.md)."

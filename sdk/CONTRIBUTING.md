@@ -10,8 +10,6 @@ Both clients are small and written by hand. When the API changes:
 2. Change the method in `client.ts`, `client.py` and `client_async.py`. A test fails when one of the three has a method the others don't.
 3. Retries live in `transport.ts` and `transport.py`. Never repeat a call that may have been charged.
 
-`openapi.json` describes the old API. Only the Rust crate `crates/stophy` still reads it.
-
 ## Check your change
 
 ```bash
