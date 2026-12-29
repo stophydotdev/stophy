@@ -55,7 +55,6 @@ Each one calls the same API.
 | ------------------------------- | ----------------------------------------------- | ---------------------------------------------------- |
 | TypeScript                      | `npm install stophy`                            | [sdk/packages/typescript](./sdk/packages/typescript) |
 | Python                          | `pip install stophy`                            | [sdk/packages/python](./sdk/packages/python)         |
-| Rust                            | Use the `stophy` crate                          | [crates/stophy](./crates/stophy)                     |
 | A terminal or a script          | `curl -fsSL https://stophy.dev/install \| bash` | [cli](./cli)                                         |
 | An agent over MCP               | Connect to `https://api.stophy.dev/mcp`         | [mcp](./mcp)                                         |
 | Claude Code, Cursor, Gemini CLI | `npx skills add stophydotdev/stophy`            | [skills](./skills)                                   |

@@ -49,7 +49,6 @@ jobs:
               - '.cargo/**'
               - 'Cargo.toml'
               - 'Cargo.lock'
-              - 'sdk/openapi.json'
               - 'sdk/test/typescript/windows-installer.ps1'
               - '.github/workflows/ci.yml'
               - '.github/workflows/cli.yml'
@@ -93,7 +92,6 @@ jobs:
         working-directory: .
       - run: bun run type-check
       - run: bun run build:ts
-      - run: bun run generate:check
       - run: bun run test:ts
 
   ai-sdk:
@@ -132,10 +130,6 @@ jobs:
       - run: uv run --project packages/python ruff check packages/python/src test/python && uv run --project packages/python ruff format --check packages/python/src test/python
       - run: uv run --directory packages/python pyright
       - run: uv build --project packages/python
-      - run: |
-          uv run --project packages/python python scripts/gen_python.py
-          uv run --project packages/python ruff format packages/python/src/stophy/generated
-          git diff --exit-code -- packages/python/src/stophy/generated
       - run: uv --project packages/python run pytest
 
   langchain:
@@ -177,7 +171,7 @@ jobs:
   rust:
     needs: changes
     if: needs.changes.outputs.rust == 'true'
-    name: Rust SDK, CLI and MCP
+    name: Rust CLI
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -186,7 +180,6 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo +stable fmt --all --check
-      - run: python3 crates/stophy/generate.py --check
       - run: cargo +stable clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo +stable test --locked --workspace
 

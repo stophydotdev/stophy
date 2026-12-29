@@ -4,14 +4,11 @@ Thanks for contributing to Stophy.
 
 ## Keep the clients in sync with the API
 
-Both clients are generated from the Stophy OpenAPI document, which is stored as `openapi.json`. To pick up new or changed endpoints, run:
+Both clients are small and written by hand. When the API changes:
 
-```bash
-bun run sync
-bun run generate
-```
-
-`sync` downloads the live OpenAPI document and its parser names, into `openapi.json` and `parsers.json`. To read them from another server, set `STOPHY_OPENAPI_URL`. It keeps only the operations the clients expose, listed in `scripts/sync-openapi.ts`: add an operation there to expose it. `generate` rebuilds the TypeScript methods and the Python models and methods. Do not edit `packages/typescript/src/generated/` or `packages/python/src/stophy/generated/` by hand.
+1. Change the types in `packages/typescript/src/types.ts` and `packages/python/src/stophy/types.py`.
+2. Change the method in `client.ts`, `client.py` and `client_async.py`. A test fails when one of the three has a method the others don't.
+3. Retries live in `transport.ts` and `transport.py`. Never repeat a call that may have been charged.
 
 ## Check your change
 

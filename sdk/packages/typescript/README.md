@@ -8,71 +8,113 @@ Search, read, and act on the web. This is the typed Stophy client for TypeScript
 npm install stophy
 ```
 
+It needs Node 20.3 or newer, Bun or Deno. Get a key at [stophy.dev/signup](https://stophy.dev/signup) and set it as `STOPHY_API_KEY`.
+
 ## Example
 
 ```ts
 import { Stophy } from "stophy";
 
 const stophy = new Stophy();
-const page = await stophy.scrape({ url: "https://example.com", formats: ["markdown"] });
-console.log(page.data.markdown);
+
+const page = await stophy.scrape("https://example.com");
+console.log(page.markdown, page.metadata.title);
+
+const { web = [] } = await stophy.search("web scraping api", { limit: 5 });
+console.log(web.map((result) => result.url));
 ```
 
-That call needs no key. Every method and result is typed, and each method sends one call to the [Stophy API](https://api.stophy.dev/openapi.json) and returns its JSON as is. `scrape` returns `{ success, data }`, and `map` returns `{ success, links }`.
+Each method returns the data itself. Options and fields have the same names as in the API, like `only_main_content`.
 
-## Pick a method
+## Methods
 
-| Method                    | Use it to                                                                       |
-| ------------------------- | ------------------------------------------------------------------------------- |
-| `search`                  | Search the web, news, images, research papers or YouTube videos                 |
-| `scrape`                  | Read one page as Markdown, HTML, links, a screenshot or JSON                    |
-| `parsed`                  | Read a site's own data, such as Reddit posts or Google Maps places, as JSON     |
-| `map`                     | List the pages on a site, to find the right one before you read it              |
-| `parse`                   | Turn a PDF, Word, Excel or PowerPoint file, or a picture of text, into Markdown |
-| `crawl`, `batch.scrape`   | Read a whole section of a site, or a list of URLs, in the background            |
-| `extract`                 | Pull the fields you name from pages, each checked against the page              |
-| `browser.task`            | Click through a public site in a cloud browser to search, filter or fill a form |
-| `limits`, `usage`, `logs` | Read your balance, your all-time usage and your recent calls                    |
+| Method                                                                          | What it does                                          |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `scrape(url, options)`                                                          | Read one page                                         |
+| `search(query, options)`                                                        | Search the web, news and images                       |
+| `findTools(words)`                                                              | Find site tools and their options. Free               |
+| `tool(provider, capability, options)`                                           | Run a site tool                                       |
+| `map(url, options)`                                                             | List a site's links                                   |
+| `parse(source, options)`                                                        | Turn a file into markdown, from a link or a `File`    |
+| `crawl(url, options)`                                                           | Read a site's pages and wait for all of them          |
+| `startCrawl`, `getCrawl`, `waitCrawl`, `cancelCrawl`                            | The same crawl, one step at a time                    |
+| `batchScrape(urls, options)`                                                    | Read a list of pages and wait for all of them         |
+| `startBatchScrape`, `getBatchScrape`, `waitBatchScrape`, `cancelBatchScrape`    | The same batch, one step at a time                    |
+| `createBrowser`, `act`, `getBrowser`, `listBrowsers`, `stopBrowser`             | Drive a real browser                                  |
+| `createMonitor`, `getMonitor`, `listMonitors`, `updateMonitor`, `deleteMonitor` | Get a webhook when a page, a tool or a search changes |
+| `usage(options)`, `receipt(id)`                                                 | Your balance and spending, or what one call cost      |
+| `request(method, path, body)`                                                   | Call any other endpoint, like `/v1/profiles`          |
 
-`limits` returns the balance in dollars as `balanceUsd`, with your rate limit. `scrape`, `search`, `map` and `parse` work without a key, within a small free allowance, and so do `parsers`, `endpoints` and `signup`. Every other method throws a `StophyError` with the code `apiKeyRequired`.
+## Site tools
 
-## Read a site with a parser
+A site tool gets clean data from one site. Find it once, then call it by name:
 
-`parsed("google-maps", url)` calls `scrape` with the format `{ type: "json", parser }` and puts the result in `data.json`. The parser name is typed, so your editor lists every parser, and `await stophy.parsers()` returns each one with the page it reads and what it returns. The third argument sends the parser's options, such as `{ page: 2 }` for the next page. Paging needs an API key.
+```ts
+const [tool] = await stophy.findTools("youtube transcript");
+console.log(tool?.provider, tool?.capability, tool?.options);
 
-## Run a job in the background
+const transcript = await stophy.tool("youtube", "transcript", { video: "dQw4w9WgXcQ" });
+```
 
-`crawl`, `batch.scrape`, `extract` and `browser.task` answer at once with an `id`, which `browser.task` returns as `data.id` and the others return at the top level. Read the result with `crawl.status({ id })`, `batch.scrape.status({ id })`, `extract.result({ id })` or `browser.task.status({ id })`. `crawl` and `batch.scrape` also have `cancel({ id })`, which stops the job and keeps the pages already read.
+A list comes in `items`. When there is more, send `next_cursor` back as the option `cursor`.
 
-A crawl `status` is `scraping` until it is `completed`. While pages are left to read, the answer has `next`, a link with a `cursor`. Send that cursor with the same id to get only the pages finished since. `extract.result` throws a `StophyError` with the code `notFound` until the result is ready. A job and its result are kept for 24 hours.
+## What a call cost
 
-## API key
+`replyOf(result)` gives the rest of the reply: `cost_usd`, `request_id` and `warnings`. Give it the object a method returned, not a copy of it.
 
-Get a key at [stophy.dev/signup](https://stophy.dev/signup). The client reads `STOPHY_API_KEY`, or you pass it in with `new Stophy({ apiKey: "st_..." })` or `new Stophy("st_...")`.
+```ts
+import { replyOf } from "stophy";
 
-| Option       | Default                              | What it does                                 |
-| ------------ | ------------------------------------ | -------------------------------------------- |
-| `apiKey`     | `STOPHY_API_KEY`                     | Your API key                                 |
-| `baseUrl`    | `STOPHY_BASE_URL`, or the Stophy API | The server to call                           |
-| `maxRetries` | `2`                                  | Retries per request. `0` turns retries off.  |
-| `timeoutMs`  | `70000`                              | Time limit in milliseconds for each attempt. |
+const page = await stophy.scrape("https://example.com");
+const { cost_usd, request_id, warnings } = replyOf(page);
+```
 
-Each method also takes `signal` to cancel the request, and `idempotencyKey` to choose the key of one `POST`.
+`cost_usd` is 0 for a free call, and missing where the API gives no cost, like `usage`. A crawl, a batch and a browser show their own cost in `total_cost_usd`.
 
-## Errors and retries
+## Crawl and batch
 
-A failed call throws a `StophyError`, which you import from `stophy`. It has `code`, `message`, `retryable`, `retryAfterSeconds`, `status`, `requestId` and `details`. The message says what went wrong and what to do next.
+```ts
+const job = await stophy.crawl("https://example.com", { limit: 20 }, { waitTimeoutMs: 600_000 });
+for (const page of job.items) {
+  console.log(page.error ? page.error.message : page.markdown);
+}
+```
 
-The SDK retries eligible reads and writes. If a write may have run and the SDK cannot safely replay it, the SDK stops and sets `outcomeUnknown` on the error, even if the API marked it `retryable`. Check whether the work finished before sending a new request. If a retry would require waiting more than 60 seconds, the SDK throws with `retryAfterSeconds` set.
+`crawl` returns when the job ends, whatever way it ends, so read `job.status`. If the wait runs out, after 15 minutes by default, it throws `wait_timeout`. The job goes on: wait again with `waitCrawl(error.job_id)`.
 
-## Docs
+## Webhooks
 
-- [TypeScript guide](https://docs.stophy.dev/sdks/typescript) covers the main methods with examples.
-- [Quickstart](https://docs.stophy.dev/quickstart) makes a first request and reads the result.
-- [Choose an API](https://docs.stophy.dev/introduction#choose-an-api) maps what you have to the call you need.
-- [API reference](https://docs.stophy.dev/api-reference/introduction) lists every option of every call.
-- [Errors](https://docs.stophy.dev/api-reference/errors) lists every error code, and [rate limits](https://docs.stophy.dev/production/rate-limits) explains the free allowance.
-- [Pricing](https://docs.stophy.dev/account/pricing) lists what each call costs.
+`readWebhook` checks that a webhook came from Stophy, and gives you its event. Pass the raw body, the `Stophy-Signature` header, and the signing secret from your [dashboard](https://stophy.dev). If the signature is wrong or more than 5 minutes old, it throws `invalid_signature`.
+
+```ts
+import { readWebhook } from "stophy";
+
+export async function POST(request: Request) {
+  const signature = request.headers.get("stophy-signature");
+  const secret = process.env.STOPHY_WEBHOOK_SECRET ?? "";
+  const event = await readWebhook(await request.text(), signature, secret);
+  if (event.type === "monitor.alert") console.log(event.changes);
+  return new Response();
+}
+```
+
+An event can come twice. `event_id` tells you which ones you have seen.
+
+## Errors
+
+A failed call throws a `StophyError` with `code`, `message`, `status`, and `request_id`, `param` and `retry_after` (in seconds) when there is one. `code` is the API's own code, or one of these:
+
+| Code                | What happened                                                         |
+| ------------------- | --------------------------------------------------------------------- |
+| `connection_failed` | We could not reach Stophy. Nothing was sent.                          |
+| `no_reply`          | The call was sent, but the answer was lost. It may have been charged. |
+| `wait_timeout`      | The wait ran out. The job in `job_id` goes on.                        |
+
+The client tries again, twice by default, only when that can't charge you twice: after `rate_limited`, `upstream_unavailable` or `connection_failed`, and for calls that only read. It never repeats browser steps that may have run. `request` repeats only a `GET`, or a call that never ran.
+
+## Settings
+
+`new Stophy({ apiKey, baseUrl, timeoutMs, maxRetries, fetch })`. `timeoutMs` is for each try, 250,000 by default, which is longer than the API's own limits. Methods take `{ signal }` last, to cancel a call.
 
 ## License
 

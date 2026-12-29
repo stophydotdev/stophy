@@ -15,15 +15,15 @@ const envelope = {
   success: true,
   data: {
     web: [{ title: "Bun", url: "https://bun.com", description: "A fast runtime", position: 1 }],
-    json: { results: [] },
+    items: [],
   },
-  costUsd: 0.001,
-  requestId: "req_1",
+  cost_usd: 0.001,
+  request_id: "req_1",
 };
 
 function fakeStophy() {
   const requests: Request[] = [];
-  const fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+  const fetch = async (input: string, init: RequestInit) => {
     requests.push(new Request(input, init));
     return Response.json(envelope);
   };
@@ -41,7 +41,7 @@ describe("Stophy tools", () => {
     const controller = new AbortController();
 
     const data = await webSearch(options).execute?.(
-      { query: "bun runtime", time: "pastWeek" },
+      { query: "bun runtime", tbs: "qdr:w" },
       { toolCallId: "call_1", messages: [], abortSignal: controller.signal, context: {} },
     );
 
@@ -52,51 +52,33 @@ describe("Stophy tools", () => {
     expect(request?.headers.get("authorization")).toBe("Bearer st_test");
   });
 
-  test("each site tool reads its page with its parser", async () => {
+  test("each site tool runs its Stophy tool", async () => {
     const { requests, options } = fakeStophy();
     const call = { toolCallId: "call_1", messages: [], context: {} };
+    const reddit = { query: "bun", subreddit: "javascript", sort: "newest", time: "week" } as const;
+    const place = { query: "coffee", location: "Austin, TX", open_now: true };
+    const product = { query: "earbuds", max_price: 50, sort: "price_low" } as const;
+    const job = { query: "data analyst", posted: "week" } as const;
+    const home = { location: "Austin, TX", min_bedrooms: 3 };
 
     const page = await readPage(options).execute?.({ url: "https://bun.com/docs" }, call);
-    const data = await redditSearch(options).execute?.(
-      { query: "bun runtime", subreddit: "javascript", sort: "newest", time: "pastWeek" },
-      call,
-    );
-    await placeSearch(options).execute?.({ query: "coffee", location: "Austin, TX" }, call);
-    await productSearch(options).execute?.(
-      { query: "earbuds", maxPrice: 50, sort: "priceLow" },
-      call,
-    );
-    await jobSearch(options).execute?.({ query: "data analyst", remote: "remote" }, call);
-    await homeSearch(options).execute?.({ location: "Austin, TX", minBedrooms: 3 }, call);
+    expect(await redditSearch(options).execute?.(reddit, call)).toEqual(envelope.data);
+    await placeSearch(options).execute?.(place, call);
+    await productSearch(options).execute?.(product, call);
+    await jobSearch(options).execute?.(job, call);
+    await homeSearch(options).execute?.(home, call);
 
-    expect(page).toMatchObject({ json: envelope.data.json });
-    expect(data).toEqual(envelope.data.json);
-    expect(requests.map((request) => new URL(request.url).pathname)).toEqual(
-      Array.from({ length: 6 }, () => "/v1/scrape"),
+    expect(page).toMatchObject(envelope.data);
+    expect(new Set(requests.map(({ url }) => new URL(url).pathname))).toEqual(
+      new Set(["/v1/scrape"]),
     );
-    const bodies = await Promise.all(requests.map((request) => request.json()));
-    expect(bodies[0]).toEqual({ url: "https://bun.com/docs", formats: ["markdown"] });
-    expect(bodies.slice(1)).toEqual([
-      {
-        url: "https://www.reddit.com/search/?q=bun+runtime&sort=new&t=week",
-        formats: [{ type: "json", parser: "reddit-search", options: { subreddit: "javascript" } }],
-      },
-      {
-        url: "https://www.google.com/maps/search/coffee%20in%20Austin%2C%20TX",
-        formats: [{ type: "json", parser: "google-maps" }],
-      },
-      {
-        url: "https://www.amazon.com/s?k=earbuds&high-price=50&s=price-asc-rank",
-        formats: [{ type: "json", parser: "amazon-search" }],
-      },
-      {
-        url: "https://www.indeed.com/jobs?q=data+analyst",
-        formats: [{ type: "json", parser: "indeed-search", options: { remote: "remote" } }],
-      },
-      {
-        url: "https://www.zillow.com/homes/Austin%2C-TX_rb/",
-        formats: [{ type: "json", parser: "zillow-search", options: { minBedrooms: 3 } }],
-      },
+    expect(await Promise.all(requests.map((request) => request.json()))).toEqual([
+      { url: "https://bun.com/docs" },
+      { tool: { provider: "reddit", capability: "search", options: reddit } },
+      { tool: { provider: "google_maps", capability: "search", options: place } },
+      { tool: { provider: "amazon", capability: "search", options: product } },
+      { tool: { provider: "linkedin", capability: "jobs", options: job } },
+      { tool: { provider: "zillow", capability: "search", options: home } },
     ]);
   });
 

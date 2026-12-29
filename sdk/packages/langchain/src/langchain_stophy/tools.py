@@ -1,61 +1,23 @@
 from __future__ import annotations
 
 from typing import Any, Callable, Literal, Optional, TypeVar
-from urllib.parse import quote, urlencode
 
 from langchain_core.tools import ArgsSchema, BaseTool, BaseToolkit, ToolException
 from langchain_core.tools.base import ToolExceptionHandlerOutput
 from pydantic import BaseModel, Field, PrivateAttr, SecretStr
-from stophy import ParserName, Stophy, StophyError
+from stophy import Stophy, StophyError
+from stophy.types import SearchOptions
 
 Response = TypeVar("Response")
 
-WebSearchTime = Literal["pastWeek", "pastMonth", "pastYear"]
-RedditSearchSort = Literal["relevance", "hot", "top", "newest", "mostComments"]
-RedditSearchTime = Literal["pastHour", "today", "pastWeek", "pastMonth", "pastYear", "allTime"]
+WebSearchTime = Literal["qdr:d", "qdr:w", "qdr:m", "qdr:y"]
+RedditSearchSort = Literal["relevance", "hot", "top", "newest", "comments"]
+RedditSearchTime = Literal["hour", "day", "week", "month", "year", "all"]
 AmazonSearchSort = Literal[
-    "relevance", "priceLow", "priceHigh", "avgCustomerReview", "newest", "bestSelling"
+    "relevance", "price_low", "price_high", "rating", "newest", "best_sellers"
 ]
-IndeedSearchRemote = Literal["remote", "hybrid"]
-IndeedSearchDatePosted = Literal["last24Hours", "last3Days", "last7Days", "last14Days"]
-ZillowSearchStatus = Literal["forSale", "forRent", "sold"]
-
-PERIODS: dict[str, str] = {"pastWeek": "qdr:w", "pastMonth": "qdr:m", "pastYear": "qdr:y"}
-REDDIT_SORTS: dict[str, str] = {
-    "relevance": "relevance",
-    "hot": "hot",
-    "top": "top",
-    "newest": "new",
-    "mostComments": "comments",
-}
-REDDIT_TIMES: dict[str, str] = {
-    "pastHour": "hour",
-    "today": "day",
-    "pastWeek": "week",
-    "pastMonth": "month",
-    "pastYear": "year",
-    "allTime": "all",
-}
-AMAZON_SORTS: dict[str, str] = {
-    "priceLow": "price-asc-rank",
-    "priceHigh": "price-desc-rank",
-    "avgCustomerReview": "review-rank",
-    "newest": "date-desc-rank",
-    "bestSelling": "exact-aware-popularity-rank",
-}
-
-
-def _page(base: str, **params: Any) -> str:
-    query = urlencode({key: value for key, value in params.items() if value is not None})
-    return f"{base}?{query}" if query else base
-
-
-def _defined(**values: Any) -> dict[str, Any]:
-    return {key: value for key, value in values.items() if value is not None}
-
-
-def _number(value: Optional[float]) -> Optional[str]:
-    return None if value is None else f"{value:g}"
+LinkedInJobsPosted = Literal["day", "week", "month"]
+ZillowSearchStatus = Literal["for_sale", "for_rent", "sold"]
 
 
 class _ToolkitClient:
@@ -91,18 +53,20 @@ class StophyTool(BaseTool):
         except StophyError as error:
             raise ToolException(str(error)) from error
 
-    def _parsed(self, parser: ParserName, url: str, **options: Any) -> Any:
-        return self._call(lambda stophy: stophy.parsed(parser, url, **options))["data"].get("json")
+    def _tool(self, provider: str, capability: str, **options: Any) -> Any:
+        given = {name: value for name, value in options.items() if value is not None}
+        return self._call(lambda stophy: stophy.tool(provider, capability, **given))
 
 
 class WebSearchInput(BaseModel):
     query: str = Field(min_length=1, max_length=400, description="What to search for.")
     limit: Optional[int] = Field(default=None, ge=1, le=100, description="Most results to return.")
-    time: Optional[WebSearchTime] = Field(
-        default=None, description="Only pages from this period. Leave out for any time."
+    tbs: Optional[WebSearchTime] = Field(
+        default=None,
+        description="Only pages from the past day, week, month or year. Leave out for any time.",
     )
     include_domains: Optional[list[str]] = Field(
-        default=None, max_length=10, description="Only pages from these sites, such as reddit.com."
+        default=None, max_length=50, description="Only pages from these sites, such as reddit.com."
     )
 
 
@@ -120,17 +84,17 @@ class StophyWebSearch(StophyTool):
         self,
         query: str,
         limit: Optional[int] = None,
-        time: Optional[WebSearchTime] = None,
+        tbs: Optional[WebSearchTime] = None,
         include_domains: Optional[list[str]] = None,
     ):
-        return self._call(
-            lambda stophy: stophy.search(
-                query=query,
-                limit=limit,
-                tbs=None if time is None else PERIODS[time],
-                include_domains=include_domains,
-            )
-        ).get("data")
+        options = SearchOptions()
+        if limit is not None:
+            options["limit"] = limit
+        if tbs is not None:
+            options["tbs"] = tbs
+        if include_domains is not None:
+            options["include_domains"] = include_domains
+        return self._call(lambda stophy: stophy.search(query, **options))
 
 
 class ReadPageInput(BaseModel):
@@ -138,14 +102,14 @@ class ReadPageInput(BaseModel):
 
 
 class StophyReadPage(StophyTool):
-    """Read a web page or PDF as markdown with Stophy."""
+    """Read a web page as markdown with Stophy."""
 
     name: str = "stophy_read_page"
-    description: str = "Read a web page or PDF and return its text as markdown."
+    description: str = "Read a web page and return its text as markdown."
     args_schema: Optional[ArgsSchema] = ReadPageInput
 
     def _run(self, url: str):
-        return self._call(lambda stophy: stophy.scrape(url=url, formats=["markdown"]))["data"]
+        return self._call(lambda stophy: stophy.scrape(url))
 
 
 class RedditSearchInput(BaseModel):
@@ -174,13 +138,9 @@ class StophyRedditSearch(StophyTool):
         sort: Optional[RedditSearchSort] = None,
         time: Optional[RedditSearchTime] = None,
     ):
-        url = _page(
-            "https://www.reddit.com/search/",
-            q=query,
-            sort=None if sort is None else REDDIT_SORTS[sort],
-            t=None if time is None else REDDIT_TIMES[time],
+        return self._tool(
+            "reddit", "search", query=query, subreddit=subreddit, sort=sort, time=time
         )
-        return self._parsed("reddit-search", url, **_defined(subreddit=subreddit))
 
 
 class PlaceSearchInput(BaseModel):
@@ -200,8 +160,9 @@ class StophyPlaceSearch(StophyTool):
     args_schema: Optional[ArgsSchema] = PlaceSearchInput
 
     def _run(self, query: str, location: str, open_now: Optional[bool] = None):
-        url = "https://www.google.com/maps/search/" + quote(f"{query} in {location}", safe="")
-        return self._parsed("google-maps", url, **_defined(openNow=open_now))
+        return self._tool(
+            "google_maps", "search", query=query, location=location, open_now=open_now
+        )
 
 
 class ProductSearchInput(BaseModel):
@@ -225,29 +186,22 @@ class StophyProductSearch(StophyTool):
         max_price: Optional[float] = None,
         sort: Optional[AmazonSearchSort] = None,
     ):
-        url = _page(
-            "https://www.amazon.com/s",
-            k=query,
-            **{"high-price": _number(max_price)},
-            s=None if sort is None else AMAZON_SORTS.get(sort),
-        )
-        return self._parsed("amazon-search", url)
+        return self._tool("amazon", "search", query=query, max_price=max_price, sort=sort)
 
 
 class JobSearchInput(BaseModel):
     query: str = Field(min_length=1, description="Role or skill, such as data analyst.")
-    location: Optional[str] = Field(default=None, description="City, region or postal code.")
-    remote: Optional[IndeedSearchRemote] = None
-    date_posted: Optional[IndeedSearchDatePosted] = None
+    location: Optional[str] = Field(default=None, description="City, region or country.")
+    posted: Optional[LinkedInJobsPosted] = Field(default=None, description="Only jobs this new.")
 
 
 class StophyJobSearch(StophyTool):
-    """Search Indeed jobs with Stophy."""
+    """Search LinkedIn jobs with Stophy."""
 
     name: str = "stophy_job_search"
     description: str = (
-        "Search job listings on Indeed. "
-        "Returns title, company, location, salary when listed and url."
+        "Search public job posts on LinkedIn. "
+        "Returns title, company, location, salary when shown and link."
     )
     args_schema: Optional[ArgsSchema] = JobSearchInput
 
@@ -255,11 +209,9 @@ class StophyJobSearch(StophyTool):
         self,
         query: str,
         location: Optional[str] = None,
-        remote: Optional[IndeedSearchRemote] = None,
-        date_posted: Optional[IndeedSearchDatePosted] = None,
+        posted: Optional[LinkedInJobsPosted] = None,
     ):
-        url = _page("https://www.indeed.com/jobs", q=query, l=location)
-        return self._parsed("indeed-search", url, **_defined(remote=remote, datePosted=date_posted))
+        return self._tool("linkedin", "jobs", query=query, location=location, posted=posted)
 
 
 class HomeSearchInput(BaseModel):
@@ -267,12 +219,8 @@ class HomeSearchInput(BaseModel):
         min_length=1, description="City, ZIP code or neighborhood, such as Austin, TX."
     )
     status: Optional[ZillowSearchStatus] = None
-    min_price: Optional[float] = Field(
-        default=None, ge=0, description="Lowest price in US dollars."
-    )
-    max_price: Optional[float] = Field(
-        default=None, ge=0, description="Highest price in US dollars."
-    )
+    min_price: Optional[int] = Field(default=None, ge=0, description="Lowest price in US dollars.")
+    max_price: Optional[int] = Field(default=None, ge=0, description="Highest price in US dollars.")
     min_bedrooms: Optional[int] = Field(default=None, ge=0)
 
 
@@ -290,17 +238,18 @@ class StophyHomeSearch(StophyTool):
         self,
         location: str,
         status: Optional[ZillowSearchStatus] = None,
-        min_price: Optional[float] = None,
-        max_price: Optional[float] = None,
+        min_price: Optional[int] = None,
+        max_price: Optional[int] = None,
         min_bedrooms: Optional[int] = None,
     ):
-        url = "https://www.zillow.com/homes/" + quote(location.replace(" ", "-"), safe="") + "_rb/"
-        return self._parsed(
-            "zillow-search",
-            url,
-            **_defined(
-                status=status, minPrice=min_price, maxPrice=max_price, minBedrooms=min_bedrooms
-            ),
+        return self._tool(
+            "zillow",
+            "search",
+            location=location,
+            status=status,
+            min_price=min_price,
+            max_price=max_price,
+            min_bedrooms=min_bedrooms,
         )
 
 

@@ -34,19 +34,19 @@ parameters:
       - value: relevance
         label:
           en_US: Relevance
-      - value: priceLow
+      - value: price_low
         label:
           en_US: Price, low to high
-      - value: priceHigh
+      - value: price_high
         label:
           en_US: Price, high to low
-      - value: avgCustomerReview
+      - value: rating
         label:
           en_US: Highest rated
       - value: newest
         label:
           en_US: Newest
-      - value: bestSelling
+      - value: best_sellers
         label:
           en_US: Best selling
     label:
