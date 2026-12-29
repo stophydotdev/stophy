@@ -36,16 +36,17 @@ A skill that is not installed: `npx skills add stophydotdev/stophy`.
 
 ## Output
 
-Results print as readable text. Over 8,000 characters, the CLI saves the whole result under `.stophy/`, prints the first part and names the file. Read the rest from the file in parts:
+Results print whole, as readable text. A page can be long, so save it under `.stophy/` and read the parts you need:
 
 ```bash
-grep -n '^#' FILE
-sed -n '120,240p' FILE
+stophy scrape https://bun.com/docs/runtime/sqlite -o .stophy/sqlite.md
+grep -n '^#' .stophy/sqlite.md
+sed -n '120,240p' .stophy/sqlite.md
 ```
 
-`-o FILE` saves a result to a file you choose. `--json` gives the API's exact answer and prints all of it, so use it with `-o`. Piping the output shortens it the same way: filter the saved file instead.
+`--json` gives the API's exact answer. Use it with `-o` too.
 
-`--zero-data-retention` keeps no content, address or query, at Stophy or on disk. It adds to the price of most calls, and the whole result is printed.
+`--zero-data-retention` keeps no content, address or query at Stophy. It adds to the price of most calls.
 
 ## Errors
 

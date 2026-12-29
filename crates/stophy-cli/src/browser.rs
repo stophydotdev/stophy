@@ -6,7 +6,7 @@ use tokio::signal::ctrl_c;
 use crate::{
     api::{Api, address},
     body::Extra,
-    output::{Output, Page, dollars, note},
+    output::{Output, dollars, note},
     text::{list, plain},
 };
 
@@ -22,8 +22,6 @@ const VERBS: [&str; 10] = [
     "screenshot",
     "tab",
 ];
-
-const UNSAVED: &str = "Browser pages are not saved. Here is everything. Add -o FILE to keep it.";
 
 const STEPS: &str =
     "Steps, each in quotes. Numbers come from the page text, like [3] button \"Sign in\":
@@ -155,12 +153,7 @@ async fn open(out: &Output, url: Option<String>, body: &Value) -> Result<()> {
         answer.body["data"]["page"] = page.data().clone();
         answer.text = answer.body.to_string();
     }
-    let page = Page {
-        text,
-        unsaved: Some(UNSAVED),
-        ..Page::default()
-    };
-    out.show(&answer, &page)
+    out.show(&answer, &text)
 }
 
 async fn ended(api: &Api, id: &str) -> String {
@@ -207,26 +200,14 @@ async fn act(out: &Output, id: &str, steps: &[String]) -> Result<()> {
         .post(&["browsers", id, "act"], &body)
         .await?;
     let data = answer.data();
-    let page = Page {
-        text: seen(data),
-        pictures: list(&data["screenshots"]).iter().map(plain).collect(),
-        unsaved: Some(UNSAVED),
-        ..Page::default()
-    };
-    out.show(&answer, &page)?;
+    let pictures: Vec<_> = list(&data["screenshots"]).iter().map(plain).collect();
+    out.show_with_pictures(&answer, &seen(data), &pictures, id)?;
     worked(data)
 }
 
 async fn close(out: &Output, id: &str) -> Result<()> {
     let answer = Api::connect()?.delete(&["browsers", id]).await?;
-    let text = closed(id, answer.data());
-    out.show(
-        &answer,
-        &Page {
-            text,
-            ..Page::default()
-        },
-    )
+    out.show(&answer, &closed(id, answer.data()))
 }
 
 fn seen(page: &Value) -> String {

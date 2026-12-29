@@ -4,7 +4,7 @@ use serde_json::json;
 use crate::{
     api::{Answer, Api, Refused},
     config::Config,
-    output::{Output, Page},
+    output::Output,
     usage,
 };
 
@@ -25,11 +25,7 @@ pub async fn run(out: &Output) -> Result<()> {
         env!("CARGO_PKG_VERSION"),
         usage::balance(&answer)
     );
-    let page = Page {
-        text,
-        ..Page::default()
-    };
-    out.show(&answer, &page)
+    out.show(&answer, &text)
 }
 
 fn limited(error: &anyhow::Error) -> bool {

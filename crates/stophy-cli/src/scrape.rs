@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use crate::{
     api::{Api, address},
     body::{self, Extra},
-    output::{Output, Page},
+    output::{self, Output},
     text,
 };
 
@@ -55,6 +55,8 @@ pub struct Scrape {
         help = "Oldest saved copy to accept (0 reads it live)"
     )]
     max_age: Option<u64>,
+    #[arg(long, value_name = "N", help = "Cut the text after N characters")]
+    max_chars: Option<usize>,
     #[arg(long, hide = true)]
     parser: Option<String>,
     #[command(flatten)]
@@ -66,6 +68,9 @@ impl Scrape {
         if let Some(parser) = self.parser {
             let site = parser.split('-').next().unwrap_or_default();
             bail!("Parsers are now site tools. Run `stophy tools {site}` to find yours.");
+        }
+        if out.json && self.max_chars.is_some() {
+            bail!("--json is always the whole answer. Leave out --max-chars. Nothing was sent.");
         }
         let url = address(&self.url);
         let mut formats: Vec<_> = self.formats.into_iter().map(Value::String).collect();
@@ -95,12 +100,15 @@ impl Scrape {
         }
         let answer = Api::connect()?.post(&["scrape"], &body).await?;
         let data = answer.data();
-        let mut page = Page::new("scrape", &url, &body, text::page(data));
-        page.pictures = std::iter::once(&data["screenshot"])
+        let mut text = text::page(data);
+        if let Some(most) = self.max_chars {
+            text = text::cut(&text, most);
+        }
+        let pictures: Vec<_> = std::iter::once(&data["screenshot"])
             .chain(text::list(&data["actions"]["screenshots"]))
             .filter_map(|picture| picture.as_str().map(str::to_owned))
             .collect();
-        out.show(&answer, &page)?;
+        out.show_with_pictures(&answer, &text, &pictures, &output::name(&url, &body))?;
         out.footer(&answer, &facts(data));
         Ok(())
     }

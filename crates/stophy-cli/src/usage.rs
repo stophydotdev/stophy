@@ -3,7 +3,7 @@ use clap::Args;
 
 use crate::{
     api::{Answer, Api},
-    output::{Output, Page, dollars},
+    output::{Output, dollars},
     text::{list, listing, plain},
 };
 
@@ -25,11 +25,7 @@ impl Usage {
             let text = table(&answer);
             (answer, text)
         };
-        let page = Page {
-            text,
-            ..Page::default()
-        };
-        out.show(&answer, &page)
+        out.show(&answer, &text)
     }
 }
 

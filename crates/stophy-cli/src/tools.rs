@@ -4,7 +4,7 @@ use serde_json::json;
 
 use crate::{
     api::Api,
-    output::{Output, Page, count, dollars},
+    output::{Output, count, dollars},
     text::{list, plain},
 };
 
@@ -50,7 +50,7 @@ pub async fn find(words: &str, out: &Output) -> Result<()> {
     } else {
         text.join("\n\n")
     };
-    out.show(&answer, &Page::new("tools", words, &body, text))?;
+    out.show(&answer, &text)?;
     out.footer(&answer, &[count(tools.len(), "tool")]);
     Ok(())
 }

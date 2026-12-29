@@ -58,11 +58,11 @@ stophy browser close br_ID
 | Option | What it does |
 | --- | --- |
 | `--json` | Prints the API's exact answer. |
-| `-o FILE` | Saves the whole result to a file. `-o -` prints all of it. |
+| `-o FILE` | Saves the result to a file instead of printing it. |
 | `--options JSON` | Sends any API option that has no flag of its own. |
 | `--zero-data-retention` | Uses [private mode](/scrape#private-mode). |
 
-When a result is longer than 8,000 characters, the CLI prints the start, saves the rest under `.stophy/` and tells you the file's name.
+The CLI prints the whole result. To cut a long page, add `--max-chars`, like `stophy scrape https://example.com --max-chars 5000`.
 
 ## Errors
 

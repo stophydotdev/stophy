@@ -4,7 +4,7 @@ use serde_json::{Map, Value, json};
 
 use crate::{
     api::{Api, Refused},
-    output::{Output, Page, count},
+    output::{Output, count},
     text, tools,
 };
 
@@ -38,7 +38,7 @@ impl Tool {
             return tools::find(&format!("{} {}", self.site, self.name), &out).await;
         }
         let api = Api::connect()?;
-        let (body, answer) = loop {
+        let answer = loop {
             let mut body = json!({ "tool": {
                 "provider": self.site,
                 "capability": self.name,
@@ -48,7 +48,7 @@ impl Tool {
                 body[name] = value.clone();
             }
             match api.post(&["scrape"], &body).await {
-                Ok(answer) => break (body, answer),
+                Ok(answer) => break answer,
                 Err(error) => {
                     let (name, value) = retyped(&error, &asked.options).ok_or(error)?;
                     asked.options.insert(name, value);
@@ -56,11 +56,7 @@ impl Tool {
             }
         };
         let data = answer.data();
-        let subject = format!("{} {}", self.site, self.name);
-        out.show(
-            &answer,
-            &Page::new("tool", &subject, &body, text::listing(data)),
-        )?;
+        out.show(&answer, &text::listing(data))?;
         let found = data["items"].as_array().map(|items| items.len());
         let facts: Vec<_> = found
             .map(|found| count(found, "result"))

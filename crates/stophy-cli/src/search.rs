@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use crate::{
     api::Api,
     body::Extra,
-    output::{LIMIT, Output, Page, count},
+    output::{Output, count},
     text,
 };
 
@@ -54,11 +54,6 @@ pub struct Search {
     extra: Extra,
 }
 
-struct Entry {
-    head: String,
-    text: String,
-}
-
 impl Search {
     pub async fn run(self, out: &Output) -> Result<()> {
         let query = self.words.join(" ");
@@ -74,15 +69,18 @@ impl Search {
         }));
         let answer = Api::connect()?.post(&["search"], &body).await?;
         let entries = entries(answer.data());
-        let mut page = Page::new("search", &query, &body, whole(&entries));
-        page.short = Some(shortened(&entries));
-        out.show(&answer, &page)?;
+        let text = if entries.is_empty() {
+            "No results.".to_owned()
+        } else {
+            entries.join("\n\n")
+        };
+        out.show(&answer, &text)?;
         out.footer(&answer, &[count(entries.len(), "result")]);
         Ok(())
     }
 }
 
-fn entries(data: &Value) -> Vec<Entry> {
+fn entries(data: &Value) -> Vec<String> {
     ["web", "news", "images"]
         .into_iter()
         .flat_map(|source| {
@@ -116,52 +114,9 @@ fn entries(data: &Value) -> Vec<Entry> {
                 .into_iter()
                 .filter(|text| !text.trim().is_empty())
                 .collect();
-            Entry {
-                head,
-                text: text.join("\n\n"),
-            }
-        })
-        .collect()
-}
-
-fn whole(entries: &[Entry]) -> String {
-    laid_out(entries, str::to_owned)
-}
-
-fn shortened(entries: &[Entry]) -> String {
-    let heads: usize = entries
-        .iter()
-        .map(|entry| entry.head.chars().count() + 10)
-        .sum();
-    let mut room = LIMIT.saturating_sub(heads);
-    let mut left = entries.len();
-    let mut sizes: Vec<_> = entries
-        .iter()
-        .map(|entry| entry.text.chars().count())
-        .collect();
-    sizes.sort_unstable();
-    for size in sizes {
-        if size * left > room {
-            break;
-        }
-        room -= size;
-        left -= 1;
-    }
-    let share = room.checked_div(left).unwrap_or(LIMIT);
-    laid_out(entries, |text| text::cut(text, share))
-}
-
-fn laid_out(entries: &[Entry], shape: impl Fn(&str) -> String) -> String {
-    if entries.is_empty() {
-        return "No results.".to_owned();
-    }
-    entries
-        .iter()
-        .map(|entry| {
-            format!("{}\n\n{}", entry.head, shape(&entry.text))
+            format!("{head}\n\n{}", text.join("\n\n"))
                 .trim_end()
                 .to_owned()
         })
-        .collect::<Vec<_>>()
-        .join("\n\n")
+        .collect()
 }

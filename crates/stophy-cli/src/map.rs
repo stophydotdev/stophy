@@ -5,7 +5,7 @@ use serde_json::json;
 use crate::{
     api::{Api, address},
     body::Extra,
-    output::{Output, Page, count},
+    output::{Output, count},
     text,
 };
 
@@ -56,7 +56,7 @@ impl Map {
         } else {
             text::links(links)
         };
-        out.show(&answer, &Page::new("map", &url, &body, text))?;
+        out.show(&answer, &text)?;
         out.footer(&answer, &[count(found, "page")]);
         Ok(())
     }

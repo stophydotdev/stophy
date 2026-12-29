@@ -47,7 +47,7 @@ For a login or a captcha, give the user the takeover link that `open` prints, so
 
 ## Long pages
 
-Browser pages are not saved for you. Add `-o page.md` to `open` or `act`, then search for the control you want:
+A page can be long. Add `-o page.md` to `open` or `act`, then search for the control you want:
 
 ```bash
 grep -n -i 'checkout\|search\|next' page.md

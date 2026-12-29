@@ -50,13 +50,14 @@ Nothing matched, and the site is not listed: there is no tool for it. Read the p
 
 Chains that work: local leads are `google_maps search`, then `website contacts` on each website. Competitor research is the ad library tools plus `app_store` or `amazon` reviews.
 
-## Reading saved results
+## Long results
 
-A long result is saved under `.stophy/` as blocks of `field: value` lines, one block per item. Search it and read it in parts:
+A result prints as blocks of `field: value` lines, one block per item. Save a long one and read it in parts:
 
 ```bash
-grep -n '^title:' FILE | head -40
-sed -n '1,60p' FILE
+stophy tool reddit search --query "standing desk" -o .stophy/desk.md
+grep -n '^title:' .stophy/desk.md | head -40
+sed -n '1,60p' .stophy/desk.md
 ```
 
 To filter or count, save the JSON and take only the fields you need. Field names differ by tool, so read one item first:

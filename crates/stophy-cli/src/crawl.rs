@@ -8,7 +8,7 @@ use tokio::time::sleep;
 use crate::{
     api::{Answer, Api, address},
     body::{self, Extra},
-    output::{Output, Page, count, dollars, note},
+    output::{Output, count, dollars, note},
     text,
 };
 
@@ -78,11 +78,11 @@ impl Crawl {
         let started = api.post(&["crawl"], &body).await?;
         let data = started.data();
         let Some(id) = data["id"].as_str().filter(|_| !body::private(&body)) else {
-            return show(out, &started, &url, &body);
+            return show(out, &started);
         };
         if self.no_wait {
             let text = format!("Crawl {id} started. Read it with `stophy crawl {id}`.");
-            out.show(&started, &Page::new("crawl", id, &body, text))?;
+            out.show(&started, &text)?;
             out.footer(&started, &[]);
             return Ok(());
         }
@@ -90,7 +90,7 @@ impl Crawl {
             "Crawl {id} started. You can stop waiting and read it later with `stophy crawl {id}`."
         ));
         let answer = finished(&api, out, id, true).await?;
-        show(out, &answer, &url, &body)
+        show(out, &answer)
     }
 }
 
@@ -99,10 +99,10 @@ async fn known(api: &Api, out: &Output, id: &str, cancel: bool, wait: bool) -> R
         let answer = api.delete(&["crawl", id]).await?;
         let cost = answer.data()["total_cost_usd"].as_f64().map(dollars);
         let text = format!("Crawl {id} stopped. It cost {}.", cost.unwrap_or_default());
-        return out.show(&answer, &Page::new("crawl", id, &Value::Null, text));
+        return out.show(&answer, &text);
     }
     let answer = finished(api, out, id, wait).await?;
-    show(out, &answer, id, &Value::Null)
+    show(out, &answer)
 }
 
 async fn finished(api: &Api, out: &Output, id: &str, wait: bool) -> Result<Answer> {
@@ -138,7 +138,7 @@ async fn finished(api: &Api, out: &Output, id: &str, wait: bool) -> Result<Answe
     }
 }
 
-fn show(out: &Output, answer: &Answer, subject: &str, body: &Value) -> Result<()> {
+fn show(out: &Output, answer: &Answer) -> Result<()> {
     let data = answer.data();
     let items = text::list(&data["items"]);
     let (missed, read): (Vec<_>, Vec<_>) = items.iter().partition(|item| !item["error"].is_null());
@@ -160,7 +160,7 @@ fn show(out: &Output, answer: &Answer, subject: &str, body: &Value) -> Result<()
     } else {
         pages.join("\n\n---\n\n")
     };
-    out.show(answer, &Page::new("crawl", subject, body, text))?;
+    out.show(answer, &text)?;
     for item in missed.into_iter().chain(text::list(&data["failed"])) {
         out.note(&format!(
             "Not read: {} ({})",
