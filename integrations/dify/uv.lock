@@ -565,7 +565,7 @@ wheels = [
 
 [[package]]
 name = "stophy"
-version = "1.5.1"
+version = "2.0.0"
 source = { editable = "../../sdk/packages/python" }
 dependencies = [
     { name = "httpx" },
@@ -591,7 +591,7 @@ dev = [
 
 [[package]]
 name = "stophy-dify-plugin"
-version = "0.1.0"
+version = "0.2.0"
 source = { virtual = "." }
 dependencies = [
     { name = "dify-plugin" },
