@@ -1,0 +1,66 @@
+---
+title: "Map"
+description: "Discover URLs from a site’s links and sitemap. Filter by topic or path before you decide which pages to scrape."
+icon: "sitemap"
+---
+
+import Setup from '/snippets/setup.mdx'
+import Example from '/snippets/map-example.mdx'
+
+- [Find pages about a topic](#find-pages-about-a-topic) on a site you know.
+- [Narrow the results](#keep-only-billing-guides) to a section of the site.
+- Scrape [one page](/scrape) or [a list of URLs](/crawl#read-a-list-of-links) from the map.
+
+## Find pages about a topic
+
+Send the site URL and a `search` term to `POST /v1/map`. This example finds up to three pages about webhooks in Stripe’s documentation.
+
+<Example />
+
+<Setup />
+
+Look for `data.links` in the HTTP response or `links` in the SDKs. Every result includes a `url`. You may also see `title`, `description` or `lastmod` if the site provides them.
+
+## Keep only billing guides
+
+Two of the three matches are changelog entries. To keep just the billing docs, add a regular expression to `include_paths`. The `^` anchors the match to the start of the URL path, so a changelog entry with “billing” in its title won’t qualify.
+
+```json Body
+{
+  "url": "https://docs.stripe.com",
+  "search": "webhooks",
+  "include_paths": ["^/billing/"],
+  "limit": 3
+}
+```
+
+```json Response
+{
+  "success": true,
+  "data": {
+    "links": [{ "url": "https://docs.stripe.com/billing/subscriptions/webhooks" }]
+  },
+  "cost_usd": 0.001,
+  "request_id": "req_v7bwZu1AWHU0Qaxh"
+}
+```
+
+To read every page in that section, use the same `include_paths` in a [crawl](/crawl). To read just the URLs you reviewed, send them to a [batch](/crawl#read-a-list-of-links).
+
+## Options
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `url` | required | The site to map. |
+| `search` | | Filter pages by topic. Up to 400 characters. |
+| `limit` | `5000` | Maximum number of links to return, from 1 to 100,000. |
+| `include_paths` | | Keep paths that match any of up to 50 regular expressions. |
+| `exclude_paths` | | Skip paths that match any of up to 50 regular expressions. |
+| `include_subdomains` | `false` | Lists subdomains too. |
+| `sitemap` | `include` | `include` uses the page's links and the sitemap, `only` uses the sitemap alone, `skip` ignores it. |
+| `location` | | `country` and `languages`, as in [Scrape](/scrape#choose-a-proxy). |
+| `zero_data_retention` | `false` | [Private mode](/scrape#private-mode). |
+
+## Limits and errors
+
+Stophy charges a [flat rate per map](/pricing#search-map-and-parse), regardless of the number of links. If the map is empty, the request is free. Map uses the same [error codes as Scrape](/scrape#limits-and-errors).

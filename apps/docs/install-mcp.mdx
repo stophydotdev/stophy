@@ -1,0 +1,159 @@
+---
+title: "MCP server"
+description: "Connect ChatGPT, Claude, Grok, Muse, Cursor or another MCP client to Stophy. Sign in with OAuth or use an API key."
+icon: "plug"
+---
+
+import Clients from '/snippets/clients.mdx'
+
+Add this URL to your MCP client to give your agent access to [Stophy’s tools](#tools).
+
+```text
+https://mcp.stophy.dev/mcp
+```
+
+## Sign in
+
+Choose your client and follow the steps to sign in with OAuth. Check the client name on the Stophy page before you choose **Approve**. For a server or CI, [use an API key](#use-an-api-key).
+
+<Tabs>
+<Tab title="ChatGPT">
+1. Open [Plugins](https://chatgpt.com/plugins), choose the plus button, then **Add custom MCP server**.
+2. Name it `Stophy` and paste the address. Choose OAuth if it asks how to sign in.
+3. Accept the warning, choose **Create as a plugin**, then approve on the Stophy page.
+4. In a new chat, type `@` and choose Stophy.
+
+In a Business or Enterprise workspace, an admin may have to allow this first.
+</Tab>
+<Tab title="Claude">
+1. In Claude's connector settings, choose **Add custom connector**.
+2. Paste the address and continue. Leave the sign-in method on OAuth.
+3. Choose **Connect**, then approve on the Stophy page.
+
+In a Team or Enterprise plan, an owner adds the connector first.
+</Tab>
+<Tab title="Grok">
+1. Open [grok.com/connectors](https://grok.com/connectors) and choose **New Connector**, then **Custom**.
+2. Paste the address, then approve on the Stophy page.
+
+If you use Grok Build, add the server from your terminal. Grok opens your browser the first time it uses Stophy.
+
+```bash
+grok mcp add --transport http stophy https://mcp.stophy.dev/mcp
+```
+</Tab>
+<Tab title="Muse">
+Send this to Muse in a chat, then approve on the page it opens.
+
+```text
+Create a custom connector for Stophy, then connect to it.
+MCP server: https://mcp.stophy.dev/mcp (Streamable HTTP)
+Sign-in: OAuth, no API key. Open the sign-in page for me.
+```
+</Tab>
+<Tab title="Claude Code" icon="/images/agent-clients/claude-code.svg">
+```bash
+claude mcp add --transport http stophy https://mcp.stophy.dev/mcp
+claude mcp login stophy
+```
+
+Your browser opens so you can sign in.
+</Tab>
+<Tab title="Codex" icon="/images/agent-clients/codex.svg">
+```bash
+codex mcp add stophy --url https://mcp.stophy.dev/mcp
+```
+
+Your browser opens so you can sign in.
+</Tab>
+<Tab title="Cursor" icon="/images/agent-clients/cursor.svg">
+Add the `stophy` entry under `mcpServers` in `~/.cursor/mcp.json`. Then sign in from Cursor’s MCP settings.
+
+```json
+{
+  "mcpServers": {
+    "stophy": { "url": "https://mcp.stophy.dev/mcp" }
+  }
+}
+```
+</Tab>
+<Tab title="Other agents">
+| Agent | What to do |
+| --- | --- |
+| VS Code | Run **MCP: Add Server**, choose HTTP and paste the address |
+| OpenCode | Add a `remote` server with the address, then run `opencode mcp auth stophy` |
+| Windsurf | Add the address as `serverUrl` in `~/.codeium/windsurf/mcp_config.json` |
+| Antigravity | Add the address as `serverUrl` in `~/.gemini/config/mcp_config.json` |
+| OpenClaw | Run `openclaw mcp add stophy --url https://mcp.stophy.dev/mcp --transport streamable-http --auth oauth`, then `openclaw mcp login stophy` |
+| Hermes Agent | Run `hermes mcp add stophy --url https://mcp.stophy.dev/mcp --auth oauth` |
+
+In any other client, add the address without a key.
+</Tab>
+</Tabs>
+
+Stophy creates a separate [API key](/account#api-keys) for each client and labels it with the app or site name. You can set a spending cap or revoke access for one client without affecting the others.
+
+## Check the connection
+
+Try this prompt in a new chat.
+
+```text
+Use Stophy to find the Postgres 18 release notes and tell me what changed for indexes.
+```
+
+Look for a `search` call to find the release notes and a `scrape` call to read them.
+
+## Use an API key
+
+On a server or in CI, use an API key to connect without opening a browser. Your client sends the key in the `Authorization` header.
+
+If your client reads environment variables, [set `STOPHY_API_KEY`](/quickstart) in the shell you use to launch it. Running `stophy login` saves the key for the CLI only.
+
+<Clients />
+
+## Tools
+
+| Tool | When to use it |
+| --- | --- |
+| `search` | [Find pages, news or images](/search) on a topic. |
+| `scrape` | [Read a URL](/scrape) as Markdown, take a screenshot or extract fields as JSON. |
+| `parse` | [Read a PDF or Office file](/parse) from a URL. Use `pages` to select a range. |
+| `find_site_tools` | [Look up tools](/site-tools#find-a-tool) by site name, like `youtube`. You get the options and price for each tool. |
+| `run_site_tool` | Pass the `provider`, `capability` and `options` from the lookup to get a transcript, reviews or other [site data](/site-tools). |
+| `map` | [List URLs on one site](/map) without reading the pages. |
+
+### Read a long result
+
+`scrape` and `parse` return up to 40,000 characters of text by default. Change `max_chars` to adjust the limit. If the reply gives you a `start` value, pass it with the same URL to continue. Each part is a new paid read. Repeating a scrape with actions runs those actions again.
+
+For site tools, set `full` to `true` on `run_site_tool` if you need every field, including photo and author links.
+
+### Read a site
+
+Start with `crawl`. It [follows links](/crawl) on its own. Set `limit` to cap the number of pages you pay for.
+
+Pass the crawl ID to `crawl_status` to get the pages so far. If you get a `cursor`, send it with the ID to get the next set. To stop early, call `crawl_cancel`. You still pay for the pages already read.
+
+### Use a browser
+
+1. Call `browser_open` with the URL. You get a [browser](/browsers) ID and a page with numbered links and fields.
+2. Pass the ID and actions to `browser_act`. Use the numbers from the latest page. Omit actions to see the current page.
+3. Call `browser_close` with the ID as soon as you finish to stop charges.
+
+### Watch for changes
+
+Use `monitor_create` to [check a page, search or site tool](/monitors) on a schedule. Stophy runs the first check immediately and sends alerts to your webhook. You pay for each check.
+
+- Use `monitor_list` to find the ID. Pass the ID to the same tool to see the latest result.
+- Use `monitor_update` to change the schedule, pause checks or resume them.
+- Use `monitor_delete` to remove a monitor permanently.
+
+## Private mode
+
+Add `?zero_data_retention=true` to the address to use [private mode](/scrape#private-mode) for every call.
+
+## Limits and errors
+
+MCP tools use the same [pricing](/pricing) and [limits](/limits) as the API.
+
+If you get `401 Unauthorized`, sign in again. If you configured an API key manually, check that your client sends it with every request.

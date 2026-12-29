@@ -1,0 +1,115 @@
+---
+title: "Account"
+description: "Manage API keys, track spending by endpoint, look up individual charges and report problems with a result."
+icon: "key"
+---
+
+Everyone in your organization shares the same balance and data. You can [limit each key](#limit-a-key) to control how much an app can spend and which endpoints it can use.
+
+## API keys
+
+Create a key on the [API keys page](https://stophy.dev/dashboard/api-keys) and copy it before you leave. Stophy only shows the secret once. Include it in the `Authorization` header of every request.
+
+```text
+Authorization: Bearer YOUR_API_KEY
+```
+
+Store keys on your server in a secret manager or an environment variable. Never embed a key in client-side code or a distributed app. The [quickstart](/quickstart) shows how to load a key into your shell.
+
+### Limit a key
+
+When you create a key, choose the access your app needs.
+
+| Setting | What it does |
+| --- | --- |
+| Endpoints | Restricts the key to the endpoints you select. |
+| Spend cap | Disables the key once it reaches your spending limit. |
+| Expiry | The key stops working on this date. |
+| Permissions | Controls whether the key can read usage, team details and other keys. |
+| Service key | Keeps the key active if its creator leaves the organization. Personal keys stop working when their creator leaves. Only owners and admins can create service keys. |
+
+### Replace or revoke a key
+
+- **If a key leaks**, delete it on the [API keys page](https://stophy.dev/dashboard/api-keys). This revokes access immediately.
+- **To rotate a key without downtime**, generate a new secret for the same key. Update your apps before the old secret expires. Both secrets work for 24 hours by default, and you can extend that window to 7 days.
+
+API keys cannot create or modify other keys.
+
+### Connect a coding agent
+
+Follow the [agent quickstart](/agent-quickstart) to authorize a coding agent without pasting a key into chat. Open the link the agent provides, verify the code and approve the request.
+
+## Balance and usage
+
+Use a key with `usage:read` to check your balance. Add `by=endpoint` to see which endpoints account for your spending.
+
+```bash
+curl "https://api.stophy.dev/v1/usage?by=endpoint" \
+  -H "Authorization: Bearer $STOPHY_API_KEY"
+```
+
+```json Response (usage cut to three rows)
+{
+  "balance_usd": 9.41437,
+  "from": "2026-11-30",
+  "to": "2026-12-29",
+  "usage": [
+    { "endpoint": "/v1/map", "requests": 18, "cost_usd": 0.018 },
+    { "endpoint": "/v1/scrape", "requests": 186, "cost_usd": 0.251 },
+    { "endpoint": "/v1/search", "requests": 46, "cost_usd": 0.055 }
+  ]
+}
+```
+
+| Parameter | Default | What it does |
+| --- | --- | --- |
+| `from`, `to` | the last 30 days | Dates like `2026-12-01`. At most 366 days apart. |
+| `by` | `day` | Groups by `day`, `key`, `endpoint` or `endpoint_day`. |
+
+You can also check usage with `stophy.usage()` in either SDK or `stophy usage` in the CLI.
+
+## Look up one charge
+
+Use the `request_id` from the API response to retrieve a receipt. For a crawl, batch or browser session, use its ID to check the total charge.
+
+```bash
+curl https://api.stophy.dev/v1/usage/req_FSZ4zvtvX_AoXL__ \
+  -H "Authorization: Bearer $STOPHY_API_KEY"
+```
+
+```json Response
+{
+  "billing_id": "req_FSZ4zvtvX_AoXL__",
+  "state": "settled",
+  "charged_micros": 1000,
+  "cost_usd": 0.001,
+  "finished_at": "2026-12-29T04:10:24Z"
+}
+```
+
+| `state` | What it means |
+| --- | --- |
+| `open` | The charge is pending. Wait for a final amount before you repeat the request. |
+| `settled` | The charge is final. |
+| `expired` | The request ended before the final charge. You paid only the amount in `cost_usd`. |
+
+`charged_micros` is the same amount in millionths of a dollar.
+
+## Recent calls
+
+Use `GET /v1/activity` to find a request from the last 24 hours. Filter by endpoint with a query such as `?endpoint=scrape`.
+
+Each page lists up to 50 requests with their `id`, `endpoint`, `target` and `created_at`. File uploads omit `target`. Requests made in [private mode](/scrape#private-mode) don't appear in this list.
+
+## Tell us about a result
+
+If a result is incomplete or incorrect, include its `request_id` and describe what you expected.
+
+```bash
+curl https://api.stophy.dev/v1/feedback \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"request_id": "req_9xC1Fmt0bIsiY41j", "rating": "bad", "note": "The table is missing."}'
+```
+
+`rating` is `good`, `partial` or `bad`. You can add `issues`, a list of up to 10 short labels, and a `note` of up to 2,000 characters. Feedback is free.

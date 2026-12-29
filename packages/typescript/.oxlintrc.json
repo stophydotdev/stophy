@@ -1,0 +1,50 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "ignorePatterns": [
+    "**/dist/**",
+    "lint/**"
+  ],
+  "jsPlugins": [
+    {
+      "name": "comments",
+      "specifier": "./lint/comments.ts"
+    },
+    {
+      "name": "stophy",
+      "specifier": "./lint/tests.ts"
+    }
+  ],
+  "rules": {
+    "typescript/consistent-type-assertions": [
+      "error",
+      {
+        "assertionStyle": "never"
+      }
+    ],
+    "comments/no-comments": "error",
+    "comments/require-reason": "error",
+    "stophy/no-test-in-loop": "error",
+    "stophy/no-test-timeouts-or-skips": "error",
+    "stophy/no-waits-in-tests": "error",
+    "eslint/no-await-in-loop": "off",
+    "eslint/no-shadow": "off",
+    "oxc/no-map-spread": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "eslint/no-underscore-dangle": "off",
+    "unicorn/no-array-sort": "off",
+    "unicorn/require-post-message-target-origin": "off",
+    "unicorn/prefer-add-event-listener": "off",
+    "unicorn/require-module-specifiers": "off"
+  }
+}

@@ -2,23 +2,18 @@
   "name": "stophy-monorepo",
   "private": true,
   "workspaces": [
-    "sdk/typescript",
-    "sdk/ai-sdk",
-    "cli",
-    "docs"
+    "packages/typescript",
+    "packages/ai-sdk",
+    "apps/cli"
   ],
   "type": "module",
   "scripts": {
-    "check": "oxlint && oxfmt --check && bun scripts/check-text.ts && bun scripts/check-version-bump.ts && bun test scripts",
-    "fix": "oxlint --fix && oxfmt --write",
+    "check": "bun run --cwd packages/typescript lint && bun run --filter './packages/*' build && bun run --filter './packages/*' check-types && bun run --filter './packages/*' test && bun test ./apps/cli/tests",
     "changeset": "changeset",
-    "version": "changeset version"
+    "version": "changeset version",
+    "pack": "bash apps/cli/scripts/pack.sh"
   },
   "devDependencies": {
-    "@changesets/cli": "2.31.0",
-    "@oxlint/plugins": "1.90.0",
-    "oxfmt": "0.75.0",
-    "oxlint": "1.90.0",
-    "zod": "^4.6.7"
+    "@changesets/cli": "2.31.0"
   }
 }

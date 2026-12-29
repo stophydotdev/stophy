@@ -1,0 +1,43 @@
+{
+  "name": "@stophy/cli",
+  "version": "3.2.1",
+  "description": "Search, read and act on the web from your terminal or any coding agent.",
+  "keywords": [
+    "ads",
+    "ai-agents",
+    "cli",
+    "google-maps",
+    "llm",
+    "maps",
+    "mcp",
+    "reddit",
+    "scraping",
+    "stophy",
+    "transcripts",
+    "web-data",
+    "web-search",
+    "youtube"
+  ],
+  "homepage": "https://stophy.dev",
+  "bugs": {
+    "url": "https://github.com/stophydotdev/stophy/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stophydotdev/stophy.git",
+    "directory": "apps/cli"
+  },
+  "bin": {
+    "stophy": "./bin.cjs"
+  },
+  "files": [
+    "bin",
+    "bin.cjs",
+    "README.md"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,12 +1,12 @@
 <p align="center">
   <a href="https://stophy.dev">
-    <img src="./assets/logo.png" width="80" height="80" alt="Stophy logo" />
+    <img src="./assets/logo.svg" width="80" height="80" alt="Stophy logo" />
   </a>
 </p>
 
 <h1 align="center">Stophy</h1>
 
-<p align="center"><strong>Search, read, and act on the web.</strong></p>
+<p align="center"><strong>Search the web, turn pages into Markdown or JSON, and control a browser.</strong></p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/stophy"><img src="https://img.shields.io/npm/v/stophy?label=npm&color=000" alt="npm version" /></a>
@@ -20,56 +20,85 @@
   <a href="https://docs.stophy.dev">Docs</a> ·
   <a href="https://docs.stophy.dev/api-reference/introduction">API reference</a> ·
   <a href="https://docs.stophy.dev/pricing">Pricing</a> ·
-  <a href="https://stophy.dev/signup">Get a key</a>
+  <a href="https://stophy.dev/dashboard/api-keys">Get an API key</a>
 </p>
 
-An agent that needs the live web usually needs a search API, a scraper and a headless browser, each with its own key, bill and failure modes. Stophy is one API, one key and one prepaid balance for all three. You pay per call. Reading a page costs $1 per 1,000, and there are no plans.
+## Find a page and read it
 
-## Try it
+Can you register `example.com`? Ask Stophy to search IANA's website and read the first result.
+
+Install the [CLI](./apps/cli) and sign in. Before you approve, check that the code in your browser matches the one in your terminal.
 
 ```bash
 npm install -g @stophy/cli
 stophy login
-stophy search bun runtime --limit 2
 ```
 
-## What you get
+Use `--read` to include the page text below the source URL. The search and one standard page read [cost $0.002](https://docs.stophy.dev/pricing).
 
-| Feature            | What it does                                                       | Try it                                                              |
-| ------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| **Search**         | The web, news and images in one call.                              | `stophy search bun runtime --limit 5`                               |
-| **Read any page**  | Markdown, HTML, links, a screenshot or an answer to your question. | `stophy scrape https://bun.com/docs`                                |
-| **Crawl and map**  | List a site's pages, or read them all.                             | `stophy crawl https://bun.com/docs --limit 20`                      |
-| **Read documents** | PDF, Word, spreadsheets, slides and scans.                         | `stophy parse report.pdf`                                           |
-| **Site tools**     | Clean data from Amazon, Reddit, LinkedIn, Google Maps and more.    | `stophy tools reddit`                                               |
-| **Browser**        | A real browser your agent drives step by step.                     | `stophy browser open https://example.com`                           |
-| **Monitor**        | A webhook when a page, a search or a price changes.                | `stophy monitor add https://example.com --every 1d --webhook <url>` |
+```bash
+stophy search "IANA example domains" --include-domains iana.org --limit 1 --read
+```
 
-Every price is on the [pricing page](https://docs.stophy.dev/pricing). This repo holds what you install to use it: the SDKs, the `stophy` command, the agent skills and the docs.
+The first result links to [IANA's Example Domains page](https://www.iana.org/help/example-domains). Here's what it says about registering these domains.
 
-## Install
+> They are not available for registration or transfer.
 
-Each one calls the same API.
+## Read a URL in your app
 
-| From                            | Install                                         | Guide                                        |
-| ------------------------------- | ----------------------------------------------- | -------------------------------------------- |
-| TypeScript                      | `npm install stophy`                            | [sdk/typescript](./sdk/typescript)           |
-| Python                          | `pip install stophy`                            | [sdk/python](./sdk/python)                   |
-| A terminal or a script          | `curl -fsSL https://stophy.dev/install \| bash` | [cli](./cli)                                 |
-| An agent over MCP               | Connect to `https://api.stophy.dev/mcp`         | [setup](https://docs.stophy.dev/install-mcp) |
-| Claude Code, Cursor, Gemini CLI | `npx skills add stophydotdev/stophy`            | [skills](./skills)                           |
-| Vercel AI SDK                   | `npm install @stophy/ai-sdk`                    | [sdk/ai-sdk](./sdk/ai-sdk)                   |
-| LangChain                       | `pip install langchain-stophy`                  | [sdk/langchain](./sdk/langchain)             |
+If you already have the URL, call `scrape` directly. [Create an API key](https://stophy.dev/dashboard/api-keys) and [set `STOPHY_API_KEY` in your terminal](https://docs.stophy.dev/quickstart). Both SDKs read it automatically.
 
-## Documentation
+### TypeScript and JavaScript
 
-- [Quickstart](https://docs.stophy.dev/quickstart) makes a first request and reads the result.
-- [Agent quickstart](https://docs.stophy.dev/agent-quickstart) lets your coding agent sign up and set Stophy up for you.
-- [Choose a product](https://docs.stophy.dev/introduction#choose-a-product) maps what you have to the call you need.
-- [Pricing](https://docs.stophy.dev/pricing) lists what each call costs.
+Run `npm install stophy`. Save this as `example.mjs` and run `node example.mjs` with Node.js 20.3 or later.
 
-The [docs](./docs) folder is the source of [docs.stophy.dev](https://docs.stophy.dev).
+```js
+import { Stophy } from "stophy";
 
-## Contributing
+const stophy = new Stophy();
+const page = await stophy.scrape("https://www.iana.org/help/example-domains");
+console.log(page.markdown);
+```
 
-Bug reports and small fixes are welcome. Open an issue first for anything bigger. [AGENTS.md](./AGENTS.md) explains how the repo is laid out and how to check a change.
+### Python
+
+Run `pip install stophy`. Save this as `example.py` and run `python example.py` with Python 3.9 or later.
+
+```python
+from stophy import Stophy
+
+stophy = Stophy()
+page = stophy.scrape("https://www.iana.org/help/example-domains")
+print(page["markdown"])
+```
+
+Both examples print the Markdown starting with `# Example Domains`. For the same request over HTTP, see [Scrape](https://docs.stophy.dev/scrape).
+
+## Choose a tool
+
+| What you want to do | Where to start |
+| --- | --- |
+| Find web pages, news, or images | [Search](https://docs.stophy.dev/search) |
+| Extract product fields as JSON or take a screenshot | [Scrape](https://docs.stophy.dev/scrape) |
+| List the URLs on a site | [Map](https://docs.stophy.dev/map) |
+| Read a documentation site or a list of URLs | [Crawl and batch scrape](https://docs.stophy.dev/crawl) |
+| Extract text and tables from a PDF, scan, or Office file | [Parse](https://docs.stophy.dev/parse) |
+| Get a YouTube transcript or find Reddit posts | [Site tools](https://docs.stophy.dev/site-tools) |
+| Sign in, fill out a form, or download a file | [Browsers](https://docs.stophy.dev/browsers) |
+| Get a webhook when a price drops | [Monitors](https://docs.stophy.dev/monitors) |
+
+## Connect an agent
+
+| Integration | Setup |
+| --- | --- |
+| [ChatGPT, Claude, and other MCP clients](https://docs.stophy.dev/install-mcp) | Add `https://mcp.stophy.dev/mcp` and sign in with OAuth. |
+| [Coding agent skills](./skills) | Run `npx skills add stophydotdev/stophy` after you set up the CLI. |
+| [Vercel AI SDK](./packages/ai-sdk) | `npm install @stophy/ai-sdk ai zod` |
+| [LangChain](./packages/langchain) | `pip install langchain-stophy` |
+| [Dify](./packages/dify) | Install Stophy from the Marketplace and authorize it with your API key. |
+
+## Contribute
+
+This repository contains the [TypeScript SDK](./packages/typescript), [Python SDK](./packages/python), [CLI](./apps/cli), integrations, skills, and [documentation](./apps/docs). The [MCP server](https://github.com/stophydotdev/mcp) lives in a separate repository.
+
+For a small fix, open a pull request. For a larger change, [open an issue](https://github.com/stophydotdev/stophy/issues/new) first. See [AGENTS.md](./AGENTS.md) for the checks to run.

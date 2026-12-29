@@ -1,0 +1,219 @@
+---
+title: "Scrape"
+description: "Turn a web page into Markdown, extract specific fields as JSON or take a screenshot, all in one request."
+icon: "file-lines"
+---
+
+import Setup from '/snippets/setup.mdx'
+import Example from '/snippets/scrape-example.mdx'
+
+- [Select parts of a page](#read-specific-elements) or [extract fields as JSON](#get-fields-as-json).
+- [Get links, images and branding](#choose-formats) alongside the text.
+- [Fill out a form](#click-and-type-first) or [take a screenshot](#take-a-screenshot).
+
+## Read a page
+
+Send the page URL to `POST /v1/scrape`. By default, Stophy returns the main content as Markdown. Try it with IANA’s guide to example domains.
+
+<Example />
+
+<Setup />
+
+Check `data.metadata.status_code` before using the content. A [successful scrape](#limits-and-errors) can still return a website’s error page.
+
+## Choose formats
+
+List the formats you want in `formats`. For example, `["markdown", "links"]` gives you the page text and a separate list of links.
+
+| Format | Field in `data` | What you get |
+| --- | --- | --- |
+| `"markdown"` | `markdown` | The page's text |
+| `"html"` | `html` | Cleaned HTML |
+| `"raw_html"` | `raw_html` | Original HTML from the site |
+| `"links"` | `links.internal`, `links.external` | Each link's `url` and `text` |
+| `"images"` | `images` | Each image's `url` and any `alt` text |
+| `"branding"` | `branding` | Colors, fonts and logos |
+| `"screenshot"` | `screenshot` | A base64-encoded PNG data URL |
+| `"summary"` | `summary` | An AI-generated summary |
+| `{"type": "json", "schema": {…}}` | `json` | Structured data that matches your schema |
+| `{"type": "question", "question": "…"}` | `answer` | An answer based on the page content |
+| `{"type": "highlights", "query": "…"}` | `highlights` | Passages that match your `query` (up to 400 characters), without AI |
+
+Stophy charges [one AI fee per page](/pricing#pages) for `json`, `question` and `summary`, even if you request all three together.
+
+## Read specific elements
+
+If you know the page layout, use CSS selectors to keep just the text you need. This request reads a book’s title, price and availability without the description or reviews. Turning off `only_main_content` lets you select elements outside the main article, too.
+
+```json Body
+{
+  "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+  "include_tags": [".product_main h1", ".price_color", ".availability"],
+  "only_main_content": false
+}
+```
+
+```json Response (metadata omitted)
+{
+  "success": true,
+  "data": {
+    "markdown": "# A Light in the Attic\n\n£51.77\n\nIn stock (22 available)"
+  },
+  "cost_usd": 0.001,
+  "request_id": "req_pNa27E5XLtIz21Hu"
+}
+```
+
+Use `exclude_tags` to remove specific elements while keeping the rest of the page. If you need a numeric price or a true/false stock status, [request JSON](#get-fields-as-json).
+
+## Take a screenshot
+
+Use `"screenshot"` to capture the visible part of the page. Stophy returns the PNG in `data.screenshot`.
+
+To capture the entire page, use `{"type": "screenshot", "full_page": true}`. To set the browser dimensions, add `"viewport": {"width": 800, "height": 600}` to the screenshot object. Each dimension can range from 240 to 1920 pixels.
+
+## Get fields as JSON
+
+Define the fields you need with JSON Schema. This example extracts a book’s title, price and availability. If a field is ambiguous, add a `prompt` alongside `schema` to explain what to extract.
+
+```bash
+curl https://api.stophy.dev/v1/scrape \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+    "formats": [{
+      "type": "json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "title": {"type": "string"},
+          "price": {"type": "number"},
+          "in_stock": {"type": "boolean"}
+        }
+      }
+    }]
+  }'
+```
+
+```json Response (metadata left out)
+{
+  "success": true,
+  "data": {
+    "json": { "in_stock": true, "price": 51.77, "title": "A Light in the Attic" }
+  },
+  "cost_usd": 0.008,
+  "request_id": "req_7fh5Lp1AWKSSxqeQ"
+}
+```
+
+Read the price from `data.json.price`. If the page doesn’t provide a value for a field, you’ll get `null`. To [track this price](/monitors#watch-a-book-price), use the same request as the monitor’s `run` and set an alert on `price`.
+
+## Ask a question
+
+Use the `question` format for a single answer. For a set of fields you can compare across pages, use [JSON](#get-fields-as-json).
+
+```json Body
+{
+  "url": "https://www.iana.org/help/example-domains",
+  "formats": [{ "type": "question", "question": "Can I register example.com?" }]
+}
+```
+
+```json data.answer
+"No. The page says example.com and example.org are not available for registration or transfer."
+```
+
+## Click and type first
+
+Use `actions` when you know the steps needed to reveal the content. This example signs in to a practice site before scraping the page.
+
+```json Body
+{
+  "url": "https://quotes.toscrape.com/login",
+  "only_main_content": false,
+  "actions": [
+    { "type": "write", "selector": "#username", "text": "ada" },
+    { "type": "write", "selector": "#password", "text": "demo" },
+    { "type": "click", "selector": "input[type=submit]" },
+    { "type": "wait", "selector": "a[href=\"/logout\"]" }
+  ]
+}
+```
+
+The last action waits for the logout link to appear. That gives the site time to finish signing in before Stophy reads the page. Check `data.metadata.url` for the final URL, `https://quotes.toscrape.com/`.
+
+| Action | Fields |
+| --- | --- |
+| `wait` | `milliseconds` or `selector` |
+| `click` | `selector` |
+| `write` | `text`, and `selector` for the field to type in |
+| `press` | `key`, like `Enter` |
+| `scroll` | `direction` (`down` or `up`), `amount` in pixels from 1 to 5,000, 800 by default |
+| `screenshot` | Set `full_page` to capture the entire page. Find the images in `data.actions.screenshots`. |
+
+You can run up to 50 actions per page, including up to 5 screenshots. If you need to inspect the page before deciding what to do next, open a [browser](/browsers).
+
+## Choose a proxy
+
+Stophy routes every scrape through a proxy. Start with `auto` unless you need a specific proxy type.
+
+| `proxy` | What it does |
+| --- | --- |
+| `auto` (default) | Starts with the standard proxy and tries others if the site blocks the request. You pay the standard rate. |
+| `standard` | Uses only the standard proxy. |
+| `premium` | Uses a residential proxy from the start. [Costs more](/pricing#pages). |
+
+Use `location.country` to choose where the request comes from and `location.languages` to specify your preferred languages. For example, use `"location": {"country": "de", "languages": ["de-DE"]}` for German in Germany. Supported countries are `us`, `gb`, `de`, `fr`, `it`, `es`, `ca`, `au`, `br` and `in`.
+
+## Private mode
+
+Set `"zero_data_retention": true` to fetch the page live without storing or logging the URL or content. Stophy keeps only the billing record. Private mode [costs extra](/pricing#pages) and doesn’t support AI formats or a `max_age` above 0.
+
+You can also use `zero_data_retention` with [Search](/search), [Map](/map), [Crawl](/crawl), [Parse](/parse), [site tools](/site-tools), [browsers](/browsers) and [monitors](/monitors).
+
+## Options
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `url` | required | The page to read. To run a [site tool](/site-tools), send `tool` instead. |
+| `formats` | `["markdown"]` | One or more [formats](#choose-formats). |
+| `only_main_content` | `true` | Leaves out menus, headers, footers and ads. |
+| `include_tags` | | Keep only elements that match these CSS selectors. |
+| `exclude_tags` | | Drop elements that match these CSS selectors. |
+| `actions` | | Steps to take before reading. |
+| `wait_for` | | Milliseconds, up to 30,000, or a CSS selector to wait for. |
+| `mobile` | `false` | Requests the mobile version of the page. |
+| `proxy` | `auto` | `auto`, `standard` or `premium`. |
+| `location` | | `country`, and up to 5 `languages`. |
+| `headers` | | Up to 50 request headers totaling 16 KB. Incompatible with screenshots, `branding`, `actions`, `wait_for` and `mobile`. |
+| `max_age` | `14400000` | Maximum age of a cached page in milliseconds. Defaults to 4 hours, up to 30 days. Use `0` for a live request at the same price. |
+| `timeout` | `30000` | Request timeout in milliseconds, from 1,000 to 120,000. |
+| `zero_data_retention` | `false` | [Private mode](#private-mode). |
+
+Stophy bypasses the cache and doesn’t save the result when you use `headers`, `location.languages`, `actions`, `wait_for`, `mobile`, `screenshot` or `branding`.
+
+## Response metadata
+
+Use `metadata` to check where the content came from and how recently Stophy fetched it.
+
+- `source_url` is the URL you requested. `url` is the final URL after redirects.
+- `status_code` is the HTTP status the website returned.
+- `cached_at` tells you when Stophy cached the page. Live responses omit this field.
+
+Depending on the page, you may also see `title`, `description`, `language`, `author`, `published_time`, `modified_time`, `site_name`, `type`, `image`, `favicon`, `keywords` and `canonical_url`.
+
+## Limits and errors
+
+Scrape supports pages up to 50 MB, including PDFs and other documents. Use [Parse](/parse) to upload files, read scans or select a page range.
+
+If a website returns a 404 page with text, Stophy returns that text and charges for the scrape. The API errors below are free.
+
+| Code | Cause | What to do |
+| --- | --- | --- |
+| `blocked` | The site blocked every attempt. | Look for a [site tool](/site-tools), or open a [browser](/browsers) with `"proxy": "residential"`. |
+| `site_not_found` | The domain doesn't exist. | Check the spelling. |
+| `unsupported_content` | Stophy found no text to read, for example in a scanned document. | Send documents to [Parse](/parse). |
+| `timeout` | The page took longer than `timeout`. | Raise `timeout`. |
+
+See [all error codes](/api-reference/errors) or learn how to [scrape multiple pages](/crawl).

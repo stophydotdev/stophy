@@ -1,0 +1,79 @@
+Before you start, ask an owner or admin to create a [signing secret](/webhooks#get-the-signing-secret). Replace `your-app.example` with the public hostname of your [webhook handler](/webhooks#check-the-signature).
+
+This monitor checks a book’s price immediately and then once a day. It sends a webhook when the price drops below 40. Each successful check costs $0.008, so [pause or delete the monitor](/monitors#change-pause-or-delete) when you finish testing.
+
+<CodeGroup>
+```bash curl
+curl https://api.stophy.dev/v1/monitor \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Book price",
+    "run": {
+      "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "formats": [{
+        "type": "json",
+        "schema": {"type": "object", "properties": {"price": {"type": "number"}}}
+      }]
+    },
+    "every": "1d",
+    "alert": {"field": "price", "below": 40},
+    "webhook": {"url": "https://your-app.example/hooks/stophy"}
+  }'
+```
+```typescript TypeScript
+import { Stophy } from "stophy";
+
+const stophy = new Stophy();
+const monitor = await stophy.createMonitor({
+  name: "Book price",
+  run: {
+    url: "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+    formats: [
+      { type: "json", schema: { type: "object", properties: { price: { type: "number" } } } },
+    ],
+  },
+  every: "1d",
+  alert: { field: "price", below: 40 },
+  webhook: { url: "https://your-app.example/hooks/stophy" },
+});
+```
+```python Python
+from stophy import Stophy
+
+stophy = Stophy()
+monitor = stophy.create_monitor(
+    name="Book price",
+    run={
+        "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+        "formats": [
+            {
+                "type": "json",
+                "schema": {"type": "object", "properties": {"price": {"type": "number"}}},
+            }
+        ],
+    },
+    every="1d",
+    alert={"field": "price", "below": 40},
+    webhook={"url": "https://your-app.example/hooks/stophy"},
+)
+```
+```bash CLI
+stophy monitor create --name "Book price" --every 1d --field price --below 40 \
+  --webhook https://your-app.example/hooks/stophy \
+  --run '{"url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html", "formats": [{"type": "json", "schema": {"type": "object", "properties": {"price": {"type": "number"}}}}]}'
+```
+</CodeGroup>
+
+The first check establishes the starting price without sending an alert. If that check fails, Stophy doesn’t create the monitor or charge you. On success, the response includes the following fields.
+
+| Field | Description |
+| --- | --- |
+| `id` | Monitor ID beginning with `mon_` |
+| `status` | `active`, `paused` or `stopped` |
+| `monthly_cost_usd` | Estimated cost for 30 days of checks |
+| `last_check` | `status` (`first`, `same`, `alerted` or `failed`), `checked_at`, and `error` if it failed |
+| `next_check_at` | When it runs next |
+| `webhook_error` | Reason the last delivery failed |
+
+The response also includes the `name`, `run`, `every`, `alert` and `webhook` you sent. Stophy omits fields with no value.

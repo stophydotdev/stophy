@@ -1,0 +1,126 @@
+---
+title: "Moving from the old API"
+description: "Update your integration for the current Stophy API. Find replacement endpoints, renamed fields and new CLI commands."
+icon: "arrow-right-arrow-left"
+---
+
+Keep your base URL (`https://api.stophy.dev`) and `Authorization: Bearer` header. Update the endpoints you call, the fields you send and how you read responses.
+
+## Do this first
+
+1. Rename request fields from `camelCase` to `snake_case`. For example, `onlyMainContent` becomes `only_main_content`. Check [Fields](#fields) for options that moved or changed. Unknown fields return `400 invalid_input`.
+2. Read results from [`data`](/api-reference/introduction#response-format). Usage and receipt endpoints return fields at the top level.
+3. Read errors from `error.code` and `error.message`. The [codes](/api-reference/errors#codes) are in snake_case too.
+4. Include an API key in every request, even for endpoints that previously allowed anonymous access.
+5. Update the [SDK](/sdks), [CLI](/install-cli) and [skills](/install-skill) you use.
+
+## Calls
+
+| Old | New |
+| --- | --- |
+| `POST /v1/scrape` with a `parser` in the `json` format | `POST /v1/scrape` with [`tool`](/site-tools) |
+| `POST /v1/extract` | Use the `json` format with [Scrape](/scrape#get-fields-as-json) for one URL or a [batch](/crawl#read-a-list-of-links) for multiple URLs. |
+| `POST /v1/agent` | Use [Search](/search) with `scrape_options` and pass the results to your own model. |
+| `POST /v1/browser/task` | A [browser](/browsers#take-steps) that your own agent uses with `act` |
+| `POST /v1/scrape/{id}/interact` | [`actions`](/scrape#click-and-type-first) in a scrape, or a [browser](/browsers) |
+| `GET /v1/scrape/{id}` | Save the original scrape response. You can no longer retrieve it by ID. |
+| `POST /v1/browser` | [`POST /v1/browsers`](/browsers) |
+| `POST /v1/browser/{id}/execute` | `POST /v1/browsers/{id}/act`, or [Playwright](/browsers#connect-playwright-or-puppeteer) for your own code |
+| `/v1/browser/profiles/{name}` | `/v1/profiles/{id}` |
+| `GET /v1/crawl/{id}/results` | `GET /v1/crawl/{id}`. The pages are in `items`. |
+| `GET /v1/batch/scrape/{id}/results` | `GET /v1/batch/scrape/{id}` |
+| `POST /v1/parse/upload-url` | [Upload the file](/parse#upload-a-file) in the call |
+| `GET /v1/logs` | [`GET /v1/activity`](/account#recent-calls) |
+| `GET /v1/team/balance`, `/v1/usage/history` | [`GET /v1/usage`](/account#balance-and-usage) |
+| `GET /v1/team/queue-status`, `/v1/concurrency-check` | [`GET /v1/queue`](/limits) |
+| `POST /v1/search/{id}/feedback` | [`POST /v1/feedback`](/account#tell-us-about-a-result) |
+| `POST /v1/search/developer`, `/v1/search/research/papers` | [Search](/search) with `include_domains`, like `["github.com"]` or `["arxiv.org"]` |
+| `POST /v1/webhook/secret` | The [API keys page](https://stophy.dev/dashboard/api-keys) |
+
+## Parsers
+
+To replace a parser with a [site tool](/site-tools), send `provider`, `capability` and `options` inside `tool`. Here is how the request body changes for a YouTube transcript.
+
+```json Old
+{
+  "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+  "formats": [{ "type": "json", "parser": "youtube-transcript" }]
+}
+```
+
+```json New
+{
+  "tool": {
+    "provider": "youtube",
+    "capability": "transcript",
+    "options": { "video": "https://www.youtube.com/watch?v=jNQXAC9IVRw" }
+  }
+}
+```
+
+[Search for the tool](/site-tools#find-a-tool) to see its options. Fields in the result changed too, so check them before you switch. Some sites have a new name:
+
+| Old parser | New tool |
+| --- | --- |
+| `careers-jobs`, `careers-job` | `company_jobs` `search`, `job` |
+| `bsky-profile`, `bsky-post` | `bluesky` `profile`, `post` |
+| `link-in-bio` | `linktree` `links` |
+| `emails`, `phone-numbers` | `website` `contacts` |
+| `twitch-profile` | `twitch` `channel` |
+| `appstore-*` | `app_store` `search`, `app`, `reviews`, `top` |
+| `flightstats-flight` | `flight` `status` |
+| `flightstats-airport`, `flightstats-airport-delays`, `faa-airport-status`, `airport-security-waits` | `airport` `conditions`, `delays`, `status`, `security_waits` |
+
+The following sources and features have no equivalent site tool.
+
+- Indeed, Upwork, eBay, Trustpilot, Crunchbase and G2.
+- Facebook groups, comments and Marketplace, and the Meta ad library.
+- Instagram comments, feeds and transcripts, LinkedIn posts, and X communities.
+- TikTok comments, search, hashtags, sounds, followers, trends, live, Shop and ads.
+
+Try [Scrape](/scrape) with the `json` format, or [Search](/search) with `include_domains`.
+
+## Fields
+
+| Old | New |
+| --- | --- |
+| `metadata.costUsd`, `x-cost-usd` header | `cost_usd`, next to `data` |
+| `metadata.statusCode`, `metadata.sourceURL` | `metadata.status_code`, `metadata.source_url` |
+| `zeroDataRetention` | `zero_data_retention`, at the top of the body |
+| `waitFor`, `maxAge`, `includeTags`, `excludeTags` | `wait_for`, `max_age`, `include_tags`, `exclude_tags` |
+| `includePaths`, `excludePaths`, `maxDiscoveryDepth`, `allowExternalLinks` | `include_paths`, `exclude_paths`, `max_discovery_depth`, `allow_external_links` |
+| `includeSubdomains` in Map | `include_subdomains` |
+| `scrapeOptions` | `scrape_options` |
+| `scrapeLimit` in Search | `scrape_options.limit` |
+| `includeDomains`, `excludeDomains` | `include_domains`, `exclude_domains` |
+| `highlights` in Search | Send `scrape_options` with the [`highlights` format](/scrape#choose-formats) and your query. |
+| `ttl` for a browser | `timeout`, in milliseconds |
+| `solveCaptchas` | `solve_captchas` |
+| `profile` for a browser | `profile_id` |
+| `schedule` or `interval` in a monitor | `every` |
+| `targets`, `url`, `urls` in a monitor | `run`, the body of one call. Make a monitor for each page. |
+| `next` in a crawl response | Pass `next_cursor` as the `cursor` query parameter on your next request. |
+
+Remove any legacy fields missing from the current endpoint's options. Sending an unsupported field returns HTTP `400`.
+
+## MCP
+
+Remove the old server from your client, then [add it again](/install-mcp) and sign in, or use your API key.
+
+## Webhooks
+
+Read the event type from `type` (formerly `event`) and the ID from `event_id` (formerly `eventId`). Event types include `job.completed` and `monitor.alert`. [Create a new signing secret](/webhooks#get-the-signing-secret) and [verify webhook signatures](/webhooks#check-the-signature) with it.
+
+## CLI
+
+| Old | New |
+| --- | --- |
+| `stophy scrape <url> --parser <name>` | `stophy tool <site> <name>` |
+| `stophy extract` | `stophy scrape <url> --schema <json>` |
+| `stophy agent` | `stophy search <words> --read` |
+| `stophy browser task` | `stophy browser open`, then `act` and `close` |
+| `stophy batch` | `stophy scrape` for each page, or `stophy crawl` for a site |
+| `stophy parsers`, `endpoints`, `describe` | `stophy tool <site>` |
+| `stophy logs`, `activity` | `stophy usage` |
+| `stophy doctor`, `whoami` | `stophy status` |
+| `stophy signup` | `stophy login` |

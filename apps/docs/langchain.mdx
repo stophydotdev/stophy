@@ -1,0 +1,90 @@
+---
+title: "LangChain"
+description: "Let a LangChain agent search the web and read pages, or call any of the seven Stophy tools directly from Python."
+icon: "link"
+---
+
+## Install
+
+Set [`STOPHY_API_KEY`](/quickstart) where your agent runs.
+
+```bash
+pip install langchain-stophy
+```
+
+## Preview a page without a model
+
+Call `invoke` on `StophyReadPage` to test your Stophy key before connecting a model. Set `max_chars` to 19 to see how the tool splits a page.
+
+```python
+from langchain_stophy import StophyReadPage
+
+part = StophyReadPage().invoke({
+    "url": "https://www.iana.org/help/example-domains",
+    "max_chars": 19,
+})
+print(part["markdown"])
+print(part.get("next_start"))
+```
+
+```text Output
+# Example Domains
+
+18
+```
+
+The preview ends at whitespace. To continue, send the same URL with `start` set to the returned `next_start` (18 here). Each part is a new paid read.
+
+`StophyReadPage` returns up to 40,000 characters by default. When a result includes `next_start`, `total_chars` tells you how long the full page is. Stop when `next_start` is absent.
+
+## Search and read a page
+
+Install `langchain` and `langchain-openai` and set `OPENAI_API_KEY` for this example.
+
+The agent can find the release notes with `StophyWebSearch` and check what changed with `StophyReadPage`.
+
+```python
+from langchain.agents import create_agent
+from langchain_stophy import StophyReadPage, StophyWebSearch
+
+agent = create_agent(
+    "openai:gpt-5-mini",
+    tools=[StophyWebSearch(), StophyReadPage()],
+)
+result = agent.invoke(
+    {"messages": [{"role": "user", "content": "What changed in the latest Bun release?"}]}
+)
+print(result["messages"][-1].content)
+```
+
+## Choose tools
+
+| Tool | What the model gets |
+| --- | --- |
+| `StophyWebSearch` | Ranked results with URLs, titles and descriptions |
+| `StophyReadPage` | Page text as Markdown |
+| `StophyRedditSearch` | Reddit posts with scores and comment counts |
+| `StophyPlaceSearch` | Google Maps listings with ratings, review counts and hours |
+| `StophyProductSearch` | Amazon products with prices, ratings and links |
+| `StophyJobSearch` | LinkedIn jobs with company, location and salary when listed |
+| `StophyHomeSearch` | Zillow listings with prices, bedrooms and bathrooms |
+
+For other sites, use `find_tools` and `tool` in the [Python client](/python#find-a-site-tool).
+
+## Run a tool directly
+
+Use `StophyToolkit` to get all seven tools. Keep it open until the last call finishes.
+
+```python
+from langchain_stophy import StophyToolkit
+
+with StophyToolkit() as toolkit:
+    search = next(tool for tool in toolkit.get_tools() if tool.name == "stophy_web_search")
+    print(search.invoke({"query": "bun runtime"}))
+```
+
+Outside a `with` block, call `toolkit.close()` when you finish. If `STOPHY_API_KEY` or `STOPHY_BASE_URL` changes, create a new toolkit.
+
+## Errors
+
+If a call fails, the agent receives the API’s error message in a `ToolMessage`. The [Python client](/python#errors) handles retries.

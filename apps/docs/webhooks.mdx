@@ -1,0 +1,171 @@
+---
+title: "Webhooks"
+description: "Receive crawl, batch and monitor updates on your server. Verify each webhook and handle repeat deliveries safely."
+icon: "webhook"
+---
+
+Stophy sends an HTTP `POST` to your URL when an event occurs, so you can process updates without polling.
+
+- Get a [crawl or batch event](#crawl-and-batch-events) for each page or just when the job ends.
+- Receive [monitor alerts](#monitor-events) when a value changes or a list has new items.
+- [Check the signature](#check-the-signature) before you act on an event.
+
+## Get the signing secret
+
+Ask an owner or admin of your organization to create a signing secret on the [API keys page](https://stophy.dev/dashboard/api-keys). Store the full value, including the `whsec_` prefix, on your server as `STOPHY_WEBHOOK_SECRET`.
+
+<Warning>
+Creating a new secret invalidates the old one immediately. Update the secret on every server that receives webhooks.
+</Warning>
+
+## Subscribe to events
+
+Add `webhook` to a [crawl or batch](/crawl) request. Replace `your-app.example` with your server’s public hostname. This example subscribes only to events that signal the end of the job.
+
+```json Body
+{
+  "url": "https://bun.com/docs/bundler",
+  "limit": 3,
+  "webhook": {
+    "url": "https://your-app.example/hooks/stophy",
+    "events": ["completed", "failed"],
+    "metadata": { "project": "docs" }
+  }
+}
+```
+
+With this subscription, a successful crawl sends a single `job.completed` event. Use its `id` to [fetch the pages](/crawl#get-the-results). If you want to index each page as soon as it’s ready, add `page` to `events` and read each `job.page` event’s `data[0]`.
+
+### Options
+
+| Field | What it does |
+| --- | --- |
+| `url` | Required. The public URL of your webhook handler. |
+| `events` | Choose from `started`, `page`, `completed` and `failed`. By default, Stophy sends all four. |
+| `metadata` | Data to include in every event, such as your own job ID. |
+| `headers` | Custom HTTP headers to send with each delivery. |
+
+For a [monitor](/monitors), use the same `webhook` object and omit `events`.
+
+## Check the signature
+
+Each webhook includes a `Stophy-Signature` header.
+
+```text
+Stophy-Signature: t=1798517432,v1=HEX
+```
+
+Pass the raw request body, the signature header and your signing secret to the [TypeScript or Python SDK](/sdks). Verify the signature before parsing JSON. Parsing and re-encoding the body can change the bytes and cause verification to fail.
+
+<CodeGroup>
+```typescript TypeScript
+import { readWebhook, StophyError } from "stophy";
+
+export async function POST(request: Request) {
+  const signature = request.headers.get("stophy-signature");
+  const secret = process.env.STOPHY_WEBHOOK_SECRET ?? "";
+  try {
+    const event = await readWebhook(await request.text(), signature, secret);
+    console.log(event.type, event.event_id);
+    return new Response();
+  } catch (error) {
+    if (error instanceof StophyError && error.code === "invalid_signature") {
+      return new Response(null, { status: 400 });
+    }
+    throw error;
+  }
+}
+```
+```python Python
+from stophy import read_webhook
+
+event = read_webhook(body, headers["stophy-signature"], webhook_secret)
+print(event["type"], event["event_id"])
+```
+</CodeGroup>
+
+If the signature is invalid or more than 5 minutes old, the SDK raises a `StophyError` with the code `invalid_signature`. Return `400 Bad Request` without processing the event.
+
+### Without an SDK
+
+Read the timestamp `t` (in seconds) and the hexadecimal signature `v1` from the header. Reject requests older than 5 minutes.
+
+To verify `v1`, join `t`, a period and the raw request body, in that order. Compute the HMAC-SHA256 of those bytes using the full signing secret as the key. Compare the signatures with a constant-time comparison.
+
+Check the secret at startup and refuse to start if it’s empty. Anyone can sign a request with an empty key.
+
+<CodeGroup>
+```typescript TypeScript
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export function fromStophy(secret: string, header: string, body: string): boolean {
+  const { t = "", v1 = "" } = Object.fromEntries(
+    header.split(",").map((part) => part.split("=", 2)),
+  );
+  const fresh = Math.abs(Date.now() / 1000 - Number(t)) < 300;
+  const expected = createHmac("sha256", secret).update(`${t}.${body}`).digest();
+  const given = Buffer.from(v1, "hex");
+  return fresh && given.length === expected.length && timingSafeEqual(given, expected);
+}
+```
+```python Python
+import hashlib
+import hmac
+import time
+
+
+def from_stophy(secret: str, header: str, body: bytes) -> bool:
+    parts = dict(part.split("=", 1) for part in header.split(",") if "=" in part)
+    sent = parts.get("t", "")
+    if not sent.isdecimal() or abs(time.time() - int(sent)) > 300:
+        return False
+    expected = hmac.new(secret.encode(), sent.encode() + b"." + body, hashlib.sha256)
+    given = parts.get("v1", "").encode()
+    return hmac.compare_digest(expected.hexdigest().encode(), given)
+```
+</CodeGroup>
+
+If verification returns `false`, respond with `400 Bad Request` and discard the event.
+
+## Crawl and batch events
+
+| Field | Description |
+| --- | --- |
+| `type` | `job.started`, `job.page`, `job.completed` or `job.failed` |
+| `event_id` | Unique event ID beginning with `evt_` |
+| `id` | Crawl or batch ID |
+| `kind` | `crawl` or `batch_scrape` |
+| `data` | For `job.page`, a list containing one [page result](/crawl#get-the-results). Empty for other events. |
+| `metadata` | Metadata you supplied in `webhook` |
+
+A completed job can include failed pages. Check each page for an [error](/crawl#handle-a-failed-page) before indexing it.
+
+## Monitor events
+
+| Field | Description |
+| --- | --- |
+| `type` | `monitor.alert` or `monitor.stopped` |
+| `event_id` | Unique event ID |
+| `monitor_id`, `name`, `url` | Monitor ID, name and the page URL, if applicable |
+| `changes` | Previous and current values (`from` and `to`) and the `field` name for JSON changes |
+| `new_items` | Items that appeared in the latest results |
+| `data` | Latest result when the output is JSON |
+| `error` | Reason the monitor stopped, for `monitor.stopped` |
+| `checked_at` | Time of the check |
+| `metadata` | Metadata you supplied in `webhook` |
+
+An alert contains either `changes` or `new_items`. In private mode, Stophy only reports that a change occurred. It omits `changes`, `new_items`, `url` and `data`.
+
+## Acknowledge delivery
+
+Use `event_id` to recognize repeat deliveries. Several pages can share a crawl ID, so deduplicating on `id` would discard pages after the first one.
+
+1. [Verify the signature](#check-the-signature) on every delivery.
+2. Save the event to a queue or database with a unique key on `event_id`. If that key already exists, skip the duplicate.
+3. Return a `2xx` status within 10 seconds once the event is safely stored, including for duplicates. Process slow work like indexing in a background worker.
+
+### Limits and errors
+
+If Stophy doesn’t receive a `2xx` response in time, it retries three times, after 1, 4 and 16 seconds. Every attempt uses the same `event_id`.
+
+If all attempts fail, check `webhook_error` on the crawl, batch or monitor. You can still [retrieve job results](/crawl#get-the-results) with the job ID.

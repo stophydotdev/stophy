@@ -1,7 +1,13 @@
 node_modules/
 dist/
-.DS_Store
+target/
+apps/cli/bin/
+.agents/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.benchmarks/
+*.difypkg
 *.log
-
-/target/
-cli/bin/
+.DS_Store

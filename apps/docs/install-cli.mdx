@@ -1,0 +1,88 @@
+---
+title: "CLI"
+description: "Search the web, scrape pages, run site tools and control a browser from your terminal or a shell script."
+icon: "terminal"
+---
+
+## Install and sign in
+
+Run these commands in order. When your browser opens, check that the code matches the one in your terminal before you approve. The last command prints IANA’s page about example domains as Markdown.
+
+```bash
+npm install -g @stophy/cli
+stophy login
+stophy scrape https://www.iana.org/help/example-domains
+```
+
+If you don't have npm, replace the first command with `curl -fsSL https://stophy.dev/install | bash`.
+
+Run `stophy status` to verify your key and check your balance.
+
+- **On a remote machine**, set `NO_OPEN_BROWSER=1` to keep the CLI from opening a browser. Open the link on your own device.
+- **With an existing key**, run `stophy login --api-key` and paste it at the prompt.
+- **In a script**, load `STOPHY_API_KEY` from your secret store. It takes precedence over the saved key.
+
+## Commands
+
+Run `stophy <command> --help` for options and examples.
+
+| Command | What it does |
+| --- | --- |
+| `stophy search <words>` | [Searches the web](/search). Use `--read` to include page text for an [extra charge](/pricing). |
+| `stophy scrape <url>` | [Reads a page](/scrape) |
+| `stophy tool <site>` | [Lists a site’s tools](/site-tools#find-a-tool), options and prices for free. |
+| `stophy tool <site> <name>` | [Runs a site tool](/site-tools) |
+| `stophy map <url>` | [Lists a site's pages](/map) |
+| `stophy crawl <url>` | Starts a [crawl](/crawl) and waits for results. Set `--limit` to cap pages or `--no-wait` to get the job ID immediately. |
+| `stophy crawl <id>` | Waits for an existing crawl. Add `--no-wait` to check progress or `--cancel` to stop it. |
+| `stophy parse <file or url>` | [Reads a document](/parse) |
+| `stophy browser open`, `act`, `close` | [Opens, controls or closes a browser](/browsers) |
+| `stophy monitor create`, `list`, `update`, `delete` | [Watches for changes](/monitors). Use `update` with `--pause` or `--resume` to stop or restart checks. |
+| `stophy usage` | Shows your spending. Pass a request ID to see the charge for one request. |
+| `stophy status` | Checks your key and balance |
+| `stophy login`, `logout` | Saves or removes your key |
+| `stophy init` | Walks you through sign-in, [skills](/install-skill) and [MCP setup](/install-mcp) for Claude Code. |
+
+## Examples
+
+```bash
+stophy search "postgres 18 release notes" --limit 3
+stophy scrape https://example.com --question "Who runs this site?"
+stophy tool reddit search --query rust --sort top
+stophy parse report.pdf --pages 1-5
+```
+
+### Use a browser
+
+Run `open` first. Replace `br_ID` in the next two commands with the browser ID you get back. Check the numbers beside the fields and button on the page before you run `act`. They can change as you navigate.
+
+```bash
+stophy browser open https://quotes.toscrape.com/login
+stophy browser act br_ID "write 3 ada" "write 4 demo" "click 5"
+stophy browser close br_ID
+```
+
+Run `close` when you're done to [stop browser charges](/pricing#browsers).
+
+## Output
+
+The CLI writes results to standard output and sends counts and costs to standard error. You can pipe the result into another command without stripping out billing details.
+
+The CLI saves screenshots in `.stophy/` by default. In private mode, specify a filename with `-o`.
+
+| Option | What it does |
+| --- | --- |
+| `--json` | Prints the API response as JSON. For a completed crawl, the CLI combines all pages into one response. |
+| `-o FILE` | Saves the result to a file instead of printing it. |
+| `--options JSON` | Passes API options that don't have a dedicated flag. |
+| `--zero-data-retention` | Uses [private mode](/scrape#private-mode). |
+
+### Read part of a page or document
+
+Use `--max-chars` with `scrape` or `parse` to limit how much text the CLI prints. For example, `stophy scrape https://example.com --max-chars 5000` prints up to 5,000 characters. If there’s more, the CLI gives you the `--start` value for the next part.
+
+Each part is a new paid read. If you need the whole text, save it once with `-o FILE`. For JSON, omit both `--max-chars` and `--start`.
+
+## Errors
+
+When a request fails, the CLI prints an [error code](/api-reference/errors#codes) and suggests a next step. If the CLI no longer recognizes a command, check the [migration guide](/moving-from-the-old-api#cli).

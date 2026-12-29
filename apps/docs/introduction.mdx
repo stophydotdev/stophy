@@ -1,0 +1,103 @@
+---
+title: "Introduction"
+description: "Stophy lets your app or AI agent search the web, turn pages and documents into Markdown or JSON, and interact with websites in a browser."
+icon: "house"
+---
+
+import SearchExample from '/snippets/search-example.mdx'
+import ScrapeExample from '/snippets/scrape-example.mdx'
+import ToolsExample from '/snippets/site-tools-example.mdx'
+import BrowserExample from '/snippets/browsers-example.mdx'
+
+Follow the [quickstart](/quickstart) to make your first request with curl, [TypeScript](/typescript), [Python](/python) or the [CLI](/install-cli). To use Stophy in a chat or coding assistant, [connect your agent](#connect-your-agent).
+
+## Read your first page
+
+[Create an API key](https://stophy.dev/dashboard/api-keys) and [set `STOPHY_API_KEY` in your terminal](/quickstart). With curl, that’s all you need.
+
+Give [Scrape](/scrape) a URL and it returns the main content as Markdown. This example reads IANA’s guide to `example.com` and other domains reserved for documentation.
+
+<ScrapeExample />
+
+<CardGroup cols={2}>
+  <Card title="Follow the quickstart" icon="rocket" href="/quickstart">
+    Find a source and read it in one API call.
+  </Card>
+  <Card title="Try the Playground" icon="play" href="https://stophy.dev/playground">
+    Run a request in your browser and inspect the response.
+  </Card>
+</CardGroup>
+
+## Connect your agent
+
+### ChatGPT, Claude and other MCP clients
+
+Use this URL to add Stophy as a custom MCP server in ChatGPT or a connector in Claude. Choose OAuth and sign in when your client prompts you.
+
+```text
+https://mcp.stophy.dev/mcp
+```
+
+See [MCP setup](/install-mcp) for your client. Once you’re connected, try this prompt.
+
+> Use Stophy to read https://www.iana.org/help/example-domains. Can I register example.com? Quote the sentence that answers the question.
+
+### Coding agents
+
+If your agent can run terminal commands, install the [CLI](/install-cli). The setup command installs [skills](/install-skill) globally for supported agents. If Claude Code is installed, setup also adds the MCP server to Claude Code with your Stophy API key.
+
+```bash
+npm install -g @stophy/cli
+stophy init --all
+```
+
+If you’re prompted to sign in, check that the code in your browser matches the one in your terminal before you approve.
+
+Prefer to have your agent handle setup? Give it the [agent quickstart](/agent-quickstart).
+
+## What can you do with Stophy?
+
+<Columns cols={2}>
+  <Card title="Search" icon="magnifying-glass" href="/search">Find sources for a question and read the top results.</Card>
+  <Card title="Scrape" icon="file-lines" href="/scrape">Turn a URL into Markdown, JSON or a screenshot.</Card>
+  <Card title="Site tools" icon="screwdriver-wrench" href="/site-tools">Get transcripts, product listings or reviews from a supported site.</Card>
+  <Card title="Parse" icon="file-pdf" href="/parse">Extract text and tables from a PDF, scan or Office file.</Card>
+  <Card title="Map" icon="sitemap" href="/map">Find URLs on a site before deciding which pages to read.</Card>
+  <Card title="Crawl" icon="spider" href="/crawl">Follow links and collect the pages in a docs site or blog.</Card>
+  <Card title="Batch scrape" icon="list" href="/crawl#read-a-list-of-links">Read a list of URLs you already have.</Card>
+  <Card title="Browsers" icon="window-maximize" href="/browsers">Sign in, fill out a form or download a file.</Card>
+  <Card title="Monitors" icon="bell" href="/monitors">Watch for a price drop or a new search result.</Card>
+  <Card title="Webhooks" icon="bolt" href="/webhooks">Receive job updates and alerts on your server.</Card>
+</Columns>
+
+## Find a source
+
+Suppose you’re updating a migration guide for PostgreSQL 18. You know the version, but you need the official release notes. [Search](/search) returns ranked links with titles and descriptions so you can pick the right source.
+
+<SearchExample />
+
+In this response, the third result is the release announcement. For migration instructions, open the [PostgreSQL 18 release notes](https://www.postgresql.org/docs/release/18.0/). Pass that URL to [Scrape](/scrape), or [include page text in the search results](/search#read-the-pages-too) to read several sources at once.
+
+## Get a YouTube transcript
+
+To quote a video and link to the moment someone said it, use the [YouTube transcript tool](/site-tools#get-a-youtube-transcript). Pass the video URL and you’ll get the transcript and timestamps together.
+
+<ToolsExample />
+
+In the response, `data.text` contains the whole transcript. The first line in `data.segments` starts at 1.2 seconds and ends at 3.36 seconds.
+
+## Control a browser
+
+[Scrape actions](/scrape#click-and-type-first) can click a button or wait for an element before reading a page. When the next step depends on what you see, open a [browser session](/browsers) so you can inspect the page and decide what to do next.
+
+<BrowserExample />
+
+If you used curl, pass `data.id` to [the next browser action](/browsers#take-steps). [Close the session](/browsers#stop-it) when you’re done to stop charges.
+
+## Resources
+
+- Compare [SDKs and AI framework integrations](/sdks).
+- [API reference](/api-reference/introduction) explains authentication, responses and [errors](/api-reference/errors).
+- [Pricing](/pricing) and [limits](/limits) cover costs, request rates and timeouts.
+- [Migration guide](/moving-from-the-old-api) lists the calls and fields that changed.
+- For agents, [llms.txt](https://docs.stophy.dev/llms.txt) indexes the guides and [llms-full.txt](https://docs.stophy.dev/llms-full.txt) contains the full documentation.

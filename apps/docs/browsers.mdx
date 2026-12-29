@@ -1,0 +1,202 @@
+---
+title: "Browsers"
+description: "Run Chromium in the cloud to navigate sites, fill out forms and stay signed in across browser sessions."
+icon: "window-maximize"
+---
+
+import Setup from '/snippets/setup.mdx'
+import Example from '/snippets/browsers-example.mdx'
+
+- [Click and type](#take-steps) with numbered controls or [connect Playwright](#connect-playwright-or-puppeteer).
+- [Take over](#watch-it-or-take-over) to enter a login code and [keep your cookies](#stay-signed-in-with-a-profile) for next time.
+
+If you know every click in advance and only need the final page, [Scrape actions](/scrape#click-and-type-first) cost less. Use a browser when your next step depends on what you see.
+
+## Open a browser
+
+<Example />
+
+<Setup />
+
+## Take steps
+
+Use the running browser from the curl example above. Set `BROWSER_ID` to your own `data.id` and open the login form on a practice site. The `act` endpoint returns a text view of the page with numbered controls.
+
+```bash
+BROWSER_ID=br_YrVfk8-ZcWfe6tfs
+
+curl https://api.stophy.dev/v1/browsers/$BROWSER_ID/act \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"actions": [{"type": "goto", "url": "https://quotes.toscrape.com/login"}]}'
+```
+
+```json Response
+{
+  "success": true,
+  "data": {
+    "url": "https://quotes.toscrape.com/login",
+    "title": "Quotes to Scrape",
+    "content": "# [1] link \"Quotes to Scrape\"\n[2] link \"Login\"\nUsername\n[3] field \"Username Password\"\nPassword\n[4] field \"password\"\n[5] button \"Login\"\nQuotes by: [6] link \"GoodReads.com\"\nMade with ❤ by [7] link \"Zyte\"",
+    "more_above": false,
+    "more_below": false
+  },
+  "cost_usd": 0,
+  "request_id": "req_at3liwj7ibwkvtEY"
+}
+```
+
+Here, `[2]` and `[5]` both say “Login”. The first is a navigation link. The second is the submit button. To fill out and submit the form, send this body to the same `act` endpoint. Use the numbers as `ref` values or target controls with a CSS `selector`.
+
+```json Body
+{
+  "actions": [
+    { "type": "write", "ref": 3, "text": "ada" },
+    { "type": "write", "ref": 4, "text": "demo" },
+    { "type": "click", "ref": 5 }
+  ]
+}
+```
+
+Element numbers can change as the page updates. Always use the numbers from the latest response. Check `more_above` and `more_below` to decide which way to scroll.
+
+| Step | Fields |
+| --- | --- |
+| `goto` | `url` |
+| `back` | |
+| `click` | `ref` or `selector` |
+| `write` | `text` and an optional `ref` or `selector`. By default, types into the focused field. |
+| `select` | `option`, as the page shows it, and `ref` or `selector` |
+| `press` | `key`, like `Enter`, `Tab` or `Control+a` |
+| `scroll` | `direction` (`down` or `up`), `amount` in pixels |
+| `wait` | `milliseconds` or `selector` |
+| `screenshot` | Adds an image to `screenshots`. |
+| `tab` | `number` of the tab to switch to |
+
+### Recover from a failed step
+
+You can send up to 50 steps per request. A failed step still returns `200 OK`. Stophy skips the remaining steps and returns the current page.
+
+Check `data.failed.action` and `data.failed.message`. The index starts at zero, so a value of `2` in the form example means the click failed. Check the current page for the submit button’s new number before trying the click again. Repeating the entire sequence could submit a form twice.
+
+## Connect Playwright or Puppeteer
+
+Connect to the running browser with `cdp_url`. You can use Playwright, Puppeteer or any client that supports the Chrome DevTools Protocol.
+
+```typescript Playwright
+import { chromium } from "playwright-core";
+import { Stophy } from "stophy";
+
+const stophy = new Stophy();
+const { id, cdp_url } = await stophy.createBrowser();
+try {
+  const browser = await chromium.connectOverCDP(cdp_url!);
+  const page = await browser.contexts()[0].newPage();
+  await page.goto("https://example.com");
+  console.log(await page.title());
+} finally {
+  await stophy.stopBrowser(id);
+}
+```
+
+Keep `stopBrowser` in the `finally` block so it runs even if a step fails. Playwright’s `browser.close()` only disconnects the client. The session keeps running and accruing charges until you stop it or it times out.
+
+To start a new browser and connect in one step, use the URL below. In this mode, the session ends when the connection closes.
+
+```text
+wss://api.stophy.dev/v1/browsers/connect?key=YOUR_API_KEY&timeout=60000
+```
+
+Pass additional options as query parameters. This URL contains your API key, so use it only on the server and keep it out of logs.
+
+## Watch it or take over
+
+Open `live_url` to watch the session. If a site asks for a password or a one-time code, pause your automation and open `takeover_url` to enter it yourself. Resume in the same browser with the same ID. Check `expires_at` first because the session can time out while you’re signing in.
+
+## Stay signed in with a profile
+
+A profile saves cookies and site storage between sessions. Create a profile before opening your browser.
+
+```bash
+curl https://api.stophy.dev/v1/profiles \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "docs example"}'
+```
+
+```json Response (201)
+{
+  "success": true,
+  "data": {
+    "id": "prof_3wIFwv5y9H5lu5EQ",
+    "name": "docs example",
+    "created_at": "2026-12-29T04:11:30Z"
+  },
+  "request_id": "req_y9oevdspjz2-Da_4"
+}
+```
+
+Pass the profile ID when you open a browser, for example `"profile_id": "prof_3wIFwv5y9H5lu5EQ"`. Sign in, then stop the browser. The next session with that profile can reuse the saved sign-in while it’s valid.
+
+You can have up to 100 profiles. Only one browser can use a given profile at a time.
+
+List profiles with `GET /v1/profiles`. Use `PATCH /v1/profiles/{id}` to rename one. A name can have 1 to 100 characters. To remove the profile and its cookies, use `DELETE /v1/profiles/{id}`.
+
+## Save downloads
+
+Fetch downloads before you stop the browser. While the session is running, `GET /v1/browsers/{id}/downloads` returns a list of files with a download `url` for each one.
+
+## Check usage and cost
+
+Use `GET /v1/browsers` to find an open browser. The list has up to 100 entries per page. Pass `next_cursor` as `?cursor=` for the next page.
+
+For a single session, call `GET /v1/browsers/{id}`. Check `expires_at` for the scheduled stop time, `total_cost_usd` for the cost so far and `direct_bytes` and `proxy_bytes` for traffic.
+
+## Options
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `timeout` | `900000` | Milliseconds until the browser stops by itself, from 60,000 to 14,400,000 (4 hours). |
+| `proxy` | `none` | `residential` sends traffic through a home connection. `GET /v1/browsers/{id}/proxy` shows the proxy and the address sites see. Send a `PATCH` to the same path to change `proxy`, `country` or `proxy_limit_mb` while the browser runs. |
+| `country` | | Residential proxy location. Supports the same countries as [Scrape](/scrape#choose-a-proxy). |
+| `proxy_limit_mb` | `200` | Residential traffic limit, from 10 to 20,000 MB. |
+| `profile_id` | | Starts with a profile's cookies. |
+| `solve_captchas` | `false` | Solves CAPTCHAs when they appear. |
+| `viewport` | 1280 by 720 | `width` from 320 to 1920 and `height` from 240 to 1080. |
+| `zero_data_retention` | `false` | [Private mode](/scrape#private-mode). Incompatible with profiles. |
+
+## Stop it
+
+Save any [downloads](#save-downloads) first. Then stop the session using the browser ID you received when you opened it.
+
+```bash
+curl -X DELETE https://api.stophy.dev/v1/browsers/$BROWSER_ID \
+  -H "Authorization: Bearer $STOPHY_API_KEY"
+```
+
+```json Response
+{
+  "success": true,
+  "data": {
+    "id": "br_YrVfk8-ZcWfe6tfs",
+    "status": "stopped",
+    "created_at": "2026-12-29T04:11:20Z",
+    "expires_at": "2026-12-29T04:13:22Z",
+    "duration_ms": 6598,
+    "proxy_bytes": 0,
+    "direct_bytes": 148476,
+    "total_cost_usd": 0.00103
+  },
+  "request_id": "req_4wXbINZa-QkvNp9V"
+}
+```
+
+You pay for [time and traffic](/pricing#browsers). A stopped browser can't be opened again. `POST /v1/browsers/{id}/purge` deletes its record.
+
+## Limits and errors
+
+- A browser can use 1 GB of direct traffic.
+- It reaches only the public internet.
+- `conflict` means the browser isn't ready or has stopped, or another browser is using the profile.
+
+[Errors](/api-reference/errors) lists the other codes.

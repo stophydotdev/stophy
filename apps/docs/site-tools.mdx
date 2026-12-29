@@ -1,0 +1,211 @@
+---
+title: "Site tools"
+description: "Get structured data from specific sites, such as YouTube transcripts, Amazon reviews or Google Maps listings."
+icon: "screwdriver-wrench"
+---
+
+import Setup from '/snippets/setup.mdx'
+import Example from '/snippets/site-tools-example.mdx'
+
+- [Find a tool](#find-a-tool) by site or task and check its inputs and price for free.
+- Choose from [108 tools for 41 providers](#all-tools).
+- [Page through results](#get-the-next-page) or [watch for new items](/monitors).
+
+## Get a YouTube transcript
+
+Send `tool` to `POST /v1/scrape`. Set `provider` to `youtube`, choose the `transcript` capability and pass the video URL in `options.video`.
+
+<Example />
+
+<Setup />
+
+Use `data.text` for the full transcript. To link a quote to the video, look it up in `data.segments` and use its `start` time in seconds. In this clip, the second line starts at 5.318 seconds.
+
+## Find a tool
+
+Search for the site or task with `"sources": ["tools"]`. For example, to read comments on Hacker News, start by looking up the tool and its required inputs.
+
+<CodeGroup>
+```bash curl
+curl https://api.stophy.dev/v1/search \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "hackernews", "sources": ["tools"]}'
+```
+```typescript TypeScript
+const tools = await stophy.findTools("hackernews");
+```
+```python Python
+tools = stophy.find_tools("hackernews")
+```
+```bash CLI
+stophy tool hackernews
+```
+</CodeGroup>
+
+```json Response
+{
+  "success": true,
+  "data": {
+    "tools": [
+      {
+        "provider": "hackernews",
+        "capability": "comments",
+        "description": "Read the comments on a Hacker News post, or the replies to one comment, in the site's order. 20 a page. Each comment says how many replies it has; send its link to read them.",
+        "options": {
+          "item": "Required. Hacker News item link or id, of a post or a comment.",
+          "cursor": "The next_cursor of the previous page."
+        },
+        "price_usd": 0.001
+      }
+    ]
+  },
+  "cost_usd": 0,
+  "request_id": "req_0ytlW3SHv7Wo6wwr"
+}
+```
+
+Use the search result to build your request.
+
+1. Check `price_usd` to see what each call costs.
+2. Copy `provider` and `capability` into `tool` in the body of `POST /v1/scrape`.
+3. Use the descriptions in `options` to fill in `tool.options`. For Hacker News comments, set `item` to a post ID or comment ID.
+
+## Read a discussion
+
+To get the top-level comments on Hacker News post 8863, use the post ID as `item`.
+
+```json Body
+{
+  "tool": {
+    "provider": "hackernews",
+    "capability": "comments",
+    "options": { "item": "8863" }
+  }
+}
+```
+
+```json data.items[0] (author and date omitted, text shortened)
+{
+  "id": "9224",
+  "parent_id": "8863",
+  "replies": 1,
+  "text": "I have a few qualms with this app:…",
+  "url": "https://news.ycombinator.com/item?id=9224"
+}
+```
+
+There are two ways to continue. To follow the thread under this comment, use its ID (`9224`) as `item`. To keep reading top-level comments, keep `item` set to `8863` and use the cursor.
+
+## Get the next page
+
+When a tool returns a list, look for `items` and `next_cursor`. To fetch the next page, pass `next_cursor` as `cursor` in `tool.options` and keep the other options unchanged.
+
+<CodeGroup>
+```typescript TypeScript
+const first = await stophy.tool("hackernews", "comments", { item: "8863" });
+if (first.next_cursor) {
+  const second = await stophy.tool("hackernews", "comments", {
+    item: "8863",
+    cursor: first.next_cursor,
+  });
+  console.log(second.items);
+}
+```
+```python Python
+first = stophy.tool("hackernews", "comments", item="8863")
+if first.get("next_cursor"):
+    second = stophy.tool("hackernews", "comments", item="8863", cursor=first["next_cursor"])
+    print(second["items"])
+```
+```json Body
+{
+  "tool": {
+    "provider": "hackernews",
+    "capability": "comments",
+    "options": { "item": "8863", "cursor": "NEXT_CURSOR" }
+  }
+}
+```
+</CodeGroup>
+
+Stop when the response omits `next_cursor`. Each page is a separate request and is billed separately.
+
+## All tools
+
+| Kind | `provider` | `capability` |
+| --- | --- | --- |
+| Video | `youtube` | `search`, `video`, `transcript`, `comments`, `channel`, `playlist`, `post` |
+| Video | `tiktok` | `profile`, `video`, `transcript` |
+| Video | `vimeo` | `video`, `transcript` |
+| Video | `twitch` | `channel`, `clips` |
+| Social | `reddit` | `search`, `subreddit`, `subreddits`, `post`, `duplicates`, `user` |
+| Social | `x` | `profile`, `post` |
+| Social | `instagram` | `profile`, `post` |
+| Social | `threads` | `profile`, `post` |
+| Social | `facebook` | `page`, `post` |
+| Social | `linkedin` | `jobs`, `job`, `company`, `profile`, `ads`, `ad` |
+| Social | `bluesky` | `profile`, `post` |
+| Social | `pinterest` | `search`, `pin`, `board`, `profile` |
+| Social | `hackernews` | `comments` |
+| Social | `linktree` | `links` |
+| Shopping | `amazon` | `search`, `product`, `reviews`, `bestsellers` |
+| Shopping | `etsy` | `search`, `category`, `shop` |
+| Shopping | `craigslist` | `search`, `listing` |
+| Places and travel | `google_maps` | `search`, `place`, `reviews` |
+| Places and travel | `yelp` | `search`, `business`, `reviews` |
+| Places and travel | `tripadvisor` | `search`, `place`, `reviews` |
+| Places and travel | `google_hotels` | `search` |
+| Places and travel | `booking` | `search`, `hotel`, `reviews` |
+| Places and travel | `airbnb` | `search`, `listing`, `reviews` |
+| Places and travel | `expedia` | `hotels` |
+| Places and travel | `google_flights` | `search` |
+| Places and travel | `flight` | `status` |
+| Places and travel | `airport` | `status`, `security_waits`, `conditions`, `delays` |
+| Places and travel | `luma` | `events`, `event` |
+| Homes | `zillow` | `search`, `property` |
+| Homes | `realtor` | `search`, `property` |
+| Jobs and companies | `company_jobs` | `search`, `job` |
+| Jobs and companies | `glassdoor` | `search`, `company`, `reviews`, `salaries` |
+| Jobs and companies | `sec` | `filings`, `financials` |
+| Jobs and companies | `website` | `contacts` |
+| Apps | `app_store` | `search`, `app`, `reviews`, `top` |
+| Apps | `google_play` | `search`, `app`, `reviews` |
+| Ads, trends and patents | `google_ads` | `ads`, `ad`, `advertisers` |
+| Ads, trends and patents | `google_trends` | `trending`, `interest`, `regions`, `related` |
+| Ads, trends and patents | `google_patents` | `search` |
+| Code | `packages` | `package`, `search` |
+| Code | `stackoverflow` | `question`, `search` |
+
+## Options
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `tool.provider` | Required | The site, from the table above. |
+| `tool.capability` | Required | The action to perform, such as `transcript` or `comments`. |
+| `tool.options` | None | [Look up the inputs](#find-a-tool) before you call the tool. |
+| `max_age` | Set by the tool | Maximum age of a cached result in milliseconds. Most tools cache results for an hour. Slowly changing data can be cached for a day, live data for a minute or less. Use `0` to fetch fresh data. |
+| `zero_data_retention` | `false` | [Private mode](/scrape#private-mode). |
+
+When you send `tool`, the only other supported scrape options are `max_age` and `zero_data_retention`.
+
+## Limits and errors
+
+Requests time out after 30 seconds. Errors and empty results are free. See [site tool pricing](/pricing#site-tools).
+
+If a request returns `invalid_input`, check `param` to find the option that needs fixing.
+
+```json Response
+{
+  "success": false,
+  "error": {
+    "code": "invalid_input",
+    "message": "Missing field \"video\" in the tool options.",
+    "param": "tool.options.video"
+  },
+  "cost_usd": 0,
+  "request_id": "req_TLDvjY8oZ7waih6-"
+}
+```
+
+`not_found` means the video, product or profile doesn't exist or isn't public. [Errors](/api-reference/errors) lists the other codes.

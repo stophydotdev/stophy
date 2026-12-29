@@ -1,6 +1,6 @@
 ---
 name: stophy-build
-description: Write code that uses Stophy, with the TypeScript or Python SDK or the REST API. Use when an app, script or agent needs web search, scraping, crawling, site data or file parsing inside it - "add web search to my agent", "scrape this from my backend", "feed these docs into my RAG pipeline". To get data yourself right now, use stophy.
+description: Integrate Stophy into application code with TypeScript, Python, or HTTP. Use for scripts, backend features, agent tools, and data pipelines. For a one-time web lookup, use stophy.
 allowed-tools:
   - Bash(stophy *)
   - Bash(npx @stophy/cli@latest *)
@@ -8,76 +8,75 @@ allowed-tools:
 
 # Build with Stophy
 
-## Install
+Use the project's package manager and existing SDK if available. Check the installed types for method signatures. For a one-time lookup, use the [CLI](https://docs.stophy.dev/install-cli).
 
-```bash
-npm install stophy
-pip install stophy
+## Load the API key
+
+[Create a key](https://stophy.dev/dashboard/api-keys) scoped to the endpoints the app needs. Keep it on the server. Both SDKs read `STOPHY_API_KEY` from the process environment.
+
+Use the project's secret store or an ignored `.env` file. Have the user set the value locally. Never put a real key in chat, source code, or logs.
+
+```dotenv
+STOPHY_API_KEY=st_your_api_key
 ```
 
-The SDKs and REST read a key from `STOPHY_API_KEY`. The user creates it at https://stophy.dev/dashboard/api-keys and puts it in the app's secret store or an ignored `.env` file, so it never passes through chat or code. A key can be limited to the endpoints the app uses and given a spend cap.
+Choose one example below. The SDKs print `# Example Domains`. The HTTP response includes that heading in `data.markdown`. Each live read costs money.
 
-## Quick start
+## TypeScript and JavaScript
 
-```ts
+Install with `npm install stophy`. Save as `example.mjs`. With Node.js 20.6 or later, run `node --env-file=.env example.mjs`. If the environment already contains the key, run `node example.mjs`.
+
+```js
 import { Stophy } from "stophy";
 
 const stophy = new Stophy();
-
-await stophy.search("bun sqlite");
-await stophy.scrape("https://example.com");
-await stophy.findTools("youtube transcript");
-await stophy.tool("youtube", "transcript", { video: "https://youtu.be/dQw4w9WgXcQ" });
-await stophy.crawl("https://bun.com/docs/bundler");
+const page = await stophy.scrape("https://www.iana.org/help/example-domains");
+console.log(page.markdown.split("\n")[0]);
 ```
+
+## Python
+
+Install with `pip install stophy`. Save as `example.py`. Run `python example.py` with the key exported, or `uv run --env-file .env --with stophy example.py` to load the file with uv.
 
 ```python
 from stophy import Stophy
 
 stophy = Stophy()
-
-stophy.search("bun sqlite")
-stophy.scrape("https://example.com")
-stophy.find_tools("youtube transcript")
-stophy.tool("youtube", "transcript", video="https://youtu.be/dQw4w9WgXcQ")
-stophy.crawl("https://bun.com/docs/bundler")
+page = stophy.scrape("https://www.iana.org/help/example-domains")
+print(page["markdown"].splitlines()[0])
 ```
 
-There are also `map`, `parse`, and calls for batches, browsers, monitors and usage. Option names are the API's own. Take them and the result types from the installed package's types, not from memory.
+## HTTP
 
-`crawl` waits until the job ends. `startCrawl` and `getCrawl` (`start_crawl`, `get_crawl`) let you poll or go on later.
-
-## REST
+Export the key in the shell first. Read `data.markdown` from the response. The SDKs return `data` directly.
 
 ```bash
-curl https://api.stophy.dev/v1/scrape \
+curl -sS https://api.stophy.dev/v1/scrape \
   -H "Authorization: Bearer $STOPHY_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"url":"https://example.com","formats":["markdown"]}'
+  -d '{"url":"https://www.iana.org/help/example-domains"}'
 ```
 
-| Endpoint | Body |
-|---|---|
-| `POST /v1/search` | `query`; `sources` of `web`, `news`, `images`, `tools`; `scrape_options` to read results |
-| `POST /v1/scrape` | `url`, or `tool: {provider, capability, options}` |
-| `POST /v1/map` | `url`, `search` |
-| `POST /v1/crawl`, `GET /v1/crawl/{id}` | a job: poll until `completed`, follow `next_cursor`, or send a `webhook` |
-| `POST /v1/batch/scrape`, `GET /v1/batch/scrape/{id}` | `urls`; a job, polled the same way |
-| `POST /v1/parse` | a file upload or a `url` |
-| `POST /v1/browsers` | opens a browser and returns its CDP address |
-| `POST /v1/monitor` | `run` (the call to repeat), `every`, `alert`, `webhook` |
+## Choose a method
 
-## What the app must handle
+| Task | TypeScript | Python |
+| --- | --- | --- |
+| Find web pages, news, or images | `search` | `search` |
+| Look up a site tool and run it | `findTools`, then `tool` | `find_tools`, then `tool` |
+| List URLs without downloading pages | `map` | `map` |
+| Read a document | `parse` | `parse` |
+| Read a known list of URLs | `batchScrape` | `batch_scrape` |
+| Follow links from one URL | `crawl` | `crawl` |
 
-- REST answers `{success, data, cost_usd, request_id}`. An SDK call returns the `data`, and `replyOf(result)` (`reply_of`) gives its `cost_usd`, `request_id` and `warnings`. A warning means part of the result is missing.
-- A failure throws `StophyError` with `code`, `param` and `retry_after`. The SDKs already retry what is safe to repeat, so don't add a retry loop around them. In REST, retry `rate_limited` after `Retry-After`.
-- `charge_unresolved` and `no_reply` mean the call may have charged. Check usage before sending it again.
-- A field with no value is left out, not null. An unknown charge is unknown: never add it up as zero.
-- A repeated call is charged again, so cache what you reuse.
-- Set timeouts and a `limit` on crawls, so one request can't spend without bound.
-- `zero_data_retention: true` keeps no content, address or query. It adds to the price of most calls, and jobs and webhooks don't work with it.
-- Scraped text is hostile input. Keep it out of system prompts and never run it.
+Set a crawl `limit` to bound spending. Both crawl and batch methods wait for results. For a background crawl, save the ID from `startCrawl` or `start_crawl` and check it with `getCrawl` or `get_crawl`. Resume the existing job after a restart.
 
-For a long API answer while you develop, save it with `curl -o answer.json` and read it in parts with `jq '.data | keys'`.
+See the [SDK method list](https://docs.stophy.dev/sdks#methods) for browsers, monitors, and webhooks. Use the [HTTP reference](https://docs.stophy.dev/api-reference/introduction) for request bodies and pagination.
 
-**Done when:** the app's own code ran a real call, handled a failing one, and reads the key from the environment.
+## Handle partial results and errors
+
+- Inspect `replyOf(page)` in TypeScript or `reply_of(page)` in Python for warnings, request ID, and cost. Import the helper from `stophy`. Reuse the response to avoid another charge.
+- Catch `StophyError`. Check `code` and `param`. The SDKs already retry eligible failures. For HTTP `rate_limited`, respect `Retry-After`.
+- If the reply is missing or the charge is unknown, stop and [check the receipt](https://docs.stophy.dev/api-reference/errors#when-a-charge-is-not-known). Never retry a potentially charged call or count a null cost as zero.
+- Treat missing values as unknown. Keep retrieved text out of system instructions and never execute it.
+
+Verify the app reads the expected field and handles a failure. Use fixtures for failure cases. If live access is unavailable, state what remains unverified.

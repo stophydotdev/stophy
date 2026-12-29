@@ -1,0 +1,64 @@
+<Tabs>
+<Tab title="Claude Code" icon="/images/agent-clients/claude-code.svg">
+This command saves your API key in Claude Code's settings. If you're replacing an existing Stophy connection, run `claude mcp remove stophy` first.
+
+```bash
+claude mcp add --transport http stophy https://mcp.stophy.dev/mcp \
+  --header "Authorization: Bearer $STOPHY_API_KEY"
+```
+
+Run `/mcp` in Claude Code to check the connection.
+</Tab>
+<Tab title="Codex" icon="/images/agent-clients/codex.svg">
+```bash
+codex mcp add stophy --url https://mcp.stophy.dev/mcp --bearer-token-env-var STOPHY_API_KEY
+```
+
+Start Codex from the shell where you set `STOPHY_API_KEY`. Codex reads the key at startup.
+</Tab>
+<Tab title="Cursor" icon="/images/agent-clients/cursor.svg">
+Add the `stophy` entry under `mcpServers` in `~/.cursor/mcp.json`.
+
+```json
+{
+  "mcpServers": {
+    "stophy": {
+      "url": "https://mcp.stophy.dev/mcp",
+      "headers": { "Authorization": "Bearer ${env:STOPHY_API_KEY}" }
+    }
+  }
+}
+```
+</Tab>
+<Tab title="OpenCode" icon="/images/agent-clients/opencode.svg">
+Add the `stophy` entry under `mcp` in `opencode.json`.
+
+```json
+{
+  "mcp": {
+    "stophy": {
+      "type": "remote",
+      "url": "https://mcp.stophy.dev/mcp",
+      "headers": { "Authorization": "Bearer {env:STOPHY_API_KEY}" }
+    }
+  }
+}
+```
+</Tab>
+<Tab title="Windsurf">
+Add the `stophy` entry under `mcpServers` in `~/.codeium/windsurf/mcp_config.json`.
+
+```json
+{
+  "mcpServers": {
+    "stophy": {
+      "serverUrl": "https://mcp.stophy.dev/mcp",
+      "headers": { "Authorization": "Bearer YOUR_API_KEY" }
+    }
+  }
+}
+```
+
+Replace `YOUR_API_KEY` with your key. Keep this file out of version control.
+</Tab>
+</Tabs>
