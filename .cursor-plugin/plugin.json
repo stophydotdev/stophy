@@ -26,7 +26,10 @@
   "logo": "assets/logo.svg",
   "mcpServers": {
     "stophy": {
-      "url": "https://mcp.stophy.dev/mcp"
+      "url": "https://mcp.stophy.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:STOPHY_API_KEY}"
+      }
     }
   }
 }
