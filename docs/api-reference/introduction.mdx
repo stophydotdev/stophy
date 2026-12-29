@@ -1,57 +1,47 @@
 ---
-title: "Introduction"
-description: "Send JSON to one base URL with a bearer key. Every operation in one reference, from scrape and search to browsers, monitors and your balance in dollars."
-mode: "wide"
+title: "API overview"
+description: "The base URL, how to send your key, the shape of every answer, how lists page, and what private mode does."
 ---
 
-The API takes JSON over HTTPS at `https://api.stophy.dev` and answers in JSON. Send your key as `Authorization: Bearer $STOPHY_API_KEY`, from [Get credentials](/get-credentials). Use the body or query string shown on each operation's page. A field the operation does not take can return `400`.
+Send JSON to `https://api.stophy.dev` with your [API key](/account#api-keys):
 
-The [OpenAPI document](https://api.stophy.dev/openapi.json) describes every operation and field. Generate a client from it, or give it to a model.
+```bash
+curl https://api.stophy.dev/v1/queue \
+  -H "Authorization: Bearer $STOPHY_API_KEY"
+```
 
-## Operations
-
-The sidebar lists every operation by group: scrape, map, crawl, search, extract, agent, parse, browser sessions, profiles, extensions, network policies and tasks, batches, monitors, webhooks, logs, usage, account, catalog and feedback. A site's own data, like a Reddit search or a YouTube transcript, comes from scrape with a [pre-built parser](/scrape/prebuilt-parsers).
-
-## Responses
-
-Check `success` before you read the result. A job start answers with its job `id`, and job status pages keep their running totals. This [Map](/api-reference/endpoint/map) answer is cut to one link.
-
-```json
+```json Response
 {
   "success": true,
-  "links": [{ "url": "https://bun.com/reference/node/sqlite/constants/SQLITE_ANALYZE" }]
+  "data": { "active": 0, "waiting": 0, "max_concurrency": 50 },
+  "request_id": "req_Rb7_rLOb4kuZdN59"
 }
 ```
 
-Headers on an answer:
+## Every answer
 
-- `X-Request-ID` names the request. Quote it to support.
-- `x-cost-usd` is what the call cost, in dollars. See [Pricing](/account/pricing#read-what-a-call-cost).
-- `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`. See [Rate limits](/production/rate-limits#headers).
-- `x-cache` and `x-cache-age` on some operations: whether the result came from a stored copy.
+| Field | What it holds |
+| --- | --- |
+| `success` | `true`, or `false` for an [error](/api-reference/errors) |
+| `data` | The result |
+| `warnings` | What didn't work in a search or a monitor that still answered |
+| `cost_usd` | What the call cost, in dollars. It is there only when the call can cost money. |
+| `request_id` | The call's id, also in the `x-request-id` header. Send it to support if something is wrong. |
 
-## Cut long text
+Usage and receipts under `/v1/usage` answer with their fields directly, without this wrapper.
 
-Add `?maxTextLength=<characters>` to cut long text. A cut value ends with `…`. A screenshot is never cut.
+- Fields are in snake_case, and times are in UTC, like `2026-12-29T04:10:24Z`.
+- A field without a value is left out. The exceptions are the fields of your own schema in `json`, and `name`, `alert`, `last_check` and `next_check_at` in a [monitor](/monitors).
+- A field the API doesn't know is an error, so a typing mistake never passes unnoticed.
 
-## Page through results
+## Lists
 
-When an answer has a `cursor`, send it back unchanged with the same input for the next page. Where it has a `page`, send the next number. Crawl and batch status answers use `next`. Paging needs a key.
+A list comes in `data.items`. When there is more, `data.next_cursor` is there too. Send it back as `?cursor=` for the next page. For a [site tool](/site-tools#get-the-next-page), send it as `cursor` in the tool's options.
 
-## Errors
+## Sending a call again
 
-A failed call returns an error status and a flat body, `{ "success": false, "error": "...", "code": "..." }`. See [Errors](/api-reference/errors).
+The API has no idempotency key. If you send the same call twice, you pay for both. After an error it is safe to send a call again, except for [`charge_unresolved`](/api-reference/errors#when-a-charge-is-not-known).
 
-## Next steps
+## Private mode
 
-<CardGroup cols={2}>
-  <Card title="Errors" icon="triangle-exclamation" href="/api-reference/errors">
-    Every code, whether to retry, and the fix.
-  </Card>
-  <Card title="Rate limits" icon="clock" href="/production/rate-limits">
-    Limits, headers and what to do when you go over.
-  </Card>
-  <Card title="Pricing" icon="gauge" href="/account/pricing">
-    Prices, add-ons and your balance.
-  </Card>
-</CardGroup>
+Send `"zero_data_retention": true` and Stophy keeps no address, query or content from the call. The billing record stays, without them. [Scrape](/scrape#private-mode) says what it costs and what it can't be used with.
