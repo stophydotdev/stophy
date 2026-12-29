@@ -4259,7 +4259,7 @@
           },
           "max_age": {
             "type": "integer",
-            "description": "The oldest saved copy of a page to use, in milliseconds.",
+            "description": "The oldest saved copy of a page to use for a description or a read, in milliseconds. `0` uses none.",
             "minimum": 0,
             "maximum": 2592000000,
             "default": 604800000
@@ -4388,7 +4388,7 @@
           },
           "description": {
             "type": "string",
-            "description": "The search engine's short text about the page."
+            "description": "The search engine's short text about the page, or the part of a saved copy that fits the query, as Markdown of up to 3,000 characters."
           },
           "date": {
             "type": "string"

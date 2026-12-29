@@ -21,7 +21,7 @@ Send a query to `POST /v1/search`. This request looks for three results about Po
 
 Read `data.web` in the API response or `web` in the SDKs. The best match comes first.
 
-`description` is the search engine's short text about the page. For the page itself, [ask for it](#read-the-pages-too) or [scrape](/scrape) the results you choose. A result has a `date` only when the page's date is known.
+`description` is the search engine's short text about the page. If Stophy has a saved copy of the page, it is the part that fits your query instead, as Markdown of up to 3,000 characters. The price is the same. For the whole page, [ask for it](#read-the-pages-too) or [scrape](/scrape) the results you choose. A result has a `date` only when the page's date is known.
 
 ## Search news or images
 
@@ -109,7 +109,7 @@ Add `sbd:1` to sort by date, like `qdr:w,sbd:1`.
 | `tbs` | | The [date filter](#filter-by-date). |
 | `safe` | `true` | Hides adult results. |
 | `scrape_options` | | [Read pages in the same call](#read-the-pages-too). To choose pages first or get screenshots, leave this out and send selected URLs to [Scrape](/scrape) or a [batch](/crawl#read-a-list-of-links). |
-| `max_age` | `604800000` | The oldest saved copy of a page to use with `scrape_options`, in milliseconds. The default is 7 days and the most is 30. `0` reads every page live. The same search within 10 minutes can get the same answer, unless `max_age` is under 10 minutes. |
+| `max_age` | `604800000` | The oldest saved copy of a page to use for a `description` or `scrape_options`, in milliseconds. The default is 7 days and the most is 30. With `0`, no saved copy is used. The same search within 10 minutes can get the same answer, unless `max_age` is under 10 minutes. |
 | `timeout` | `60000` | Milliseconds to try, from 3,000 to 60,000. |
 | `zero_data_retention` | `false` | [Private mode](/scrape#private-mode). |
 
