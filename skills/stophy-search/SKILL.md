@@ -1,6 +1,6 @@
 ---
 name: stophy-search
-description: Search the web and news with Stophy and get useful passages from each page. Use when there is no URL yet - "search for", "look up", "latest news on", "find the docs for", "how do I do X in this library" - and for research that needs several sources, a comparison or a cited report. For posts, products, videos or places from one named site, use stophy-tools.
+description: Search the web and news with Stophy, and read the pages in the same call when needed. Use when there is no URL yet - "search for", "look up", "latest news on", "find the docs for", "how do I do X in this library" - and for research that needs several sources, a comparison or a cited report. For posts, products, videos or places from one named site, use stophy-tools.
 allowed-tools:
   - Bash(stophy *)
   - Bash(npx @stophy/cli@latest *)
@@ -19,7 +19,7 @@ stophy search "bun sqlite" --include-domains bun.com --limit 3
 stophy search "heat pump efficiency cold climate" --limit 5 --read
 ```
 
-Each result comes with passages from the page, which often answer the question on their own. `--read` adds each result's full text, and every page it reads is charged.
+Each result has a title, a URL and a short description. To answer from a page, `stophy scrape` the best results. `--read` adds the full text of every result, and each page it reads is charged.
 
 ## Searching well
 

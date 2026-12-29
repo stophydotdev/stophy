@@ -4388,7 +4388,7 @@
           },
           "description": {
             "type": "string",
-            "description": "The part of the page that fits the query, as Markdown, up to 3,000 characters. A short description when the page couldn't be read in time."
+            "description": "The search engine's short text about the page."
           },
           "date": {
             "type": "string"

@@ -9,7 +9,7 @@ import Example from '/snippets/search-example.mdx'
 
 - Search one source or get a separate list for each.
 - Narrow the results by site, date or place.
-- Read a matching passage or ask for the whole page.
+- Read the pages in the same call when you ask for it.
 
 ## Find web pages
 
@@ -21,7 +21,7 @@ Send a query to `POST /v1/search`. This request looks for three results about Po
 
 Read `data.web` in the API response or `web` in the SDKs. The best match comes first.
 
-`description` is the part of the page that fits your query, as Markdown, up to 3,000 characters. If the page can't be read in about 2 seconds, or has nothing on your query, you get a short description instead. The price is the same. A result has a `date` only when the page's date is known.
+`description` is the search engine's short text about the page. For the page itself, [ask for it](#read-the-pages-too) or [scrape](/scrape) the results you choose. A result has a `date` only when the page's date is known.
 
 ## Search news or images
 
@@ -48,15 +48,15 @@ This search asks for two news stories from the past week. Read the stories from 
       {
         "url": "https://abcnews.com/International/wireStory/new-us-chip-export-curbs-impact-china-world-139205989",
         "title": "What to know about how new US chip export curbs would impact China and the world - ABC News",
-        "description": "The U.S. is poised to introduce sweeping controls on exports of computer chips, drawing protests from Beijing and raising concerns across Europe and Asia …",
-        "date": "2026-12-28T10:00:00Z",
+        "description": "Apart from chip-tracking mechanisms for advanced semiconductors shipped overseas, it tightens U.S. oversight of exports of advanced but lower-tier chips. …",
+        "date": "2026-12-28",
         "publisher": "ABC News",
         "position": 1
       }
     ]
   },
   "cost_usd": 0.001,
-  "request_id": "req_6wt3weeraJE0Fq2o"
+  "request_id": "req_vVbvCQwhNhUE1xEj"
 }
 ```
 
@@ -109,7 +109,7 @@ Add `sbd:1` to sort by date, like `qdr:w,sbd:1`.
 | `tbs` | | The [date filter](#filter-by-date). |
 | `safe` | `true` | Hides adult results. |
 | `scrape_options` | | [Read pages in the same call](#read-the-pages-too). To choose pages first or get screenshots, leave this out and send selected URLs to [Scrape](/scrape) or a [batch](/crawl#read-a-list-of-links). |
-| `max_age` | `604800000` | The oldest saved copy of a page to use, in milliseconds. The default is 7 days and the most is 30. `0` reads every page live. |
+| `max_age` | `604800000` | The oldest saved copy of a page to use with `scrape_options`, in milliseconds. The default is 7 days and the most is 30. `0` reads every page live. The same search within 10 minutes can get the same answer, unless `max_age` is under 10 minutes. |
 | `timeout` | `60000` | Milliseconds to try, from 3,000 to 60,000. |
 | `zero_data_retention` | `false` | [Private mode](/scrape#private-mode). |
 
