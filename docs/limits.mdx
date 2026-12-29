@@ -1,0 +1,48 @@
+---
+title: "Limits"
+description: "How many calls you can make each minute and at once, how your limits rise, and how long each call can take."
+icon: "gauge"
+---
+
+Your limits depend on how much your organization has paid in total. Bonuses don't count.
+
+| Paid in total | Calls a minute | AI calls a minute | Jobs a minute | Calls at once | Pages waiting |
+| --- | --- | --- | --- | --- | --- |
+| $0 | 20 | 5 | 2 | 2 | 1,000 |
+| $10 | 200 | 50 | 20 | 10 | 50,000 |
+| $100 | 1,000 | 200 | 100 | 50 | 50,000 |
+| $500 | 5,000 | 1,000 | 500 | 100 | 100,000 |
+| $1,000 | 10,000 | 2,000 | 1,000 | 200 | 200,000 |
+
+An AI call is one that uses an AI format or a crawl's `prompt`. A job is a crawl or a batch, and "pages waiting" counts the pages your jobs haven't read yet. Checking a job, reading its results and stopping it don't count.
+
+## When you reach a limit
+
+The API answers `429` with the code `rate_limited`, and it is free. Wait the number of seconds in the `Retry-After` header, then send the call again. The [SDKs](/sdks) do this for you.
+
+`GET /v1/queue` shows what you use now:
+
+```json Response
+{
+  "success": true,
+  "data": { "active": 0, "waiting": 0, "max_concurrency": 50 },
+  "request_id": "req_Rb7_rLOb4kuZdN59"
+}
+```
+
+`active` is the pages being read, `waiting` is the pages in line, and `max_concurrency` is your limit for calls at once.
+
+## Time and size
+
+| Call | Time | Size |
+| --- | --- | --- |
+| [Scrape](/scrape) | 30 seconds, or `timeout` up to 120,000 ms | 50 MB a page |
+| [Site tools](/site-tools) | 30 seconds | |
+| [Search](/search) | 60 seconds, or a shorter `timeout` from 3,000 ms | 100 results a source |
+| [Map](/map) | | 100,000 links |
+| [Crawl and batch](/crawl) | 23 hours | 1,000 pages |
+| [Parse](/parse) | 210 seconds | 50 MB a file |
+| [Browsers](/browsers) | 15 minutes, or `timeout` up to 14,400,000 ms (4 hours) | 1 GB of direct traffic |
+| [Monitors](/monitors) | | 1,000 monitors |
+
+A JSON body can be up to 1 MB. Set your HTTP client's timeout to at least 220 seconds, so it doesn't give up before the API answers.

@@ -1,121 +1,145 @@
 ---
 title: "Webhooks"
-description: "Get a signed JSON POST when a batch, crawl, agent, extract or monitor reports. Verify the signature, handle retries and replay missed deliveries."
+description: "Receive crawl, batch and monitor events, and check the Stophy-Signature header so you only trust calls that came from Stophy."
 icon: "webhook"
 ---
 
-Set `webhook` on a job or monitor to get a JSON `POST` when it reports, instead of polling. Verify the signature before you trust a call. Any `2xx` answer acknowledges it. Webhooks need an API key, and everything on this page is free.
-
-Use it to:
-
-- Collect crawl, batch, extract and agent results without polling
-- Be told when a monitored page changes
-- Replay a delivery your server missed
-
-## Events
-
-Every source sends the same top-level fields: `id` is the job or monitor, `event` says what happened, `eventId` names the call, and your `metadata` comes last.
-
-| Source | Events |
-| --- | --- |
-| [Crawl](/crawl/async), [Batch](/batches/overview) | `started`, `page`, `completed`, `failed`, `cancelled` |
-| [Agent](/agent/overview) | the same, plus `action` for each step |
-| [Extract](/extract/overview) | `completed`, `failed` |
-| [Monitor](/monitors/checks-and-changes#webhooks) | `monitor.page`, `monitor.check.completed`, `monitor.changed`, `monitor.failed` |
-
-A job sends `started` (a crawl gives `total`), then `page` as each page finishes, then one of `completed`, `failed` or `cancelled`. Use the last for final counts and cost.
-
-```json Payload
-{
-  "id": "job_q6vkBosI0L0OennuqYa1iw",
-  "event": "completed",
-  "eventId": "evt_50c7394f-79a4-4863-954d-a9b3e3f8c28c",
-  "status": "completed",
-  "total": 1,
-  "completed": 1,
-  "failed": 0,
-  "costUsd": 0.001,
-  "metadata": { "project": "docs" }
-}
-```
-
-- `failed` and `cancelled` have the same fields, and `failed` adds `message`.
-- A `page` call holds `result` for a page that was read, or `error` for one that failed. When your address falls far behind, it holds only `url` and `resultOmitted: true`. Read that page with the job's status call.
-- `eventId` stays the same when a call is sent again. Skip an ID you already handled.
-
-## Set a webhook
-
-Send `webhook` as a URL, or as an object. For example, `"events": ["completed"]` limits the calls to successful completions.
-
-| Field | What it does |
-| --- | --- |
-| `url` | Required. A public address that takes a `POST`. |
-| `headers` | Up to 10 headers sent with every call. Names are letters, digits and hyphens up to 64 characters. Values are up to 1,000 characters, no line breaks. `content-type`, `user-agent`, `host`, `content-length` and `stophy-signature` are set by Stophy. Never kept with a delivery. |
-| `metadata` | An object of up to 4,000 characters, returned in every call. |
-| `events` | Which events to send. Default all. An extract takes only `completed` and `failed`. |
+A webhook is a `POST` that Stophy sends to your server when a crawl, batch or monitor has news.
 
 ## Get the signing secret
 
-One account secret signs the calls of every job. A [monitor](/monitors/checks-and-changes#rotate-the-secret) can have its own. Keep it on your server.
+Stophy signs every call, so it needs a secret first. An owner or admin of your organization makes it on the [API keys page](https://stophy.dev/dashboard/api-keys). It starts with `whsec_`. Save it on your server as `STOPHY_WEBHOOK_SECRET`. A new secret replaces the old one at once.
 
-```bash
-curl -X POST https://api.stophy.dev/v1/webhook/secret \
-  -H "Authorization: Bearer $STOPHY_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{}'
+## Ask for calls
+
+Add `webhook` to a [crawl or batch](/crawl):
+
+```json Body
+{
+  "url": "https://bun.com/docs/bundler",
+  "limit": 3,
+  "webhook": {
+    "url": "https://your-app.example/hooks/stophy",
+    "events": ["completed", "failed"],
+    "metadata": { "project": "docs" }
+  }
+}
 ```
 
-Read `data.secret`, and keep the whole string including the `whsec_` prefix. Send `{ "rotate": true }` to replace it. The old secret stops signing at once. For a planned rotation, accept both for a while. If the old one was exposed, accept only the new one.
-
-## Verify signatures
-
-Every call has these headers.
-
-| Header | Value |
+| Field | What it does |
 | --- | --- |
-| `Stophy-Signature` | `t=<unix seconds>,v1=<hex>` |
-| `Content-Type` | `application/json` |
-| `User-Agent` | `Stophy-Webhook/1` |
+| `url` | Required. A public address on your server. |
+| `events` | `started`, `page`, `completed` and `failed`. The default is all four. Not for monitors. |
+| `metadata` | Comes back in every call. |
+| `headers` | Headers to send with every call. |
 
-`v1` is the HMAC-SHA256, in hex, of `<t>.<body>` with your secret as the key, where `<body>` is the exact request text. Read the raw body before you parse it. Compare in constant time. Reject a missing or malformed signature, or a `t` more than 5 minutes from your clock.
+A [monitor](/monitors) takes the same field, without `events`.
 
-After verification, store the body by `eventId`. If the ID already exists, answer `2xx` without processing again. Answer before slow work.
+## Check the signature
 
-## Retries
+Every call has a `Stophy-Signature` header:
 
-Answer `2xx` within 5 seconds. Redirects are not followed. A failed call is sent again after 0.5, 2 and 8 seconds, so 4 attempts in all. The calls of one job or monitor go in order, one at a time. After 3 failed deliveries in a row, the ones still waiting are skipped.
+```text
+Stophy-Signature: t=1798517432,v1=HEX
+```
 
-## Delivery history and retry
+The SDKs check it for you. Pass the raw body, because parsing it first can change it:
 
-Records are kept for 30 days.
+<CodeGroup>
+```typescript TypeScript
+import { readWebhook, StophyError } from "stophy";
 
-| Call | Does |
+export async function POST(request: Request) {
+  const signature = request.headers.get("stophy-signature");
+  const secret = process.env.STOPHY_WEBHOOK_SECRET ?? "";
+  try {
+    const event = await readWebhook(await request.text(), signature, secret);
+    console.log(event.type, event.event_id);
+    return new Response();
+  } catch (error) {
+    if (error instanceof StophyError && error.code === "invalid_signature") {
+      return new Response(null, { status: 400 });
+    }
+    throw error;
+  }
+}
+```
+```python Python
+from stophy import read_webhook
+
+event = read_webhook(body, headers["stophy-signature"], webhook_secret)
+print(event["type"], event["event_id"])
+```
+</CodeGroup>
+
+If the signature is wrong or more than 5 minutes old, they throw a `StophyError` with the code `invalid_signature`. Answer `400` then.
+
+### Without an SDK
+
+`t` is the time in seconds. `v1` is an HMAC-SHA256, in hex, of `t`, a dot and the raw body, with the whole secret as the key. Stop your app if the secret is empty, because anyone could sign with an empty key. Refuse a call older than 5 minutes.
+
+<CodeGroup>
+```typescript TypeScript
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export function fromStophy(secret: string, header: string, body: string): boolean {
+  const { t = "", v1 = "" } = Object.fromEntries(
+    header.split(",").map((part) => part.split("=", 2)),
+  );
+  const fresh = Math.abs(Date.now() / 1000 - Number(t)) < 300;
+  const expected = createHmac("sha256", secret).update(`${t}.${body}`).digest();
+  const given = Buffer.from(v1, "hex");
+  return fresh && given.length === expected.length && timingSafeEqual(given, expected);
+}
+```
+```python Python
+import hashlib
+import hmac
+import time
+
+
+def from_stophy(secret: str, header: str, body: bytes) -> bool:
+    parts = dict(part.split("=", 1) for part in header.split(",") if "=" in part)
+    sent = parts.get("t", "")
+    if not sent.isdecimal() or abs(time.time() - int(sent)) > 300:
+        return False
+    expected = hmac.new(secret.encode(), sent.encode() + b"." + body, hashlib.sha256)
+    given = parts.get("v1", "").encode()
+    return hmac.compare_digest(expected.hexdigest().encode(), given)
+```
+</CodeGroup>
+
+If it returns false, answer `400` and stop.
+
+## Crawl and batch events
+
+| Field | What it holds |
 | --- | --- |
-| `GET /v1/webhook/deliveries` | Lists newest first, under `data.deliveries`. Filters: `sourceType` (`batch`, `crawl`, `agent`, `monitor`, `extract`), `sourceId`, `status` (`delivered`, `failed`, `skipped`), `event`. `limit` up to 100 (default 20), and `cursor` until it is missing. |
-| `GET /v1/webhook/deliveries/{id}` | One delivery, with the `payload` sent and `payloadKeptUntil`. |
-| `GET /v1/webhook/deliveries/{id}/attempts` | Every try, oldest first: `at`, `ms`, `status`, `error`, and `trigger` (`auto` or `manual`). |
-| `POST /v1/webhook/deliveries/{id}/retry` | Sends the original payload once to the current address and headers, signed with the current secret. Read `data.attempt` for the outcome, because the call succeeds even when your receiver rejects it. |
+| `type` | `job.started`, `job.page`, `job.completed` or `job.failed` |
+| `event_id` | This event's id. It starts with `evt_`. |
+| `id` | The crawl or batch |
+| `kind` | `crawl` or `batch_scrape` |
+| `data` | For `job.page`, a list with the page, in the same shape as an item in the [results](/crawl#get-the-results). Empty for the others. |
+| `metadata` | What you sent |
 
-A delivery has `id` (`whd_` and a uuid), `sourceType`, `sourceId`, `event`, `url`, `status`, `attempts` and the time and status code of the last one.
+## Monitor events
 
-## Limits and errors
+| Field | What it holds |
+| --- | --- |
+| `type` | `monitor.alert` or `monitor.stopped` |
+| `event_id` | This event's id |
+| `monitor_id`, `name`, `url` | The monitor, and the page it watches if there is one |
+| `changes` | What changed, each with `from` and `to`, and `field` for a JSON field |
+| `new_items` | For a list, the new items |
+| `data` | The new answer, when it is JSON |
+| `error` | For `monitor.stopped`, why it stopped |
+| `checked_at` | When Stophy looked |
+| `metadata` | What you sent |
 
-Codes are on [Errors](/api-reference/errors).
+An alert has `changes` or `new_items`, not both. A monitor in private mode sends neither, and no `url` or `data`. It only tells you that something changed.
 
-- The payload is kept 7 days, and never for zero data retention jobs or after you delete a batch's results.
-- `404 notFound`: the delivery belongs to another account or is over 30 days old.
-- `400 invalidRequest`: a `webhook.url` that is not public, a `webhook.events` name the source does not send, or a retry when the payload was not kept, is over 7 days old, or the monitor was deleted or has no webhook.
+## Answer the call
 
-## Next steps
+Answer with any `2xx` status within 10 seconds, and do slow work afterwards. If you don't, Stophy tries 3 more times, after 1, 4 and 16 seconds. The same event keeps its `event_id`, so skip one you have already handled.
 
-<CardGroup cols={2}>
-  <Card title="Monitors" icon="bell" href="/monitors/overview">
-    Watch pages and get each change by webhook.
-  </Card>
-  <Card title="Read a crawl" icon="spider" href="/crawl/async">
-    Get a crawl's pages as they finish.
-  </Card>
-  <Card title="Batch scrape" icon="layer-group" href="/batches/overview">
-    Read a list of URLs as one job.
-  </Card>
-</CardGroup>
+If every try fails, the crawl, batch or monitor shows why in `webhook_error`. You can still read a job's results with its id.

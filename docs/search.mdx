@@ -1,0 +1,150 @@
+---
+title: "Search"
+description: "Search the web, news or images, filter by date, country and site, and read the pages found in the same call."
+icon: "magnifying-glass"
+---
+
+Search finds pages for a question and returns each one's title, its link and the part that fits your question.
+
+<CodeGroup>
+```bash curl
+curl https://api.stophy.dev/v1/search \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "postgres 18 release notes", "limit": 3}'
+```
+```typescript TypeScript
+import { Stophy } from "stophy";
+
+const stophy = new Stophy();
+const { web = [] } = await stophy.search("postgres 18 release notes", { limit: 3 });
+for (const result of web) console.log(result.url, result.description);
+```
+```python Python
+from stophy import Stophy
+
+stophy = Stophy()
+found = stophy.search("postgres 18 release notes", limit=3)
+for result in found.get("web", []):
+    print(result["url"], result.get("description"))
+```
+```bash CLI
+stophy search "postgres 18 release notes" --limit 3
+```
+</CodeGroup>
+
+```json Response (cut to the third result, its description shortened)
+{
+  "success": true,
+  "data": {
+    "web": [
+      {
+        "url": "https://www.postgresql.org/about/news/postgresql-18-released-3142/",
+        "title": "PostgreSQL: PostgreSQL 18 Released!",
+        "description": "The [PostgreSQL Global Development Group](https://www.postgresql.org) today announced the release of [PostgreSQL 18](https://www.postgresql.org/docs/18/release-18.html), the latest version of the world's most advanced open source database. Translations of this press release are available in the [PostgreSQL 18 press kit](https://www.postgresql.org/about/press/).\n\nPostgreSQL 18 improves performance for workloads of all sizes through a new I/O subsystem that has demonstrated up to 3× performance improvements when reading from storage, and also increases the number of queries that can use indexes. This release makes major-version upgrades less disruptive, accelerating upgrade times and reducing the time required to reach expected performance after an upgrade completes. Developers also benefit from PostgreSQL 18 features, including virtual generated columns that compute values at query time, and the database-friendly `uuidv7()` function that provides better indexing and read performance for UUIDs. PostgreSQL 18 makes it easier to integrate with single-sign on (SSO) systems with support for OAuth 2.0 authentication. …",
+        "date": "2025-09-25",
+        "position": 3
+      }
+    ]
+  },
+  "cost_usd": 0.001,
+  "request_id": "req_EN08aRsany09Puur"
+}
+```
+
+Results are in `data.web`, best first. `description` is the part of the page that fits your query, as Markdown, up to 3,000 characters. If the page can't be read in about 2 seconds, or has nothing on your query, you get a short description instead. The price is the same. A result has a `date` only when the page's date is known.
+
+## Search news or images
+
+Set `sources`. Each source has its own list in `data` and its own [price](/pricing#search-map-and-parse).
+
+| Source | Each result has |
+| --- | --- |
+| `web` (default) | `url`, `title`, `description`, `date`, `position` |
+| `news` | The same, and `publisher` and `image` |
+| `images` | `url` (the page), `image` (the picture), `title`, `width`, `height`, `thumbnail`, `position` |
+| `tools` | [Site tools](/site-tools#find-a-tool) that match your words. Free. |
+
+```json Body
+{ "query": "semiconductor exports", "sources": ["news"], "limit": 2, "tbs": "qdr:w" }
+```
+
+```json Response (cut to one result, its description shortened and its image left out)
+{
+  "success": true,
+  "data": {
+    "news": [
+      {
+        "url": "https://abcnews.com/International/wireStory/new-us-chip-export-curbs-impact-china-world-139205989",
+        "title": "What to know about how new US chip export curbs would impact China and the world - ABC News",
+        "description": "The U.S. is poised to introduce sweeping controls on exports of computer chips, drawing protests from Beijing and raising concerns across Europe and Asia …",
+        "date": "2026-12-28T10:00:00Z",
+        "publisher": "ABC News",
+        "position": 1
+      }
+    ]
+  },
+  "cost_usd": 0.001,
+  "request_id": "req_6wt3weeraJE0Fq2o"
+}
+```
+
+## Read the pages too
+
+Send `scrape_options` to get each page's full content in the same call. It takes the [scrape options](/scrape#options) and a `limit` for how many pages to read.
+
+```json Body
+{
+  "query": "bun sqlite",
+  "limit": 2,
+  "include_domains": ["bun.com"],
+  "scrape_options": { "formats": ["markdown"], "limit": 1 }
+}
+```
+
+This finds 2 results and reads the first one. Its text is in `data.web[0].page.markdown`. A result that wasn't read, or couldn't be, has no `page`. The call cost $0.002: $0.001 for the search and $0.001 for [the page](/pricing#pages).
+
+`headers`, `actions` with a screenshot, and the `screenshot` and `branding` formats don't work here. The proxy is `standard` unless you choose another.
+
+## Filter by date
+
+| `tbs` | Results from |
+| --- | --- |
+| `qdr:h`, `qdr:d`, `qdr:w`, `qdr:m`, `qdr:y` | The past hour, day, week, month or year |
+| `cdr:1,cd_min:12/01/2026,cd_max:12/15/2026` | Between two dates, written month/day/year |
+
+Add `sbd:1` to sort by date, like `qdr:w,sbd:1`.
+
+## Options
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `query` | required | What to search for. Up to 400 characters. |
+| `sources` | `["web"]` | `web`, `news`, `images`, `tools`. |
+| `limit` | `10` | Results for each source, up to 100. |
+| `country` | `us` | Two-letter code of the country to search from. |
+| `lang` | | Two-letter language code. |
+| `location` | | A city or region, like `Austin, Texas`. |
+| `include_domains` | | Only these sites. Up to 50. |
+| `exclude_domains` | | None of these sites. Up to 50. |
+| `tbs` | | The [date filter](#filter-by-date). |
+| `safe` | `true` | Hides adult results. |
+| `scrape_options` | | [Reads the pages](#read-the-pages-too). |
+| `max_age` | `604800000` | The oldest saved copy of a page to use, in milliseconds. The default is 7 days and the most is 30. `0` reads every page live. |
+| `timeout` | `60000` | Milliseconds to try, from 3,000 to 60,000. |
+| `zero_data_retention` | `false` | [Private mode](/scrape#private-mode). |
+
+## Warnings
+
+If a part of the search fails, you still get the rest, and `warnings` says what is missing. A warning has a `code` and a `message`, and `source`, `param` or `position` when they apply.
+
+| Code | What happened |
+| --- | --- |
+| `source_blocked`, `source_timeout`, `source_unavailable` | This source gave no answer. |
+| `parse_incomplete` | Some results may be missing. |
+| `unsupported_filter`, `option_ignored` | A filter couldn't be used. |
+| `scrape_failed` | The page at `position` couldn't be read. It is free. |
+
+## Limits and errors
+
+You pay for each source by [every 10 results](/pricing#search-map-and-parse). An empty list means nothing was found, and is free. If every source fails, you get an error, which is free too. [Errors](/api-reference/errors) lists the codes.

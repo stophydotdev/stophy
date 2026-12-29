@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "aspen",
   "name": "Stophy Docs",
-  "description": "Web search, scraping, extraction, crawling, monitoring, and cloud browsers. One API for developers building AI agents.",
+  "description": "Search the web, read pages and documents, get data from known sites, use browsers and watch for changes with one API.",
   "colors": {
     "primary": "#f5d90a",
     "light": "#f5d90a",
@@ -62,163 +62,50 @@
               "introduction",
               "quickstart",
               "agent-quickstart",
-              "install-mcp",
-              "install-skill",
-              "install-cli",
-              "sdks",
-              "get-credentials"
+              "moving-from-the-old-api"
             ]
           },
           {
-            "group": "Endpoints",
+            "group": "Read the web",
             "pages": [
-              {
-                "group": "Search",
-                "icon": "magnifying-glass",
-                "root": "search/overview",
-                "pages": [
-                  "search/options",
-                  "search/developer",
-                  "search/papers"
-                ]
-              },
-              {
-                "group": "Scrape",
-                "icon": "file-lines",
-                "root": "scrape/overview",
-                "pages": [
-                  "scrape/formats",
-                  "scrape/json",
-                  "scrape/summary",
-                  "scrape/change-tracking",
-                  "scrape/page-metadata",
-                  {
-                    "group": "Options",
-                    "pages": [
-                      "scrape/browser-actions",
-                      "scrape/rendering-and-location",
-                      "scrape/content-filtering",
-                      "scrape/pdfs-and-documents",
-                      "scrape/freshness-and-caching",
-                      "scrape/safety"
-                    ]
-                  },
-                  {
-                    "group": "Pre-built parsers",
-                    "root": "scrape/prebuilt-parsers",
-                    "pages": [
-                      "scrape/prebuilt-parsers/web",
-                      "scrape/prebuilt-parsers/video",
-                      "scrape/prebuilt-parsers/social",
-                      "scrape/prebuilt-parsers/places-and-travel",
-                      "scrape/prebuilt-parsers/jobs",
-                      "scrape/prebuilt-parsers/shopping",
-                      "scrape/prebuilt-parsers/apps",
-                      "scrape/prebuilt-parsers/real-estate",
-                      "scrape/prebuilt-parsers/ads",
-                      "scrape/prebuilt-parsers/business"
-                    ]
-                  }
-                ]
-              },
-              {
-                "group": "Map",
-                "icon": "sitemap",
-                "root": "map/overview"
-              },
-              {
-                "group": "Crawl",
-                "icon": "spider",
-                "root": "crawl/overview",
-                "pages": [
-                  "crawl/async",
-                  "crawl/describe"
-                ]
-              },
-              {
-                "group": "Batch scrape",
-                "icon": "layer-group",
-                "root": "batches/overview",
-                "pages": [
-                  "batches/results"
-                ]
-              },
-              {
-                "group": "Extract",
-                "icon": "table-list",
-                "root": "extract/overview"
-              },
-              {
-                "group": "Agent",
-                "icon": "list-check",
-                "root": "agent/overview"
-              },
-              {
-                "group": "Parse documents",
-                "icon": "file-pdf",
-                "root": "parse/overview",
-                "pages": [
-                  "parse/large-files"
-                ]
-              }
+              "search",
+              "scrape",
+              "site-tools",
+              "map",
+              "crawl",
+              "parse"
             ]
           },
           {
-            "group": "Browser",
+            "group": "Act and watch",
             "pages": [
-              "scrape/interact",
-              {
-                "group": "Browser sessions",
-                "icon": "window-maximize",
-                "root": "browser/overview",
-                "pages": [
-                  "browser/execute",
-                  "browser/files",
-                  "browser/profiles",
-                  "browser/network-location"
-                ]
-              },
-              "browser/tasks"
-            ]
-          },
-          {
-            "group": "Monitor",
-            "pages": [
-              {
-                "group": "Monitors",
-                "icon": "bell",
-                "root": "monitors/overview",
-                "pages": [
-                  "monitors/targets",
-                  "monitors/checks-and-changes"
-                ]
-              },
+              "browsers",
+              "monitors",
               "webhooks"
             ]
           },
           {
-            "group": "Plans and billing",
+            "group": "Connect",
             "pages": [
-              "account/pricing",
-              "account/usage",
-              "production/rate-limits"
+              "sdks",
+              "install-cli",
+              "install-mcp",
+              "install-skill"
             ]
           },
           {
-            "group": "Production",
+            "group": "Account",
             "pages": [
-              "production/checklist",
-              "production/timeouts",
-              "production/troubleshooting",
-              "production/zero-data-retention",
-              "production/agent-feedback",
-              "production/responsible-use"
+              "account",
+              "pricing",
+              "limits"
             ]
           }
         ]
       },
       {
-        "tab": "API Reference",
+        "tab": "API reference",
+        "icon": "code",
         "groups": [
           {
             "group": "Using the API",
@@ -228,227 +115,11 @@
             ]
           },
           {
-            "group": "Scrape",
-            "pages": [
-              "api-reference/endpoint/scrape",
-              "api-reference/endpoint/scrape-result",
-              "api-reference/endpoint/scrape-interact",
-              "api-reference/endpoint/scrape-interact-stop"
-            ]
-          },
-          {
-            "group": "Map",
-            "pages": [
-              "api-reference/endpoint/map"
-            ]
-          },
-          {
-            "group": "Crawl",
-            "pages": [
-              "api-reference/endpoint/crawl",
-              "api-reference/endpoint/crawl-list",
-              "api-reference/endpoint/crawl-active",
-              "api-reference/endpoint/crawl-status",
-              "api-reference/endpoint/crawl-results",
-              "api-reference/endpoint/crawl-errors",
-              "api-reference/endpoint/crawl-cancel",
-              "api-reference/endpoint/crawl-params-preview"
-            ]
-          },
-          {
-            "group": "Search",
-            "pages": [
-              "api-reference/endpoint/search",
-              "api-reference/endpoint/search-feedback",
-              "api-reference/endpoint/search-developer",
-              "api-reference/endpoint/search-research-papers",
-              "api-reference/endpoint/research-paper",
-              "api-reference/endpoint/research-paper-similar"
-            ]
-          },
-          {
-            "group": "Extract",
-            "pages": [
-              "api-reference/endpoint/extract",
-              "api-reference/endpoint/extract-result"
-            ]
-          },
-          {
-            "group": "Agent",
-            "pages": [
-              "api-reference/endpoint/agent",
-              "api-reference/endpoint/agent-list",
-              "api-reference/endpoint/agent-status",
-              "api-reference/endpoint/agent-trace",
-              "api-reference/endpoint/agent-snapshot",
-              "api-reference/endpoint/agent-thread",
-              "api-reference/endpoint/agent-cancel"
-            ]
-          },
-          {
-            "group": "Parse",
-            "pages": [
-              "api-reference/endpoint/parse",
-              "api-reference/endpoint/parse-formats",
-              "api-reference/endpoint/parse-upload-url"
-            ]
-          },
-          {
-            "group": "Browser sessions",
-            "pages": [
-              "api-reference/endpoint/browser-create",
-              "api-reference/endpoint/browser-list",
-              "api-reference/endpoint/browser-get",
-              "api-reference/endpoint/browser-execute",
-              "api-reference/endpoint/browser-upload",
-              "api-reference/endpoint/browser-downloads",
-              "api-reference/endpoint/browser-proxy-get",
-              "api-reference/endpoint/browser-proxy-update",
-              "api-reference/endpoint/browser-delete",
-              "api-reference/endpoint/browser-recording",
-              "api-reference/endpoint/browser-recording-delete",
-              "api-reference/endpoint/browser-replay",
-              "api-reference/endpoint/browser-replay-page"
-            ]
-          },
-          {
-            "group": "Browser profiles",
-            "pages": [
-              "api-reference/endpoint/browser-profile-create",
-              "api-reference/endpoint/browser-profiles",
-              "api-reference/endpoint/browser-profile-get",
-              "api-reference/endpoint/browser-profile-update",
-              "api-reference/endpoint/browser-profile-delete"
-            ]
-          },
-          {
-            "group": "Browser extensions",
-            "pages": [
-              "api-reference/endpoint/browser-extension-upload",
-              "api-reference/endpoint/browser-extension-list",
-              "api-reference/endpoint/browser-extension-get",
-              "api-reference/endpoint/browser-extension-delete"
-            ]
-          },
-          {
-            "group": "Network policies",
-            "pages": [
-              "api-reference/endpoint/browser-network-policy-create",
-              "api-reference/endpoint/browser-network-policy-list",
-              "api-reference/endpoint/browser-network-policy-get",
-              "api-reference/endpoint/browser-network-policy-update",
-              "api-reference/endpoint/browser-network-policy-delete"
-            ]
-          },
-          {
-            "group": "Browser tasks",
-            "pages": [
-              "api-reference/endpoint/browser-task",
-              "api-reference/endpoint/browser-task-status",
-              "api-reference/endpoint/browser-task-cancel"
-            ]
-          },
-          {
-            "group": "Batches",
-            "pages": [
-              "api-reference/endpoint/batch-scrape",
-              "api-reference/endpoint/batch-scrape-list",
-              "api-reference/endpoint/batch-scrape-status",
-              "api-reference/endpoint/batch-scrape-results",
-              "api-reference/endpoint/batch-scrape-errors",
-              "api-reference/endpoint/batch-scrape-results-delete",
-              "api-reference/endpoint/batch-scrape-cancel"
-            ]
-          },
-          {
-            "group": "Monitors",
-            "pages": [
-              "api-reference/endpoint/monitor-create",
-              "api-reference/endpoint/monitor-list",
-              "api-reference/endpoint/monitor-get",
-              "api-reference/endpoint/monitor-update",
-              "api-reference/endpoint/monitor-run",
-              "api-reference/endpoint/monitor-checks",
-              "api-reference/endpoint/monitor-check",
-              "api-reference/endpoint/monitor-changes",
-              "api-reference/endpoint/monitor-checks-all",
-              "api-reference/endpoint/monitor-changes-all",
-              "api-reference/endpoint/monitor-change",
-              "api-reference/endpoint/monitor-limits",
-              "api-reference/endpoint/monitor-usage",
-              "api-reference/endpoint/monitor-webhook-rotate-secret",
-              "api-reference/endpoint/monitor-delete"
-            ]
-          },
-          {
-            "group": "Webhooks",
-            "pages": [
-              "api-reference/endpoint/webhook-secret",
-              "api-reference/endpoint/webhook-deliveries",
-              "api-reference/endpoint/webhook-delivery",
-              "api-reference/endpoint/webhook-delivery-attempts",
-              "api-reference/endpoint/webhook-delivery-retry"
-            ]
-          },
-          {
-            "group": "Logs",
-            "pages": [
-              "api-reference/endpoint/logs",
-              "api-reference/endpoint/logs-get",
-              "api-reference/endpoint/team-activity"
-            ]
-          },
-          {
-            "group": "Usage",
-            "pages": [
-              "api-reference/endpoint/usage",
-              "api-reference/endpoint/usage-history",
-              "api-reference/endpoint/team-balance",
-              "api-reference/endpoint/team-usage-historical",
-              "api-reference/endpoint/team-token-usage",
-              "api-reference/endpoint/team-token-usage-historical",
-              "api-reference/endpoint/team-queue-status",
-              "api-reference/endpoint/concurrency-check"
-            ]
-          },
-          {
-            "group": "Account",
-            "pages": [
-              "api-reference/endpoint/sign-up",
-              "api-reference/endpoint/poll-sign-up",
-              "api-reference/endpoint/limits",
-              "api-reference/endpoint/keyless-eligibility",
-              "api-reference/endpoint/revoke-key"
-            ]
-          },
-          {
-            "group": "Feedback",
-            "pages": [
-              "api-reference/endpoint/feedback"
-            ]
-          }
-        ],
-        "icon": "code"
-      },
-      {
-        "tab": "Guides",
-        "icon": "lightbulb",
-        "groups": [
-          {
-            "group": "Recipes",
-            "pages": [
-              "recipes/live-web-context-for-agents",
-              "recipes/rag-from-websites",
-              "recipes/website-change-digest",
-              "recipes/structured-datasets",
-              "recipes/research-papers"
-            ]
-          },
-          {
-            "group": "LLM SDKs",
-            "pages": [
-              "integrations/llm-sdks"
-            ]
+            "group": "Endpoints",
+            "openapi": {
+              "source": "api-reference/openapi.json",
+              "directory": "api-reference"
+            }
           }
         ]
       }
@@ -482,28 +153,32 @@
         "header": "For AI agents",
         "items": [
           {
-            "label": "Get credentials",
-            "href": "https://docs.stophy.dev/get-credentials"
+            "label": "Quickstart",
+            "href": "https://docs.stophy.dev/quickstart"
           },
           {
-            "label": "Agent onboarding (SKILL.md)",
-            "href": "https://stophy.dev/agents/SKILL.md"
+            "label": "Agent quickstart",
+            "href": "https://docs.stophy.dev/agent-quickstart"
           },
           {
-            "label": "Agent auth (auth.md)",
+            "label": "Agent sign-in (auth.md)",
             "href": "https://stophy.dev/auth.md"
-          },
-          {
-            "label": "Agent docs (llms.txt)",
-            "href": "https://stophy.dev/llms.txt"
-          },
-          {
-            "label": "Full docs (llms-full.txt)",
-            "href": "https://docs.stophy.dev/llms-full.txt"
           },
           {
             "label": "MCP server",
             "href": "https://docs.stophy.dev/install-mcp"
+          },
+          {
+            "label": "Skills",
+            "href": "https://docs.stophy.dev/install-skill"
+          },
+          {
+            "label": "All pages (llms.txt)",
+            "href": "https://docs.stophy.dev/llms.txt"
+          },
+          {
+            "label": "Full docs (llms-full.txt)",
+            "href": "https://docs.stophy.dev/llms-full.txt"
           }
         ]
       }
@@ -526,384 +201,364 @@
   },
   "redirects": [
     {
-      "source": "/quickstarts/curl",
-      "destination": "/quickstart"
+      "source": "/account/api-keys",
+      "destination": "/account"
     },
     {
-      "source": "/quickstarts/nodejs",
-      "destination": "/quickstart"
+      "source": "/account/pricing",
+      "destination": "/pricing"
     },
     {
-      "source": "/quickstarts/python",
-      "destination": "/quickstart"
+      "source": "/account/usage",
+      "destination": "/account"
     },
     {
-      "source": "/guides/agents",
+      "source": "/advanced-guide",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/agent/overview",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/agent/runs",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/ai-onboarding",
       "destination": "/agent-quickstart"
     },
     {
-      "source": "/sources/youtube",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/tiktok",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/reddit",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/instagram",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/bluesky",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/mastodon",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/threads",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/telegram",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/more-social",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/local-and-leads",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/travel",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/ad-libraries",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/more-ads",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/keywords",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/site-and-domain",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sdks/node",
-      "destination": "/sdks"
-    },
-    {
-      "source": "/api-reference/endpoint/domain-dns",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/domain-tech",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/domain-whois",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/instagram-comments-replies",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/instagram-posts",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/instagram-url",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/kick-channel",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/kick-clips",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/kick-videos",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/linkedin-company-posts",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/mastodon-hashtag",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/mastodon-post",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/mastodon-posts",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/mastodon-profile",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/quora-question",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/realtor-property",
-      "destination": "/scrape/prebuilt-parsers/real-estate#realtor-property"
-    },
-    {
-      "source": "/api-reference/endpoint/realtor-search",
-      "destination": "/scrape/prebuilt-parsers/real-estate#realtor-search"
-    },
-    {
-      "source": "/api-reference/endpoint/reddit-comments-more",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/redfin-property",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/redfin-search",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/site-map",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/snapchat-ads-ad",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/snapchat-ads-search",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/snapchat-profile",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/tiktok-comments-replies",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/tiktok-posts",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/tiktok-url",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/tumblr-blog",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/tumblr-post",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/tumblr-posts",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/tumblr-search",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/youtube-comments-replies",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/guides/markdown",
-      "destination": "/api-reference/introduction"
-    },
-    {
-      "source": "/authentication",
-      "destination": "/api-reference/introduction"
-    },
-    {
-      "source": "/errors",
-      "destination": "/api-reference/errors"
-    },
-    {
-      "source": "/sdk-typescript",
-      "destination": "/sdks"
-    },
-    {
-      "source": "/credits",
-      "destination": "/account/pricing"
-    },
-    {
-      "source": "/v1/kids",
-      "destination": "/introduction"
-    },
-    {
-      "source": "/api-reference/getLogs",
-      "destination": "/api-reference/endpoint/logs"
-    },
-    {
-      "source": "/v1/channel",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/web-search",
-      "destination": "/api-reference/endpoint/search"
-    },
-    {
       "source": "/api-reference/endpoint/ads-ad",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/ads-advertisers",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/ads-search",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/agent",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/api-reference/endpoint/agent-cancel",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/api-reference/endpoint/agent-list",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/api-reference/endpoint/agent-snapshot",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/api-reference/endpoint/agent-status",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/api-reference/endpoint/agent-thread",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/api-reference/endpoint/agent-trace",
+      "destination": "/moving-from-the-old-api"
     },
     {
       "source": "/api-reference/endpoint/ai-answer",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/google-aiMode",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/google-jobs",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/google-shopping",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/airbnb-calendar",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/airbnb-listing",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#airbnb-listing"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/airbnb-reviews",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#airbnb-reviews"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/airbnb-search",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#airbnb-search"
-    },
-    {
-      "source": "/api-reference/endpoint/googleplay-app",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/googleplay-reviews",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/googleplay-search",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/googletravel-flights",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/immoscout-listing",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/immoscout-search",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/rightmove-property",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/rightmove-search",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/linkedin-companies-search",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/linkedin-people-search",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/maps-place",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/maps-reviews",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/maps-search",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/pinterest-user",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/transcript",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/walmart-product",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/walmart-search",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/aliexpress-product",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/aliexpress-search",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/amazon-bestsellers",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/amazon-product",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/amazon-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/amazon-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/amazon-suggest",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/appstore-app",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/appstore-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/appstore-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/appstore-top",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/batch-scrape",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/batch-scrape-cancel",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/batch-scrape-errors",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/batch-scrape-list",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/batch-scrape-results",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/batch-scrape-results-delete",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/batch-scrape-status",
+      "destination": "/crawl"
     },
     {
       "source": "/api-reference/endpoint/bluesky-followers",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/bluesky-post",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/bluesky-posts",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/bluesky-profile",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/booking-hotel",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/booking-hotel-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/booking-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-create",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-delete",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-downloads",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-execute",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-extension-delete",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-extension-get",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-extension-list",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-extension-upload",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-get",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-list",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-network-policy-create",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-network-policy-delete",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-network-policy-get",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-network-policy-list",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-network-policy-update",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-profile-create",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-profile-delete",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-profile-get",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-profile-update",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-profiles",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-proxy-get",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-proxy-update",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-recording",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-recording-delete",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-replay",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-replay-page",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-task",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-task-cancel",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-task-status",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/api-reference/endpoint/browser-upload",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/api-reference/endpoint/careers-job",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/careers-jobs",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/chatgpt-search",
+      "destination": "/search"
+    },
+    {
+      "source": "/api-reference/endpoint/concurrency-check",
+      "destination": "/limits"
+    },
+    {
+      "source": "/api-reference/endpoint/craigslist-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/crawl",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/crawl-active",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/crawl-cancel",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/crawl-errors",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/crawl-list",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/crawl-params-preview",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/crawl-results",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/crawl-status",
+      "destination": "/crawl"
     },
     {
       "source": "/api-reference/endpoint/crypto-binance-announcements",
@@ -974,12 +629,72 @@
       "destination": "/api-reference/introduction"
     },
     {
+      "source": "/api-reference/endpoint/domain-dns",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/domain-tech",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/domain-whois",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/ebay-item",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/ebay-search",
+      "destination": "/site-tools"
+    },
+    {
       "source": "/api-reference/endpoint/email-check",
       "destination": "/api-reference/introduction"
     },
     {
       "source": "/api-reference/endpoint/email-verify",
       "destination": "/api-reference/introduction"
+    },
+    {
+      "source": "/api-reference/endpoint/endpoints",
+      "destination": "/api-reference/introduction"
+    },
+    {
+      "source": "/api-reference/endpoint/expedia-hotels",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/extract",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/api-reference/endpoint/extract-result",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/api-reference/endpoint/facebook-marketplace-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/facebook-page",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/facebook-page-posts",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/facebook-post",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/facebook-post-comments",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/feedback",
+      "destination": "/account"
     },
     {
       "source": "/api-reference/endpoint/finance-history",
@@ -1002,884 +717,1076 @@
       "destination": "/api-reference/introduction"
     },
     {
-      "source": "/api-reference/endpoint/google-trends",
-      "destination": "/scrape/prebuilt-parsers/web#google-trends"
-    },
-    {
-      "source": "/api-reference/endpoint/shopify-collections",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/shopify-products",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/shopify-store",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/site-seo",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/suggest",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/telegram-channel",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/telegram-post",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/telegram-posts",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/threads-post",
-      "destination": "/scrape/prebuilt-parsers/social#threads-post"
-    },
-    {
-      "source": "/api-reference/endpoint/threads-posts",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/threads-profile",
-      "destination": "/scrape/prebuilt-parsers/social#threads-profile"
-    },
-    {
-      "source": "/api-reference/endpoint/threads-search",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/web-contacts",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/web-news",
-      "destination": "/api-reference/endpoint/search"
-    },
-    {
-      "source": "/api-reference/endpoint/x-post",
-      "destination": "/scrape/prebuilt-parsers/social#x-post"
-    },
-    {
-      "source": "/api-reference/endpoint/x-tweet",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/email",
-      "destination": "/api-reference/introduction"
-    },
-    {
-      "source": "/sources/finance-and-crypto",
-      "destination": "/api-reference/introduction"
-    },
-    {
-      "source": "/sdk-python",
-      "destination": "/sdks"
-    },
-    {
-      "source": "/api-reference/getUsage",
-      "destination": "/api-reference/endpoint/usage"
-    },
-    {
-      "source": "/api-reference/getChannel",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/advanced-guide",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/usage",
-      "destination": "/api-reference/endpoint/usage"
-    },
-    {
-      "source": "/api-reference/logs",
-      "destination": "/api-reference/endpoint/logs"
-    },
-    {
-      "source": "/guides/find-endpoint",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/amazon-bestsellers",
-      "destination": "/scrape/prebuilt-parsers/shopping#amazon-bestsellers"
-    },
-    {
-      "source": "/api-reference/endpoint/amazon-product",
-      "destination": "/scrape/prebuilt-parsers/shopping#amazon-product"
-    },
-    {
-      "source": "/api-reference/endpoint/amazon-reviews",
-      "destination": "/scrape/prebuilt-parsers/shopping#amazon-reviews"
-    },
-    {
-      "source": "/api-reference/endpoint/amazon-search",
-      "destination": "/scrape/prebuilt-parsers/shopping#amazon-search"
-    },
-    {
-      "source": "/api-reference/endpoint/amazon-suggest",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/appstore-app",
-      "destination": "/scrape/prebuilt-parsers/apps#appstore-app"
-    },
-    {
-      "source": "/api-reference/endpoint/appstore-reviews",
-      "destination": "/scrape/prebuilt-parsers/apps#appstore-reviews"
-    },
-    {
-      "source": "/api-reference/endpoint/appstore-search",
-      "destination": "/scrape/prebuilt-parsers/apps#appstore-search"
-    },
-    {
-      "source": "/api-reference/endpoint/appstore-top",
-      "destination": "/scrape/prebuilt-parsers/apps#appstore-top"
-    },
-    {
-      "source": "/api-reference/endpoint/booking-hotel-reviews",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/booking-hotel",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#booking-hotel"
-    },
-    {
-      "source": "/api-reference/endpoint/booking-search",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#booking-search"
-    },
-    {
-      "source": "/api-reference/endpoint/careers-job",
-      "destination": "/scrape/prebuilt-parsers/jobs#careers-job"
-    },
-    {
-      "source": "/api-reference/endpoint/careers-jobs",
-      "destination": "/scrape/prebuilt-parsers/jobs#careers-jobs"
-    },
-    {
-      "source": "/api-reference/endpoint/chatgpt-search",
-      "destination": "/api-reference/endpoint/search"
-    },
-    {
-      "source": "/api-reference/endpoint/craigslist-search",
-      "destination": "/scrape/prebuilt-parsers/shopping#craigslist-search"
-    },
-    {
-      "source": "/api-reference/endpoint/ebay-item",
-      "destination": "/scrape/prebuilt-parsers/shopping#ebay-item"
-    },
-    {
-      "source": "/api-reference/endpoint/ebay-search",
-      "destination": "/scrape/prebuilt-parsers/shopping#ebay-search"
-    },
-    {
-      "source": "/api-reference/endpoint/endpoints",
-      "destination": "/api-reference/introduction"
-    },
-    {
-      "source": "/api-reference/endpoint/expedia-hotels",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#expedia-hotels"
-    },
-    {
-      "source": "/api-reference/endpoint/facebook-marketplace-search",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/facebook-page-posts",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/facebook-page",
-      "destination": "/scrape/prebuilt-parsers/social#facebook-page"
-    },
-    {
-      "source": "/api-reference/endpoint/facebook-post-comments",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/facebook-post",
-      "destination": "/scrape/prebuilt-parsers/social#facebook-post"
-    },
-    {
       "source": "/api-reference/endpoint/gemini-search",
-      "destination": "/api-reference/endpoint/search"
-    },
-    {
-      "source": "/api-reference/endpoint/glassdoor-company-reviews",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/glassdoor-company-salaries",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/search"
     },
     {
       "source": "/api-reference/endpoint/glassdoor-company",
-      "destination": "/scrape/prebuilt-parsers/jobs#glassdoor-company"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/glassdoor-company-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/glassdoor-company-salaries",
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-ads-ad",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-ads-advertisers",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-ads-search",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/google-aiMode",
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-flights",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#google-flights"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-hotels",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#google-hotels"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-images",
-      "destination": "/api-reference/endpoint/search"
+      "destination": "/search"
+    },
+    {
+      "source": "/api-reference/endpoint/google-jobs",
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-maps-place",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#google-maps-place"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-maps-reviews",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#google-maps-reviews"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-maps-search",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-news",
-      "destination": "/api-reference/endpoint/search"
+      "destination": "/search"
     },
     {
       "source": "/api-reference/endpoint/google-patents",
-      "destination": "/scrape/prebuilt-parsers/web#google-patents"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-play-app",
-      "destination": "/scrape/prebuilt-parsers/apps#google-play-app"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-play-reviews",
-      "destination": "/scrape/prebuilt-parsers/apps#google-play-reviews"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-play-search",
-      "destination": "/scrape/prebuilt-parsers/apps#google-play-search"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-scholar",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-search",
-      "destination": "/api-reference/endpoint/search"
+      "destination": "/search"
+    },
+    {
+      "source": "/api-reference/endpoint/google-shopping",
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-suggest",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/google-trends",
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-trends-interest",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-trends-regions",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-trends-related",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/google-trends-trending",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/googleplay-app",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/googleplay-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/googleplay-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/googletravel-flights",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/immoscout-listing",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/immoscout-search",
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/indeed-job",
-      "destination": "/scrape/prebuilt-parsers/jobs#indeed-job"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/indeed-search",
-      "destination": "/scrape/prebuilt-parsers/jobs#indeed-search"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/instagram-comments",
-      "destination": "/scrape/prebuilt-parsers/social#instagram-comments"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/instagram-comments-replies",
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/instagram-post",
-      "destination": "/scrape/prebuilt-parsers/social#instagram-post"
+      "destination": "/site-tools"
     },
     {
-      "source": "/api-reference/endpoint/instagram-profile-reels",
-      "destination": "/scrape/prebuilt-parsers"
+      "source": "/api-reference/endpoint/instagram-posts",
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/instagram-profile",
-      "destination": "/scrape/prebuilt-parsers/social#instagram-profile"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/instagram-profile-reels",
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/instagram-transcript",
-      "destination": "/scrape/prebuilt-parsers/video#instagram-transcript"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/instagram-url",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/keyless-eligibility",
+      "destination": "/account"
+    },
+    {
+      "source": "/api-reference/endpoint/kick-channel",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/kick-clips",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/kick-videos",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/limits",
+      "destination": "/limits"
     },
     {
       "source": "/api-reference/endpoint/linkedin-ads-ad",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/linkedin-ads-search",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/linkedin-companies-search",
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/linkedin-company",
-      "destination": "/scrape/prebuilt-parsers/social#linkedin-company"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/linkedin-company-posts",
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/linkedin-jobs-job",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/linkedin-jobs-search",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/linkedin-people-search",
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/linkedin-posts",
-      "destination": "/scrape/prebuilt-parsers/social#linkedin-posts"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/linkedin-profile",
-      "destination": "/scrape/prebuilt-parsers/social#linkedin-profile"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/list-endpoints",
+      "destination": "/api-reference/introduction"
+    },
+    {
+      "source": "/api-reference/endpoint/list-parsers",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/logs",
+      "destination": "/account"
+    },
+    {
+      "source": "/api-reference/endpoint/logs-get",
+      "destination": "/account"
     },
     {
       "source": "/api-reference/endpoint/luma-event",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#luma-event"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/luma-events",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#luma-events"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/map",
+      "destination": "/map"
+    },
+    {
+      "source": "/api-reference/endpoint/maps-place",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/maps-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/maps-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/mastodon-hashtag",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/mastodon-post",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/mastodon-posts",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/mastodon-profile",
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/meta-ads-ad",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/meta-ads-page",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/meta-ads-search",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/monitor-change",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/api-reference/endpoint/monitor-changes",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/api-reference/endpoint/monitor-changes-all",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/api-reference/endpoint/monitor-check",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/api-reference/endpoint/monitor-checks",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/api-reference/endpoint/monitor-checks-all",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/api-reference/endpoint/monitor-create",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/api-reference/endpoint/monitor-delete",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/api-reference/endpoint/monitor-get",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/api-reference/endpoint/monitor-limits",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/api-reference/endpoint/monitor-list",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/api-reference/endpoint/monitor-run",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/api-reference/endpoint/monitor-update",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/api-reference/endpoint/monitor-usage",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/api-reference/endpoint/monitor-webhook-rotate-secret",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/api-reference/endpoint/parse",
+      "destination": "/parse"
+    },
+    {
+      "source": "/api-reference/endpoint/parse-formats",
+      "destination": "/parse"
+    },
+    {
+      "source": "/api-reference/endpoint/parse-upload-url",
+      "destination": "/parse"
     },
     {
       "source": "/api-reference/endpoint/pinterest-board",
-      "destination": "/scrape/prebuilt-parsers/social#pinterest-board"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/pinterest-pin",
-      "destination": "/scrape/prebuilt-parsers/social#pinterest-pin"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/pinterest-profile",
-      "destination": "/scrape/prebuilt-parsers/social#pinterest-profile"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/pinterest-search",
-      "destination": "/scrape/prebuilt-parsers/social#pinterest-search"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/pinterest-user",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/poll-sign-up",
+      "destination": "/account"
+    },
+    {
+      "source": "/api-reference/endpoint/quora-question",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/realtor-property",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/realtor-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/reddit-comments-more",
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/reddit-discussions",
-      "destination": "/scrape/prebuilt-parsers"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/reddit-post",
-      "destination": "/scrape/prebuilt-parsers/social#reddit-post"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/reddit-search",
-      "destination": "/scrape/prebuilt-parsers/social#reddit-search"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/reddit-subreddit",
-      "destination": "/scrape/prebuilt-parsers/social#reddit-subreddit"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/reddit-subreddits",
-      "destination": "/scrape/prebuilt-parsers/social#reddit-subreddits"
+      "destination": "/site-tools"
     },
     {
       "source": "/api-reference/endpoint/reddit-user",
-      "destination": "/scrape/prebuilt-parsers/social#reddit-user"
+      "destination": "/site-tools"
     },
     {
-      "source": "/api-reference/endpoint/threads-profile-posts",
-      "destination": "/scrape/prebuilt-parsers"
+      "source": "/api-reference/endpoint/redfin-property",
+      "destination": "/site-tools"
     },
     {
-      "source": "/api-reference/endpoint/tiktok-ads-ad",
-      "destination": "/scrape/prebuilt-parsers"
+      "source": "/api-reference/endpoint/redfin-search",
+      "destination": "/site-tools"
     },
     {
-      "source": "/api-reference/endpoint/tiktok-ads-search",
-      "destination": "/scrape/prebuilt-parsers"
+      "source": "/api-reference/endpoint/research-paper",
+      "destination": "/search"
     },
     {
-      "source": "/api-reference/endpoint/tiktok-comments",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-comments"
+      "source": "/api-reference/endpoint/research-paper-similar",
+      "destination": "/search"
     },
     {
-      "source": "/api-reference/endpoint/tiktok-hashtag",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-hashtag"
+      "source": "/api-reference/endpoint/revoke-key",
+      "destination": "/account"
     },
     {
-      "source": "/api-reference/endpoint/tiktok-profile",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-profile"
+      "source": "/api-reference/endpoint/rightmove-property",
+      "destination": "/site-tools"
     },
     {
-      "source": "/api-reference/endpoint/tiktok-search",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-search"
+      "source": "/api-reference/endpoint/rightmove-search",
+      "destination": "/site-tools"
     },
     {
-      "source": "/api-reference/endpoint/tiktok-shop-product",
-      "destination": "/scrape/prebuilt-parsers"
+      "source": "/api-reference/endpoint/scrape",
+      "destination": "/scrape"
     },
     {
-      "source": "/api-reference/endpoint/tiktok-shop-products",
-      "destination": "/scrape/prebuilt-parsers"
+      "source": "/api-reference/endpoint/scrape-interact",
+      "destination": "/browsers"
     },
     {
-      "source": "/api-reference/endpoint/tiktok-shop-reviews",
-      "destination": "/scrape/prebuilt-parsers"
+      "source": "/api-reference/endpoint/scrape-interact-stop",
+      "destination": "/browsers"
     },
     {
-      "source": "/api-reference/endpoint/tiktok-shop-search",
-      "destination": "/scrape/prebuilt-parsers"
+      "source": "/api-reference/endpoint/scrape-result",
+      "destination": "/moving-from-the-old-api"
     },
     {
-      "source": "/api-reference/endpoint/tiktok-sound",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-sound"
+      "source": "/api-reference/endpoint/search",
+      "destination": "/search"
     },
     {
-      "source": "/api-reference/endpoint/tiktok-transcript",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-transcript"
-    },
-    {
-      "source": "/api-reference/endpoint/tiktok-video",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-video"
-    },
-    {
-      "source": "/api-reference/endpoint/tripadvisor-place",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#tripadvisor-place"
-    },
-    {
-      "source": "/api-reference/endpoint/tripadvisor-reviews",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#tripadvisor-reviews"
-    },
-    {
-      "source": "/api-reference/endpoint/tripadvisor-search",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#tripadvisor-search"
-    },
-    {
-      "source": "/api-reference/endpoint/trustpilot-company-reviews",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/trustpilot-company",
-      "destination": "/scrape/prebuilt-parsers/shopping#trustpilot-company"
-    },
-    {
-      "source": "/api-reference/endpoint/trustpilot-search",
-      "destination": "/scrape/prebuilt-parsers/shopping#trustpilot-search"
-    },
-    {
-      "source": "/api-reference/endpoint/upwork-job",
-      "destination": "/scrape/prebuilt-parsers/jobs#upwork-job"
-    },
-    {
-      "source": "/api-reference/endpoint/upwork-search",
-      "destination": "/scrape/prebuilt-parsers/jobs#upwork-search"
-    },
-    {
-      "source": "/api-reference/endpoint/web-batch-cancel",
-      "destination": "/api-reference/endpoint/batch-scrape-cancel"
-    },
-    {
-      "source": "/api-reference/endpoint/web-batch-status",
-      "destination": "/api-reference/endpoint/batch-scrape-status"
-    },
-    {
-      "source": "/api-reference/endpoint/web-batch",
-      "destination": "/api-reference/endpoint/batch-scrape"
-    },
-    {
-      "source": "/api-reference/endpoint/web-crawl-cancel",
-      "destination": "/api-reference/endpoint/crawl-cancel"
-    },
-    {
-      "source": "/api-reference/endpoint/web-crawl-start",
-      "destination": "/api-reference/endpoint/crawl"
-    },
-    {
-      "source": "/api-reference/endpoint/web-crawl-status",
-      "destination": "/api-reference/endpoint/crawl-status"
-    },
-    {
-      "source": "/api-reference/endpoint/web-crawl",
-      "destination": "/api-reference/endpoint/crawl"
-    },
-    {
-      "source": "/api-reference/endpoint/web-images",
-      "destination": "/api-reference/endpoint/search"
-    },
-    {
-      "source": "/api-reference/endpoint/web-map",
-      "destination": "/api-reference/endpoint/map"
-    },
-    {
-      "source": "/api-reference/endpoint/web-parse",
-      "destination": "/api-reference/endpoint/parse"
-    },
-    {
-      "source": "/api-reference/endpoint/web-scrape",
-      "destination": "/api-reference/endpoint/scrape"
-    },
-    {
-      "source": "/api-reference/endpoint/x-profile-posts",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/x-profile",
-      "destination": "/scrape/prebuilt-parsers/social#x-profile"
-    },
-    {
-      "source": "/api-reference/endpoint/yelp-business-reviews",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/yelp-business",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#yelp-business"
-    },
-    {
-      "source": "/api-reference/endpoint/yelp-search",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#yelp-search"
-    },
-    {
-      "source": "/api-reference/endpoint/youtube-channel",
-      "destination": "/scrape/prebuilt-parsers/video#youtube-channel"
-    },
-    {
-      "source": "/api-reference/endpoint/youtube-comments",
-      "destination": "/scrape/prebuilt-parsers/video#youtube-comments"
-    },
-    {
-      "source": "/api-reference/endpoint/youtube-playlist",
-      "destination": "/scrape/prebuilt-parsers/video#youtube-playlist"
-    },
-    {
-      "source": "/api-reference/endpoint/youtube-post",
-      "destination": "/scrape/prebuilt-parsers/video#youtube-post"
-    },
-    {
-      "source": "/api-reference/endpoint/youtube-search",
-      "destination": "/scrape/prebuilt-parsers/video#youtube-search"
-    },
-    {
-      "source": "/api-reference/endpoint/youtube-suggest",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/youtube-transcript",
-      "destination": "/scrape/prebuilt-parsers/video#youtube-transcript"
-    },
-    {
-      "source": "/api-reference/endpoint/youtube-video",
-      "destination": "/scrape/prebuilt-parsers/video#youtube-video"
-    },
-    {
-      "source": "/api-reference/endpoint/zillow-property",
-      "destination": "/scrape/prebuilt-parsers/real-estate#zillow-property"
-    },
-    {
-      "source": "/api-reference/endpoint/zillow-search",
-      "destination": "/scrape/prebuilt-parsers/real-estate#zillow-search"
-    },
-    {
-      "source": "/ai-onboarding",
-      "destination": "/agent-quickstart"
-    },
-    {
-      "source": "/billing",
-      "destination": "/account/pricing"
-    },
-    {
-      "source": "/rate-limits",
-      "destination": "/production/rate-limits"
-    },
-    {
-      "source": "/resources",
-      "destination": "/introduction"
-    },
-    {
-      "source": "/guides/parsers",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/guides/paging",
-      "destination": "/crawl/async"
-    },
-    {
-      "source": "/guides/extract-with-a-schema",
-      "destination": "/extract/overview#schema"
-    },
-    {
-      "source": "/guides/errors-and-retries",
-      "destination": "/production/troubleshooting"
-    },
-    {
-      "source": "/sdks/overview",
-      "destination": "/sdks"
-    },
-    {
-      "source": "/sdks/cli",
-      "destination": "/install-cli"
-    },
-    {
-      "source": "/mcp-server",
-      "destination": "/install-mcp"
-    },
-    {
-      "source": "/mcp-server/keyless",
-      "destination": "/install-mcp"
-    },
-    {
-      "source": "/mcp-server/oauth",
-      "destination": "/install-mcp"
-    },
-    {
-      "source": "/quickstarts/claude-code",
-      "destination": "/install-mcp"
-    },
-    {
-      "source": "/quickstarts/cursor",
-      "destination": "/install-mcp"
-    },
-    {
-      "source": "/quickstarts/codex",
-      "destination": "/install-mcp"
-    },
-    {
-      "source": "/quickstarts/claude-desktop",
-      "destination": "/install-mcp"
-    },
-    {
-      "source": "/developer-guides/llm-sdks/openai",
-      "destination": "/integrations/llm-sdks"
-    },
-    {
-      "source": "/developer-guides/llm-sdks/anthropic",
-      "destination": "/integrations/llm-sdks"
-    },
-    {
-      "source": "/developer-guides/llm-sdks/vercel-ai-sdk",
-      "destination": "/integrations/llm-sdks"
-    },
-    {
-      "source": "/sources/web",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/video",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/social",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/places-and-travel",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/jobs",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/shopping",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/apps",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/real-estate",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/sources/ads",
-      "destination": "/scrape/prebuilt-parsers"
-    },
-    {
-      "source": "/api-reference/endpoint/search-research-github",
-      "destination": "/search/developer"
-    },
-    {
-      "source": "/api-reference/endpoint/search-research-github-get",
-      "destination": "/search/developer"
+      "source": "/api-reference/endpoint/search-developer",
+      "destination": "/search"
     },
     {
       "source": "/api-reference/endpoint/search-developer-get",
-      "destination": "/api-reference/endpoint/search-developer"
+      "destination": "/search"
+    },
+    {
+      "source": "/api-reference/endpoint/search-feedback",
+      "destination": "/search"
+    },
+    {
+      "source": "/api-reference/endpoint/search-research-github",
+      "destination": "/search"
+    },
+    {
+      "source": "/api-reference/endpoint/search-research-github-get",
+      "destination": "/search"
+    },
+    {
+      "source": "/api-reference/endpoint/search-research-papers",
+      "destination": "/search"
     },
     {
       "source": "/api-reference/endpoint/search-research-papers-get",
-      "destination": "/api-reference/endpoint/search-research-papers"
+      "destination": "/search"
     },
     {
-      "source": "/extract/schema",
-      "destination": "/extract/overview#schema"
+      "source": "/api-reference/endpoint/shopify-collections",
+      "destination": "/site-tools"
     },
     {
-      "source": "/extract/results",
-      "destination": "/extract/overview"
+      "source": "/api-reference/endpoint/shopify-products",
+      "destination": "/site-tools"
     },
     {
-      "source": "/agent/runs",
-      "destination": "/agent/overview"
+      "source": "/api-reference/endpoint/shopify-store",
+      "destination": "/site-tools"
     },
     {
-      "source": "/monitors/schedules",
-      "destination": "/monitors/overview#set-the-schedule"
+      "source": "/api-reference/endpoint/sign-up",
+      "destination": "/account"
     },
     {
-      "source": "/monitors/limits-and-errors",
-      "destination": "/monitors/overview#limits"
+      "source": "/api-reference/endpoint/site-map",
+      "destination": "/site-tools"
     },
     {
-      "source": "/monitors/webhooks",
-      "destination": "/monitors/checks-and-changes#webhooks"
+      "source": "/api-reference/endpoint/site-seo",
+      "destination": "/site-tools"
     },
     {
-      "source": "/search/sources",
-      "destination": "/search/options#sources"
+      "source": "/api-reference/endpoint/site-status",
+      "destination": "/limits"
     },
     {
-      "source": "/search/filters",
-      "destination": "/search/options#filters"
+      "source": "/api-reference/endpoint/snapchat-ads-ad",
+      "destination": "/site-tools"
     },
     {
-      "source": "/search/page-content",
-      "destination": "/search/options#page-content"
+      "source": "/api-reference/endpoint/snapchat-ads-search",
+      "destination": "/site-tools"
     },
     {
-      "source": "/map/filter-and-search",
-      "destination": "/map/overview"
+      "source": "/api-reference/endpoint/snapchat-profile",
+      "destination": "/site-tools"
     },
     {
-      "source": "/crawl/scope",
-      "destination": "/crawl/overview#scope"
+      "source": "/api-reference/endpoint/suggest",
+      "destination": "/site-tools"
     },
     {
-      "source": "/crawl/page-content",
-      "destination": "/crawl/overview#page-content"
+      "source": "/api-reference/endpoint/team-activity",
+      "destination": "/account"
     },
     {
-      "source": "/batches/submit",
-      "destination": "/batches/overview"
+      "source": "/api-reference/endpoint/team-balance",
+      "destination": "/account"
+    },
+    {
+      "source": "/api-reference/endpoint/team-queue-status",
+      "destination": "/account"
+    },
+    {
+      "source": "/api-reference/endpoint/team-token-usage",
+      "destination": "/account"
+    },
+    {
+      "source": "/api-reference/endpoint/team-token-usage-historical",
+      "destination": "/account"
+    },
+    {
+      "source": "/api-reference/endpoint/team-usage-historical",
+      "destination": "/account"
+    },
+    {
+      "source": "/api-reference/endpoint/telegram-channel",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/telegram-post",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/telegram-posts",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/threads-post",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/threads-posts",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/threads-profile",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/threads-profile-posts",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/threads-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tiktok-ads-ad",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tiktok-ads-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tiktok-comments",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tiktok-comments-replies",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tiktok-hashtag",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tiktok-posts",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tiktok-profile",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tiktok-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tiktok-shop-product",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tiktok-shop-products",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tiktok-shop-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tiktok-shop-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tiktok-sound",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tiktok-transcript",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tiktok-url",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tiktok-video",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/transcript",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tripadvisor-place",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tripadvisor-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tripadvisor-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/trustpilot-company",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/trustpilot-company-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/trustpilot-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tumblr-blog",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tumblr-post",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tumblr-posts",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/tumblr-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/upwork-job",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/upwork-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/usage",
+      "destination": "/account"
+    },
+    {
+      "source": "/api-reference/endpoint/usage-history",
+      "destination": "/account"
+    },
+    {
+      "source": "/api-reference/endpoint/walmart-product",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/walmart-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/web-batch",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/web-batch-cancel",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/web-batch-status",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/web-contacts",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/web-crawl",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/web-crawl-cancel",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/web-crawl-start",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/web-crawl-status",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/api-reference/endpoint/web-images",
+      "destination": "/search"
+    },
+    {
+      "source": "/api-reference/endpoint/web-map",
+      "destination": "/map"
+    },
+    {
+      "source": "/api-reference/endpoint/web-news",
+      "destination": "/search"
+    },
+    {
+      "source": "/api-reference/endpoint/web-parse",
+      "destination": "/parse"
+    },
+    {
+      "source": "/api-reference/endpoint/web-scrape",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/api-reference/endpoint/web-search",
+      "destination": "/search"
+    },
+    {
+      "source": "/api-reference/endpoint/webhook-deliveries",
+      "destination": "/webhooks"
+    },
+    {
+      "source": "/api-reference/endpoint/webhook-delivery",
+      "destination": "/webhooks"
+    },
+    {
+      "source": "/api-reference/endpoint/webhook-delivery-attempts",
+      "destination": "/webhooks"
+    },
+    {
+      "source": "/api-reference/endpoint/webhook-delivery-retry",
+      "destination": "/webhooks"
+    },
+    {
+      "source": "/api-reference/endpoint/webhook-secret",
+      "destination": "/webhooks"
+    },
+    {
+      "source": "/api-reference/endpoint/x-post",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/x-profile",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/x-profile-posts",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/x-tweet",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/yelp-business",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/yelp-business-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/yelp-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/youtube-channel",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/youtube-comments",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/youtube-comments-replies",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/youtube-playlist",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/youtube-post",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/youtube-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/youtube-suggest",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/youtube-transcript",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/youtube-video",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/zillow-property",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/endpoint/zillow-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/getChannel",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/api-reference/getLogs",
+      "destination": "/account"
+    },
+    {
+      "source": "/api-reference/getUsage",
+      "destination": "/account"
+    },
+    {
+      "source": "/api-reference/logs",
+      "destination": "/account"
+    },
+    {
+      "source": "/api-reference/usage",
+      "destination": "/account"
+    },
+    {
+      "source": "/authentication",
+      "destination": "/api-reference/introduction"
     },
     {
       "source": "/batches/limits-and-errors",
-      "destination": "/batches/results"
+      "destination": "/crawl"
     },
     {
-      "source": "/parse/formats",
-      "destination": "/parse/overview"
+      "source": "/batches/overview",
+      "destination": "/crawl"
     },
     {
-      "source": "/scrape/markdown",
-      "destination": "/scrape/formats"
+      "source": "/batches/results",
+      "destination": "/crawl"
     },
     {
-      "source": "/scrape/html",
-      "destination": "/scrape/formats"
+      "source": "/batches/submit",
+      "destination": "/crawl"
     },
     {
-      "source": "/scrape/links",
-      "destination": "/scrape/formats"
+      "source": "/billing",
+      "destination": "/pricing"
     },
     {
-      "source": "/scrape/images",
-      "destination": "/scrape/formats"
+      "source": "/browser/execute",
+      "destination": "/browsers"
     },
     {
-      "source": "/scrape/bytes",
-      "destination": "/scrape/formats"
+      "source": "/browser/extensions",
+      "destination": "/browsers"
     },
     {
-      "source": "/scrape/screenshot",
-      "destination": "/scrape/formats"
+      "source": "/browser/files",
+      "destination": "/browsers"
     },
     {
-      "source": "/scrape/network",
-      "destination": "/scrape/formats"
+      "source": "/browser/network-location",
+      "destination": "/browsers"
     },
     {
-      "source": "/scrape/branding",
-      "destination": "/scrape/formats"
+      "source": "/browser/network-policies",
+      "destination": "/browsers"
     },
     {
-      "source": "/scrape/youtube",
-      "destination": "/scrape/formats"
+      "source": "/browser/overview",
+      "destination": "/browsers"
     },
     {
-      "source": "/scrape/highlights",
-      "destination": "/scrape/summary"
+      "source": "/browser/profiles",
+      "destination": "/browsers"
     },
     {
-      "source": "/scrape/question",
-      "destination": "/scrape/summary"
+      "source": "/browser/recordings-and-replay",
+      "destination": "/browsers"
     },
     {
-      "source": "/scrape/product",
-      "destination": "/scrape/json"
+      "source": "/browser/tasks",
+      "destination": "/moving-from-the-old-api"
     },
     {
-      "source": "/scrape/waiting-and-rendering",
-      "destination": "/scrape/rendering-and-location"
+      "source": "/changelog",
+      "destination": "https://stophy.dev/changelog"
     },
     {
-      "source": "/scrape/location-and-headers",
-      "destination": "/scrape/rendering-and-location"
+      "source": "/crawl/async",
+      "destination": "/crawl"
     },
     {
-      "source": "/scrape/timeouts-and-errors",
-      "destination": "/scrape/overview#errors"
+      "source": "/crawl/describe",
+      "destination": "/crawl"
     },
     {
-      "source": "/sdks/typescript",
+      "source": "/crawl/overview",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/crawl/page-content",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/crawl/scope",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/credits",
+      "destination": "/pricing"
+    },
+    {
+      "source": "/developer-guides/llm-sdks/anthropic",
       "destination": "/sdks"
     },
     {
-      "source": "/sdks/python",
+      "source": "/developer-guides/llm-sdks/openai",
       "destination": "/sdks"
     },
     {
-      "source": "/mcp/keyless",
-      "destination": "/install-mcp"
+      "source": "/developer-guides/llm-sdks/vercel-ai-sdk",
+      "destination": "/sdks"
     },
     {
-      "source": "/mcp/oauth",
-      "destination": "/install-mcp"
+      "source": "/errors",
+      "destination": "/api-reference/errors"
+    },
+    {
+      "source": "/extract/overview",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/extract/results",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/extract/schema",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/get-credentials",
+      "destination": "/account"
+    },
+    {
+      "source": "/guides/agents",
+      "destination": "/agent-quickstart"
+    },
+    {
+      "source": "/guides/errors-and-retries",
+      "destination": "/api-reference/errors"
+    },
+    {
+      "source": "/guides/extract-with-a-schema",
+      "destination": "/moving-from-the-old-api"
+    },
+    {
+      "source": "/guides/find-endpoint",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/guides/markdown",
+      "destination": "/api-reference/introduction"
+    },
+    {
+      "source": "/guides/paging",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/guides/parsers",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/integrations/anthropic",
+      "destination": "/sdks"
     },
     {
       "source": "/integrations/claude-code",
@@ -1898,532 +1805,972 @@
       "destination": "/install-mcp"
     },
     {
-      "source": "/integrations/anthropic",
-      "destination": "/integrations/llm-sdks"
+      "source": "/integrations/llm-sdks",
+      "destination": "/sdks"
     },
     {
       "source": "/integrations/openai",
-      "destination": "/integrations/llm-sdks"
+      "destination": "/sdks"
     },
     {
       "source": "/integrations/vercel-ai-sdk",
-      "destination": "/integrations/llm-sdks"
+      "destination": "/sdks"
     },
     {
-      "source": "/browser/network-policies",
-      "destination": "/browser/network-location#network-policies"
+      "source": "/map/filter-and-search",
+      "destination": "/map"
     },
     {
-      "source": "/browser/extensions",
-      "destination": "/browser/profiles#extensions"
+      "source": "/map/overview",
+      "destination": "/map"
     },
     {
-      "source": "/browser/recordings-and-replay",
-      "destination": "/browser/overview#recordings-and-replay"
+      "source": "/mcp-server",
+      "destination": "/install-mcp"
+    },
+    {
+      "source": "/mcp-server/keyless",
+      "destination": "/install-mcp"
+    },
+    {
+      "source": "/mcp-server/oauth",
+      "destination": "/install-mcp"
+    },
+    {
+      "source": "/mcp/keyless",
+      "destination": "/install-mcp"
+    },
+    {
+      "source": "/mcp/oauth",
+      "destination": "/install-mcp"
+    },
+    {
+      "source": "/monitors/checks-and-changes",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/monitors/limits-and-errors",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/monitors/overview",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/monitors/schedules",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/monitors/targets",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/monitors/webhooks",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/parse/formats",
+      "destination": "/parse"
+    },
+    {
+      "source": "/parse/large-files",
+      "destination": "/parse"
+    },
+    {
+      "source": "/parse/overview",
+      "destination": "/parse"
+    },
+    {
+      "source": "/production/agent-feedback",
+      "destination": "/account"
+    },
+    {
+      "source": "/production/checklist",
+      "destination": "/limits"
+    },
+    {
+      "source": "/production/rate-limits",
+      "destination": "/limits"
+    },
+    {
+      "source": "/production/responsible-use",
+      "destination": "/limits"
     },
     {
       "source": "/production/status",
-      "destination": "/production/checklist"
+      "destination": "/limits"
+    },
+    {
+      "source": "/production/timeouts",
+      "destination": "/limits"
+    },
+    {
+      "source": "/production/troubleshooting",
+      "destination": "/api-reference/errors"
     },
     {
       "source": "/production/usage-and-logs",
-      "destination": "/account/usage"
+      "destination": "/account"
     },
     {
-      "source": "/account/api-keys",
-      "destination": "/get-credentials"
+      "source": "/production/zero-data-retention",
+      "destination": "/scrape"
     },
     {
-      "source": "/changelog",
-      "destination": "https://stophy.dev/changelog"
+      "source": "/quickstarts/claude-code",
+      "destination": "/install-mcp"
     },
     {
-      "source": "/api-reference/endpoint/list-endpoints",
-      "destination": "/api-reference/introduction"
+      "source": "/quickstarts/claude-desktop",
+      "destination": "/install-mcp"
     },
     {
-      "source": "/api-reference/endpoint/list-parsers",
-      "destination": "/scrape/prebuilt-parsers"
+      "source": "/quickstarts/codex",
+      "destination": "/install-mcp"
     },
     {
-      "source": "/api-reference/endpoint/site-status",
-      "destination": "/production/checklist"
+      "source": "/quickstarts/curl",
+      "destination": "/quickstart"
     },
     {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/google-maps",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#google-maps"
+      "source": "/quickstarts/cursor",
+      "destination": "/install-mcp"
     },
     {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/google-maps-place",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#google-maps-place"
+      "source": "/quickstarts/nodejs",
+      "destination": "/quickstart"
     },
     {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/google-maps-reviews",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#google-maps-reviews"
+      "source": "/quickstarts/python",
+      "destination": "/quickstart"
     },
     {
-      "source": "/scrape/prebuilt-parsers/web/google-trends",
-      "destination": "/scrape/prebuilt-parsers/web#google-trends"
+      "source": "/rate-limits",
+      "destination": "/limits"
     },
     {
-      "source": "/scrape/prebuilt-parsers/web/google-patents",
-      "destination": "/scrape/prebuilt-parsers/web#google-patents"
+      "source": "/recipes/live-web-context-for-agents",
+      "destination": "/search"
+    },
+    {
+      "source": "/recipes/rag-from-websites",
+      "destination": "/crawl"
+    },
+    {
+      "source": "/recipes/research-papers",
+      "destination": "/search"
+    },
+    {
+      "source": "/recipes/structured-datasets",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/recipes/website-change-digest",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/resources",
+      "destination": "/introduction"
+    },
+    {
+      "source": "/scrape/branding",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/browser-actions",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/bytes",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/change-tracking",
+      "destination": "/monitors"
+    },
+    {
+      "source": "/scrape/content-filtering",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/formats",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/freshness-and-caching",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/highlights",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/html",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/images",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/interact",
+      "destination": "/browsers"
+    },
+    {
+      "source": "/scrape/json",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/links",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/location-and-headers",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/markdown",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/network",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/overview",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/page-metadata",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/pdfs-and-documents",
+      "destination": "/parse"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/ads",
+      "destination": "/site-tools"
     },
     {
       "source": "/scrape/prebuilt-parsers/ads/google-ads",
-      "destination": "/scrape/prebuilt-parsers/ads#google-ads"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/google-flights",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#google-flights"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/google-hotels",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#google-hotels"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/apps/google-play-app",
-      "destination": "/scrape/prebuilt-parsers/apps#google-play-app"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/apps/google-play-search",
-      "destination": "/scrape/prebuilt-parsers/apps#google-play-search"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/apps/google-play-reviews",
-      "destination": "/scrape/prebuilt-parsers/apps#google-play-reviews"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/jobs/upwork-search",
-      "destination": "/scrape/prebuilt-parsers/jobs#upwork-search"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/jobs/upwork-job",
-      "destination": "/scrape/prebuilt-parsers/jobs#upwork-job"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/shopping/craigslist-search",
-      "destination": "/scrape/prebuilt-parsers/shopping#craigslist-search"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/shopping/craigslist-listing",
-      "destination": "/scrape/prebuilt-parsers/shopping#craigslist-listing"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/jobs/careers-jobs",
-      "destination": "/scrape/prebuilt-parsers/jobs#careers-jobs"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/jobs/careers-job",
-      "destination": "/scrape/prebuilt-parsers/jobs#careers-job"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/jobs/indeed-search",
-      "destination": "/scrape/prebuilt-parsers/jobs#indeed-search"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/jobs/indeed-job",
-      "destination": "/scrape/prebuilt-parsers/jobs#indeed-job"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/real-estate/realtor-search",
-      "destination": "/scrape/prebuilt-parsers/real-estate#realtor-search"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/real-estate/realtor-property",
-      "destination": "/scrape/prebuilt-parsers/real-estate#realtor-property"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/real-estate/zillow-search",
-      "destination": "/scrape/prebuilt-parsers/real-estate#zillow-search"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/real-estate/zillow-property",
-      "destination": "/scrape/prebuilt-parsers/real-estate#zillow-property"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/expedia-hotels",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#expedia-hotels"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/booking-search",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#booking-search"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/booking-hotel",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#booking-hotel"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/booking-reviews",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#booking-reviews"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/airbnb-search",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#airbnb-search"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/airbnb-listing",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#airbnb-listing"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/airbnb-reviews",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#airbnb-reviews"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/youtube-search",
-      "destination": "/scrape/prebuilt-parsers/video#youtube-search"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/youtube-video",
-      "destination": "/scrape/prebuilt-parsers/video#youtube-video"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/youtube-transcript",
-      "destination": "/scrape/prebuilt-parsers/video#youtube-transcript"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/youtube-comments",
-      "destination": "/scrape/prebuilt-parsers/video#youtube-comments"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/youtube-channel",
-      "destination": "/scrape/prebuilt-parsers/video#youtube-channel"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/youtube-post",
-      "destination": "/scrape/prebuilt-parsers/video#youtube-post"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/youtube-playlist",
-      "destination": "/scrape/prebuilt-parsers/video#youtube-playlist"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/reddit-search",
-      "destination": "/scrape/prebuilt-parsers/social#reddit-search"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/reddit-post",
-      "destination": "/scrape/prebuilt-parsers/social#reddit-post"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/reddit-subreddit",
-      "destination": "/scrape/prebuilt-parsers/social#reddit-subreddit"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/reddit-user",
-      "destination": "/scrape/prebuilt-parsers/social#reddit-user"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/reddit-subreddits",
-      "destination": "/scrape/prebuilt-parsers/social#reddit-subreddits"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/instagram-post",
-      "destination": "/scrape/prebuilt-parsers/social#instagram-post"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/instagram-profile",
-      "destination": "/scrape/prebuilt-parsers/social#instagram-profile"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/instagram-comments",
-      "destination": "/scrape/prebuilt-parsers/social#instagram-comments"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/instagram-transcript",
-      "destination": "/scrape/prebuilt-parsers/video#instagram-transcript"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/instagram-feed",
-      "destination": "/scrape/prebuilt-parsers/social#instagram-feed"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/x-profile",
-      "destination": "/scrape/prebuilt-parsers/social#x-profile"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/x-community",
-      "destination": "/scrape/prebuilt-parsers/social#x-community"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/x-post",
-      "destination": "/scrape/prebuilt-parsers/social#x-post"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/threads-profile",
-      "destination": "/scrape/prebuilt-parsers/social#threads-profile"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/threads-post",
-      "destination": "/scrape/prebuilt-parsers/social#threads-post"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/pinterest-search",
-      "destination": "/scrape/prebuilt-parsers/social#pinterest-search"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/pinterest-pin",
-      "destination": "/scrape/prebuilt-parsers/social#pinterest-pin"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/pinterest-board",
-      "destination": "/scrape/prebuilt-parsers/social#pinterest-board"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/pinterest-profile",
-      "destination": "/scrape/prebuilt-parsers/social#pinterest-profile"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/facebook-page",
-      "destination": "/scrape/prebuilt-parsers/social#facebook-page"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/facebook-group",
-      "destination": "/scrape/prebuilt-parsers/social#facebook-group"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/facebook-post",
-      "destination": "/scrape/prebuilt-parsers/social#facebook-post"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/facebook-comments",
-      "destination": "/scrape/prebuilt-parsers/social#facebook-comments"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/shopping/facebook-marketplace",
-      "destination": "/scrape/prebuilt-parsers/shopping#facebook-marketplace"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/tiktok-video",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-video"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/tiktok-comments",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-comments"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/tiktok-transcript",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-transcript"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/tiktok-profile",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-profile"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/tiktok-hashtag",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-hashtag"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/tiktok-sound",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-sound"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/tiktok-search",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-search"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/ads/tiktok-ads",
-      "destination": "/scrape/prebuilt-parsers/ads#tiktok-ads"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/shopping/tiktok-shop",
-      "destination": "/scrape/prebuilt-parsers/shopping#tiktok-shop"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/tiktok-followers",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-followers"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/tiktok-following",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-following"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/tiktok-trending",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-trending"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/video/tiktok-live",
-      "destination": "/scrape/prebuilt-parsers/video#tiktok-live"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/jobs/linkedin-jobs",
-      "destination": "/scrape/prebuilt-parsers/jobs#linkedin-jobs"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/jobs/linkedin-job",
-      "destination": "/scrape/prebuilt-parsers/jobs#linkedin-job"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/linkedin-company",
-      "destination": "/scrape/prebuilt-parsers/social#linkedin-company"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/linkedin-profile",
-      "destination": "/scrape/prebuilt-parsers/social#linkedin-profile"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/social/linkedin-posts",
-      "destination": "/scrape/prebuilt-parsers/social#linkedin-posts"
+      "destination": "/site-tools"
     },
     {
       "source": "/scrape/prebuilt-parsers/ads/linkedin-ads",
-      "destination": "/scrape/prebuilt-parsers/ads#linkedin-ads"
+      "destination": "/site-tools"
     },
     {
       "source": "/scrape/prebuilt-parsers/ads/meta-ads",
-      "destination": "/scrape/prebuilt-parsers/ads#meta-ads"
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/shopping/amazon-product",
-      "destination": "/scrape/prebuilt-parsers/shopping#amazon-product"
+      "source": "/scrape/prebuilt-parsers/ads/tiktok-ads",
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/shopping/amazon-reviews",
-      "destination": "/scrape/prebuilt-parsers/shopping#amazon-reviews"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/shopping/amazon-search",
-      "destination": "/scrape/prebuilt-parsers/shopping#amazon-search"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/shopping/amazon-bestsellers",
-      "destination": "/scrape/prebuilt-parsers/shopping#amazon-bestsellers"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/shopping/ebay-search",
-      "destination": "/scrape/prebuilt-parsers/shopping#ebay-search"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/shopping/ebay-item",
-      "destination": "/scrape/prebuilt-parsers/shopping#ebay-item"
+      "source": "/scrape/prebuilt-parsers/apps",
+      "destination": "/site-tools"
     },
     {
       "source": "/scrape/prebuilt-parsers/apps/appstore-app",
-      "destination": "/scrape/prebuilt-parsers/apps#appstore-app"
+      "destination": "/site-tools"
     },
     {
       "source": "/scrape/prebuilt-parsers/apps/appstore-reviews",
-      "destination": "/scrape/prebuilt-parsers/apps#appstore-reviews"
+      "destination": "/site-tools"
     },
     {
       "source": "/scrape/prebuilt-parsers/apps/appstore-search",
-      "destination": "/scrape/prebuilt-parsers/apps#appstore-search"
+      "destination": "/site-tools"
     },
     {
       "source": "/scrape/prebuilt-parsers/apps/appstore-top",
-      "destination": "/scrape/prebuilt-parsers/apps#appstore-top"
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/shopping/trustpilot-company",
-      "destination": "/scrape/prebuilt-parsers/shopping#trustpilot-company"
+      "source": "/scrape/prebuilt-parsers/apps/google-play-app",
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/shopping/trustpilot-reviews",
-      "destination": "/scrape/prebuilt-parsers/shopping#trustpilot-reviews"
+      "source": "/scrape/prebuilt-parsers/apps/google-play-reviews",
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/shopping/trustpilot-search",
-      "destination": "/scrape/prebuilt-parsers/shopping#trustpilot-search"
+      "source": "/scrape/prebuilt-parsers/apps/google-play-search",
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/yelp-business",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#yelp-business"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/yelp-reviews",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#yelp-reviews"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/yelp-search",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#yelp-search"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/tripadvisor-search",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#tripadvisor-search"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/tripadvisor-place",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#tripadvisor-place"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/tripadvisor-reviews",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#tripadvisor-reviews"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/jobs/glassdoor-company",
-      "destination": "/scrape/prebuilt-parsers/jobs#glassdoor-company"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/jobs/glassdoor-reviews",
-      "destination": "/scrape/prebuilt-parsers/jobs#glassdoor-reviews"
-    },
-    {
-      "source": "/scrape/prebuilt-parsers/jobs/glassdoor-salaries",
-      "destination": "/scrape/prebuilt-parsers/jobs#glassdoor-salaries"
+      "source": "/scrape/prebuilt-parsers/business",
+      "destination": "/site-tools"
     },
     {
       "source": "/scrape/prebuilt-parsers/business/crunchbase-company",
-      "destination": "/scrape/prebuilt-parsers/business#crunchbase-company"
+      "destination": "/site-tools"
     },
     {
       "source": "/scrape/prebuilt-parsers/business/g2-reviews",
-      "destination": "/scrape/prebuilt-parsers/business#g2-reviews"
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/luma-events",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#luma-events"
+      "source": "/scrape/prebuilt-parsers/jobs",
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/luma-event",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#luma-event"
+      "source": "/scrape/prebuilt-parsers/jobs/careers-job",
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/web/emails",
-      "destination": "/scrape/prebuilt-parsers/web#emails"
+      "source": "/scrape/prebuilt-parsers/jobs/careers-jobs",
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/web/phone-numbers",
-      "destination": "/scrape/prebuilt-parsers/web#phone-numbers"
+      "source": "/scrape/prebuilt-parsers/jobs/glassdoor-company",
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/social/bsky-profile",
-      "destination": "/scrape/prebuilt-parsers/social#bsky-profile"
+      "source": "/scrape/prebuilt-parsers/jobs/glassdoor-reviews",
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/social/bsky-post",
-      "destination": "/scrape/prebuilt-parsers/social#bsky-post"
+      "source": "/scrape/prebuilt-parsers/jobs/glassdoor-salaries",
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/social/link-in-bio",
-      "destination": "/scrape/prebuilt-parsers/social#link-in-bio"
+      "source": "/scrape/prebuilt-parsers/jobs/indeed-job",
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/video/twitch-profile",
-      "destination": "/scrape/prebuilt-parsers/video#twitch-profile"
+      "source": "/scrape/prebuilt-parsers/jobs/indeed-search",
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/video/twitch-clips",
-      "destination": "/scrape/prebuilt-parsers/video#twitch-clips"
+      "source": "/scrape/prebuilt-parsers/jobs/linkedin-job",
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/faa-airport-status",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#faa-airport-status"
+      "source": "/scrape/prebuilt-parsers/jobs/linkedin-jobs",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/jobs/upwork-job",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/jobs/upwork-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/airbnb-listing",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/airbnb-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/airbnb-search",
+      "destination": "/site-tools"
     },
     {
       "source": "/scrape/prebuilt-parsers/places-and-travel/airport-security-waits",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#airport-security-waits"
+      "destination": "/site-tools"
     },
     {
-      "source": "/scrape/prebuilt-parsers/places-and-travel/flightstats-flight",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#flightstats-flight"
+      "source": "/scrape/prebuilt-parsers/places-and-travel/booking-hotel",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/booking-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/booking-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/expedia-hotels",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/faa-airport-status",
+      "destination": "/site-tools"
     },
     {
       "source": "/scrape/prebuilt-parsers/places-and-travel/flightstats-airport",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#flightstats-airport"
+      "destination": "/site-tools"
     },
     {
       "source": "/scrape/prebuilt-parsers/places-and-travel/flightstats-airport-delays",
-      "destination": "/scrape/prebuilt-parsers/places-and-travel#flightstats-airport-delays"
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/flightstats-flight",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/google-flights",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/google-hotels",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/google-maps",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/google-maps-place",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/google-maps-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/luma-event",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/luma-events",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/tripadvisor-place",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/tripadvisor-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/tripadvisor-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/yelp-business",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/yelp-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/places-and-travel/yelp-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/real-estate",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/real-estate/realtor-property",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/real-estate/realtor-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/real-estate/zillow-property",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/real-estate/zillow-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/shopping",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/shopping/amazon-bestsellers",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/shopping/amazon-product",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/shopping/amazon-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/shopping/amazon-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/shopping/craigslist-listing",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/shopping/craigslist-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/shopping/ebay-item",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/shopping/ebay-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/shopping/facebook-marketplace",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/shopping/tiktok-shop",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/shopping/trustpilot-company",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/shopping/trustpilot-reviews",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/shopping/trustpilot-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/bsky-post",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/bsky-profile",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/facebook-comments",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/facebook-group",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/facebook-page",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/facebook-post",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/instagram-comments",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/instagram-feed",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/instagram-post",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/instagram-profile",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/link-in-bio",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/linkedin-company",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/linkedin-posts",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/linkedin-profile",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/pinterest-board",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/pinterest-pin",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/pinterest-profile",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/pinterest-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/reddit-post",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/reddit-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/reddit-subreddit",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/reddit-subreddits",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/reddit-user",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/threads-post",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/threads-profile",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/x-community",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/x-post",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/social/x-profile",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/instagram-transcript",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/tiktok-comments",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/tiktok-followers",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/tiktok-following",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/tiktok-hashtag",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/tiktok-live",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/tiktok-profile",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/tiktok-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/tiktok-sound",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/tiktok-transcript",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/tiktok-trending",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/tiktok-video",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/twitch-clips",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/twitch-profile",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/youtube-channel",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/youtube-comments",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/youtube-playlist",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/youtube-post",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/youtube-search",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/youtube-transcript",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/video/youtube-video",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/web",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/web/emails",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/web/google-patents",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/web/google-trends",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/prebuilt-parsers/web/phone-numbers",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/scrape/product",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/question",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/rendering-and-location",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/safety",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/screenshot",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/summary",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/timeouts-and-errors",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/waiting-and-rendering",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/scrape/youtube",
+      "destination": "/scrape"
+    },
+    {
+      "source": "/sdk-python",
+      "destination": "/sdks"
+    },
+    {
+      "source": "/sdk-typescript",
+      "destination": "/sdks"
+    },
+    {
+      "source": "/sdks/cli",
+      "destination": "/install-cli"
+    },
+    {
+      "source": "/sdks/node",
+      "destination": "/sdks"
+    },
+    {
+      "source": "/sdks/overview",
+      "destination": "/sdks"
+    },
+    {
+      "source": "/sdks/python",
+      "destination": "/sdks"
+    },
+    {
+      "source": "/sdks/typescript",
+      "destination": "/sdks"
+    },
+    {
+      "source": "/search/developer",
+      "destination": "/search"
+    },
+    {
+      "source": "/search/filters",
+      "destination": "/search"
+    },
+    {
+      "source": "/search/options",
+      "destination": "/search"
+    },
+    {
+      "source": "/search/overview",
+      "destination": "/search"
+    },
+    {
+      "source": "/search/page-content",
+      "destination": "/search"
+    },
+    {
+      "source": "/search/papers",
+      "destination": "/search"
+    },
+    {
+      "source": "/search/sources",
+      "destination": "/search"
+    },
+    {
+      "source": "/sources/ad-libraries",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/ads",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/apps",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/bluesky",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/email",
+      "destination": "/api-reference/introduction"
+    },
+    {
+      "source": "/sources/finance-and-crypto",
+      "destination": "/api-reference/introduction"
+    },
+    {
+      "source": "/sources/instagram",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/jobs",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/keywords",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/local-and-leads",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/mastodon",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/more-ads",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/more-social",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/places-and-travel",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/real-estate",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/reddit",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/shopping",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/site-and-domain",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/social",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/telegram",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/threads",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/tiktok",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/travel",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/video",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/web",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/sources/youtube",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/v1/channel",
+      "destination": "/site-tools"
+    },
+    {
+      "source": "/v1/kids",
+      "destination": "/introduction"
     }
   ],
   "integrations": {

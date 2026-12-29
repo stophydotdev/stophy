@@ -1,0 +1,102 @@
+---
+title: "Account"
+description: "Create and limit API keys, read your balance and spending, look up one charge and send feedback on a result."
+icon: "key"
+---
+
+Your balance and data belong to your organization, and everyone in it shares them. A new account starts with $2 of free balance, once for each verified email.
+
+## API keys
+
+Create a key on the [API keys page](https://stophy.dev/dashboard/api-keys). Stophy shows it once. Send it with every call:
+
+```text
+Authorization: Bearer YOUR_API_KEY
+```
+
+When you create a key, you can limit it:
+
+| Setting | What it does |
+| --- | --- |
+| Endpoints | The key can call only these. |
+| Spend cap | The key stops when it has spent this much. |
+| Expiry | The key stops working on this date. |
+| Permissions | Whether it can read usage, the team and other keys. |
+| Service key | Keeps working when its creator leaves the organization. Other keys stop. Only an admin or owner can create one. |
+
+If a key leaks, delete it on the same page, and it stops at once. To replace a key without a break, give it a new secret there. The old one keeps working for 24 hours, or up to 7 days if you choose. A key can't create or change keys.
+
+A coding agent can ask you for a key instead. It shows you a link and a code, and you approve. See the [agent quickstart](/agent-quickstart).
+
+Keep keys on a server, in a secret store or an environment variable. Never put one in a web page or an app you ship.
+
+## Balance and usage
+
+```bash
+curl "https://api.stophy.dev/v1/usage?by=endpoint" \
+  -H "Authorization: Bearer $STOPHY_API_KEY"
+```
+
+```json Response (usage cut to three rows)
+{
+  "balance_usd": 9.41437,
+  "from": "2026-11-30",
+  "to": "2026-12-29",
+  "usage": [
+    { "endpoint": "/v1/map", "requests": 18, "cost_usd": 0.018 },
+    { "endpoint": "/v1/scrape", "requests": 186, "cost_usd": 0.251 },
+    { "endpoint": "/v1/search", "requests": 46, "cost_usd": 0.055 }
+  ]
+}
+```
+
+| Parameter | Default | What it does |
+| --- | --- | --- |
+| `from`, `to` | the last 30 days | Dates like `2026-12-01`. At most 366 days apart. |
+| `by` | `day` | Groups by `day`, `key`, `endpoint` or `endpoint_day`. |
+
+A key needs the `usage:read` permission for this. The SDKs have `stophy.usage()`, and the CLI has `stophy usage`.
+
+## Look up one charge
+
+Send the `request_id` of a call, or the id of a crawl, batch or browser:
+
+```bash
+curl https://api.stophy.dev/v1/usage/req_FSZ4zvtvX_AoXL__ \
+  -H "Authorization: Bearer $STOPHY_API_KEY"
+```
+
+```json Response
+{
+  "billing_id": "req_FSZ4zvtvX_AoXL__",
+  "state": "settled",
+  "charged_micros": 1000,
+  "cost_usd": 0.001,
+  "finished_at": "2026-12-29T04:10:24Z"
+}
+```
+
+| `state` | What it means |
+| --- | --- |
+| `open` | The charge isn't final. Check again before you repeat the call. |
+| `settled` | The charge is final. |
+| `expired` | The call stopped before its last charge. You paid only what `cost_usd` shows. |
+
+`charged_micros` is the same amount in millionths of a dollar.
+
+## Recent calls
+
+`GET /v1/activity` lists your calls from the last 24 hours, 50 at a time, with each one's `id`, `endpoint`, `target` and `created_at`. Filter with `?endpoint=scrape`. An uploaded file has no `target`. Calls in [private mode](/scrape#private-mode) aren't listed.
+
+## Tell us about a result
+
+If a result is wrong, send its `request_id`:
+
+```bash
+curl https://api.stophy.dev/v1/feedback \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"request_id": "req_9xC1Fmt0bIsiY41j", "rating": "bad", "note": "The table is missing."}'
+```
+
+`rating` is `good`, `partial` or `bad`. You can add `issues`, a list of up to 10 short labels, and a `note` of up to 2,000 characters. Feedback is free.

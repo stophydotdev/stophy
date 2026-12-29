@@ -1,0 +1,217 @@
+---
+title: "Scrape"
+description: "Read one web page as Markdown, HTML, JSON fields, an answer or a screenshot. Click, type and wait first when the page needs it."
+icon: "file-lines"
+---
+
+Scrape reads one web page and returns its content.
+
+<CodeGroup>
+```bash curl
+curl https://api.stophy.dev/v1/scrape \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://www.iana.org/help/example-domains"}'
+```
+```typescript TypeScript
+import { Stophy } from "stophy";
+
+const stophy = new Stophy();
+const page = await stophy.scrape("https://www.iana.org/help/example-domains");
+console.log(page.markdown);
+```
+```python Python
+from stophy import Stophy
+
+stophy = Stophy()
+page = stophy.scrape("https://www.iana.org/help/example-domains")
+print(page["markdown"])
+```
+```bash CLI
+stophy scrape https://www.iana.org/help/example-domains
+```
+</CodeGroup>
+
+```json Response (markdown cut at …)
+{
+  "success": true,
+  "data": {
+    "markdown": "# Example Domains\n\nA number of domains such as `example.com` and `example.org` are maintained for documentation purposes. …",
+    "metadata": {
+      "title": "Example Domains",
+      "favicon": "https://www.iana.org/static/img/bookmark_icon.e14a2530b3e9.ico",
+      "url": "https://www.iana.org/help/example-domains",
+      "source_url": "https://www.iana.org/help/example-domains",
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "proxy_used": "standard"
+    }
+  },
+  "cost_usd": 0.001,
+  "request_id": "req_9xC1Fmt0bIsiY41j"
+}
+```
+
+The text is in `data.markdown`. Menus, headers, footers and ads are left out unless you send `"only_main_content": false`.
+
+## Choose formats
+
+Send one or more `formats`. The default is `["markdown"]`.
+
+| Format | Where the result is | What you get |
+| --- | --- | --- |
+| `"markdown"` | `markdown` | The page's text |
+| `"html"` | `html` | Cleaned HTML |
+| `"raw_html"` | `raw_html` | The HTML as the site sent it |
+| `"links"` | `links.internal`, `links.external` | Each link's `url` and `text` |
+| `"images"` | `images` | The page's images |
+| `"branding"` | `branding` | Colors, fonts and logos |
+| `"screenshot"` | `screenshot` | A PNG as a `data:image/png;base64,` address |
+| `"summary"` | `summary` | A short summary, written by AI |
+| `{"type": "json", "schema": {…}}` | `json` | The fields in your schema, filled in by AI |
+| `{"type": "question", "question": "…"}` | `answer` | An answer from the page, written by AI |
+| `{"type": "highlights", "query": "…"}` | `highlights` | The passages of the page that match your words, without AI |
+
+For the whole page, send `{"type": "screenshot", "full_page": true}`. For another size, add `"viewport": {"width": 800, "height": 600}` to it, with each side from 240 to 1920.
+
+The AI formats are `json`, `question` and `summary`. They add [one price per page](/pricing#pages), even if you ask for all three.
+
+## Get fields as JSON
+
+Send a JSON Schema for an object. If the field names don't say enough, add a `prompt` next to `schema`.
+
+```bash
+curl https://api.stophy.dev/v1/scrape \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+    "formats": [{
+      "type": "json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "title": {"type": "string"},
+          "price": {"type": "number"},
+          "in_stock": {"type": "boolean"}
+        }
+      }
+    }]
+  }'
+```
+
+```json Response (metadata left out)
+{
+  "success": true,
+  "data": {
+    "json": { "in_stock": true, "price": 51.77, "title": "A Light in the Attic" }
+  },
+  "cost_usd": 0.008,
+  "request_id": "req_7fh5Lp1AWKSSxqeQ"
+}
+```
+
+A field the page doesn't have is `null` inside `json`. Every field in your schema is there.
+
+## Ask a question
+
+```json Body
+{
+  "url": "https://www.iana.org/help/example-domains",
+  "formats": [{ "type": "question", "question": "Can I register example.com?" }]
+}
+```
+
+```json data.answer
+"No. The page says example.com and example.org are not available for registration or transfer."
+```
+
+## Click and type first
+
+Send `actions` to use the page before it is read. This body signs in to a practice site, then reads the page behind the login:
+
+```json Body
+{
+  "url": "https://quotes.toscrape.com/login",
+  "only_main_content": false,
+  "actions": [
+    { "type": "write", "selector": "#username", "text": "ada" },
+    { "type": "write", "selector": "#password", "text": "demo" },
+    { "type": "click", "selector": "input[type=submit]" },
+    { "type": "wait", "selector": "a[href=\"/logout\"]" }
+  ]
+}
+```
+
+The answer's `metadata.url` is `https://quotes.toscrape.com/`, the page after the login.
+
+| Action | Fields |
+| --- | --- |
+| `wait` | `milliseconds` or `selector` |
+| `click` | `selector` |
+| `write` | `text`, and `selector` for the field to type in |
+| `press` | `key`, like `Enter` |
+| `scroll` | `direction` (`down` or `up`), `amount` in pixels from 1 to 5,000, 800 by default |
+| `screenshot` | `full_page`. The pictures are in `data.actions.screenshots`. |
+
+A page takes up to 50 actions, and up to 5 of them can be screenshots. For work that depends on what you see after each step, open a [browser](/browsers).
+
+## Choose a proxy
+
+Stophy reads every page through a proxy.
+
+| `proxy` | What it does |
+| --- | --- |
+| `auto` (default) | Starts with the standard proxy and tries others if the site refuses. Costs the standard price. |
+| `standard` | Uses only the standard proxy. |
+| `premium` | Uses a residential proxy from the start. [Costs more](/pricing#pages). |
+
+Set `location.country` to read the page from a country, and `location.languages` for its language: `"location": {"country": "de", "languages": ["de-DE"]}`. The countries are `us`, `gb`, `de`, `fr`, `it`, `es`, `ca`, `au`, `br` and `in`.
+
+## Read a live copy
+
+Stophy may answer with a saved copy up to 4 hours old. `metadata.cached_at` says when it was saved, and is missing when the page was read live. Set `max_age`, in milliseconds, to change how old it can be, up to 30 days. `"max_age": 0` always reads the page live. A saved copy costs the same as a new one.
+
+A page is always read live, and never saved, when you use `headers`, `location.languages`, `actions`, `wait_for`, `mobile`, or the `screenshot` or `branding` format.
+
+## Private mode
+
+`"zero_data_retention": true` keeps nothing about the call: not the address, not the content. The page is read live and never saved. Private mode [adds to the price](/pricing#pages) and can't be used with the AI formats or a `max_age` above 0.
+
+[Search](/search), [Map](/map), [Crawl](/crawl), [Parse](/parse), [site tools](/site-tools), [browsers](/browsers) and [monitors](/monitors) take the same field.
+
+## Options
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `url` | required | The page to read. To run a [site tool](/site-tools), send `tool` instead. |
+| `formats` | `["markdown"]` | What to return. |
+| `only_main_content` | `true` | Leaves out menus, headers, footers and ads. |
+| `include_tags` | | CSS selectors to keep. |
+| `exclude_tags` | | CSS selectors to drop. |
+| `actions` | | Steps to take before reading. |
+| `wait_for` | | Milliseconds, up to 30,000, or a CSS selector to wait for. |
+| `mobile` | `false` | Reads the phone version. |
+| `proxy` | `auto` | `auto`, `standard` or `premium`. |
+| `location` | | `country`, and up to 5 `languages`. |
+| `headers` | | Up to 50 headers to send to the site, 16 KB in all. Not with a screenshot, `branding`, `actions`, `wait_for` or `mobile`. |
+| `max_age` | `14400000` | The oldest saved copy to accept, in milliseconds. |
+| `timeout` | `30000` | Milliseconds to try, from 1,000 to 120,000. |
+| `zero_data_retention` | `false` | Private mode. |
+
+## What metadata holds
+
+`url` is the page's final address and `source_url` is the one you sent. `status_code` is what the site answered. The rest comes from the page and is there only when the page has it: `title`, `description`, `language`, `author`, `published_time`, `modified_time`, `site_name`, `type`, `image`, `favicon`, `keywords` and `canonical_url`.
+
+## Limits and errors
+
+A page can be up to 50 MB. A link to a PDF or another document works too, but [Parse](/parse) can also choose pages, read scans and take a file. A page that answers 404 with text is a result, and you pay for it. Check `metadata.status_code`.
+
+| Code | Cause | What to do |
+| --- | --- | --- |
+| `blocked` | The site refused every try. | Look for a [site tool](/site-tools), or open a [browser](/browsers) with `"proxy": "residential"`. |
+| `site_not_found` | The domain doesn't exist. | Check the spelling. |
+| `unsupported_content` | Stophy found no text to read, for example in a scanned document. | Send documents to [Parse](/parse). |
+| `timeout` | The page took longer than `timeout`. | Raise `timeout`. |
+
+These cost nothing. [Errors](/api-reference/errors) lists every code. To read many pages, use [Crawl or a batch](/crawl).

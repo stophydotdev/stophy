@@ -1,42 +1,31 @@
 # Stophy docs
 
-Mintlify site for docs.stophy.dev. Pages are MDX with YAML frontmatter. Configuration lives in `docs.json`. Merging to `main` publishes.
-
-Goal: short, exact, cheap to read. Same facts, fewer words. `bun scripts/tokens.ts` prints tokens per section; `--pages` prints one row per page. A change that grows a section needs a reason.
+The Mintlify site for docs.stophy.dev. Pages are MDX files, and `docs.json` holds the navigation and the redirects. Merging to `main` publishes.
 
 ## Layout
 
-Three tabs, in `docs.json`:
+- Each feature has one page at the top level, like `scrape.mdx`. Add a section before you add a page.
+- `api-reference/openapi.json` is the only source of the endpoint pages. It is written by hand. A field that changes in the API changes there and on the feature's page.
+- `api-reference/introduction.mdx` and `api-reference/errors.mdx` are written by hand.
 
-- Documentation: Get started, Endpoints (`search`, `scrape`, `map`, `crawl`, `batches`, `extract`, `agent`, `parse`), Browser, Monitor (`monitors`, `webhooks`), Plans and billing, Production. An endpoint's overview is its group's root page. Merge a page into its overview before adding a new one.
-- API Reference: `api-reference/{introduction,errors}` (hand-written) and `api-reference/endpoint/*` (generated), one page per operation in the live OpenAPI document.
-- Guides: `recipes/*`, one goal per page with numbered steps and code, and `integrations/*`.
-
-One home per fact. Link, never restate:
+Each fact has one home. Link to it from other pages.
 
 | Fact | Home |
 | --- | --- |
-| Signup and API keys | `get-credentials` |
-| Prices | `account/pricing` |
-| Rate limits, concurrency, daily caps | `production/rate-limits` |
-| Error codes and fixes | `api-reference/errors` |
-| Retries | `production/troubleshooting` |
-| Timeouts | `production/timeouts` |
-| Webhook payloads | `webhooks` |
-| Zero data retention | `production/zero-data-retention` |
+| Prices | `pricing.mdx` |
+| Rate limits, times and sizes | `limits.mdx` |
+| Error codes | `api-reference/errors.mdx` |
+| API keys, usage and receipts | `account.mdx` |
+| Private mode | `scrape.mdx` |
+| Webhook bodies and signatures | `webhooks.mdx` |
+| Old names and removed features | `moving-from-the-old-api.mdx` |
 
-A dollar price appears only on the pricing page. The generated pages and descriptions carry none.
+## Rules
 
-## Generated files
-
-`bun scripts/sync-openapi.ts` refreshes `api-reference/openapi.json` from the live API. `bun scripts/record-responses.ts` (needs `STOPHY_API_KEY`) calls examples live and saves the request and the trimmed response in `scripts/responses/`; it opens sessions and creates monitors, so run only the operations you need and clean up. `bun scripts/gen-reference.ts` writes `api-reference/endpoint/*.mdx` and the API Reference navigation. `bun scripts/gen-parsers.ts` writes `scrape/prebuilt-parsers.mdx`, one page per parser category under `scrape/prebuilt-parsers/`, and their navigation and redirects, from the parser catalog in `/openapi.json`. Every operation belongs to one group and every parser to one category in `scripts/reference.config.json`; the scripts fail on one that is missing. Never hand-edit those files; edit the config or the script and regenerate.
-
-A removed page gets a redirect in `docs.json`, so no old link 404s.
+- A page you remove or rename gets a redirect in `docs.json`, straight to a live page. Never point one redirect at another.
+- Never use a redirect's `source` as a new page's address. Browsers remember the old redirect.
+- `/mcp` belongs to Mintlify, so no page can use it.
 
 ## Checks
 
-`mint validate` and `mint broken-links` must pass. Load changed pages in `mint dev`.
-
-## Writing
-
-Follow `STYLE.md`: page anatomy, voice, examples and the truth rules.
+`npx mint@latest validate` and `npx mint@latest broken-links` must pass. From the repo root, `bun scripts/check-text.ts` must pass too. Run every example you change, and follow `STYLE.md`.

@@ -1,0 +1,142 @@
+---
+title: "Monitors"
+description: "Watch a page, a search or a site tool and get a webhook when it changes, when a value crosses a limit, or when a list has new items."
+icon: "bell"
+---
+
+A monitor runs one scrape, search or site tool on a schedule and sends you a webhook when the answer changes.
+
+First you need a [signing secret](/webhooks#get-the-signing-secret), made by an owner or admin, and a [public address](/webhooks#check-the-signature) that takes webhooks. Put yours in place of `your-app.example`.
+
+This monitor checks a price now and then every day, and calls you when it drops below 40. A check that works costs $0.008.
+
+<CodeGroup>
+```bash curl
+curl https://api.stophy.dev/v1/monitor \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Book price",
+    "run": {
+      "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "formats": [{
+        "type": "json",
+        "schema": {"type": "object", "properties": {"price": {"type": "number"}}}
+      }]
+    },
+    "every": "1d",
+    "alert": {"field": "price", "below": 40},
+    "webhook": {"url": "https://your-app.example/hooks/stophy"}
+  }'
+```
+```typescript TypeScript
+import { Stophy } from "stophy";
+
+const stophy = new Stophy();
+const monitor = await stophy.createMonitor({
+  name: "Book price",
+  run: {
+    url: "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+    formats: [
+      { type: "json", schema: { type: "object", properties: { price: { type: "number" } } } },
+    ],
+  },
+  every: "1d",
+  alert: { field: "price", below: 40 },
+  webhook: { url: "https://your-app.example/hooks/stophy" },
+});
+```
+```python Python
+from stophy import Stophy
+
+stophy = Stophy()
+monitor = stophy.create_monitor(
+    name="Book price",
+    run={
+        "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+        "formats": [
+            {
+                "type": "json",
+                "schema": {"type": "object", "properties": {"price": {"type": "number"}}},
+            }
+        ],
+    },
+    every="1d",
+    alert={"field": "price", "below": 40},
+    webhook={"url": "https://your-app.example/hooks/stophy"},
+)
+```
+```bash CLI
+stophy monitor add --name "Book price" --every 1d --field price --below 40 \
+  --webhook https://your-app.example/hooks/stophy \
+  --run '{"url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html", "formats": [{"type": "json", "schema": {"type": "object", "properties": {"price": {"type": "number"}}}}]}'
+```
+</CodeGroup>
+
+Stophy runs the call once right away, to have something to compare with. That first check sends no webhook. If it fails, no monitor is made and you pay nothing. If it works, you get the monitor:
+
+| Field | What it holds |
+| --- | --- |
+| `id` | The monitor's id. It starts with `mon_`. |
+| `status` | `active`, `paused` or `stopped` |
+| `monthly_cost_usd` | What the checks will cost in 30 days |
+| `last_check` | `status` (`first`, `same`, `alerted` or `failed`), `checked_at`, and `error` if it failed |
+| `next_check_at` | When it runs next |
+| `webhook_error` | Why the last webhook didn't arrive |
+
+It also has the `name`, `run`, `every`, `alert` and `webhook` you sent. A field with no value is left out.
+
+## Choose what to watch
+
+Put the body of one call in `run`. A monitor always reads live, so leave out `max_age`.
+
+| `run` has | What counts as a change |
+| --- | --- |
+| `url` | A line of the page's text changed. |
+| `url` with the `json` format | A field changed. |
+| `tool` | A field changed, or the list has a new item. |
+| `query` | The results have a new page. |
+
+## Choose when to alert
+
+Without `alert`, every change sends a webhook.
+
+| `alert` | Sends a webhook when |
+| --- | --- |
+| `{"field": "price"}` | This field changes. Use dots to go deeper, like `price.amount`. |
+| `{"field": "price", "below": 40}` | The number goes below 40. |
+| `{"field": "price", "above": 60}` | The number goes above 60. |
+| `{"new": true}` | A site tool or search returns an item it hasn't returned before. |
+
+`field` needs the `json` format or a site tool. One change sends one alert: a price that stays below 40 doesn't alert again.
+
+[Webhooks](/webhooks#monitor-events) shows what you receive.
+
+## Change, pause or delete
+
+| Request | What it does |
+| --- | --- |
+| `GET /v1/monitor` | Lists your monitors, 20 a page. For the next page, send `next_cursor` back as `?cursor=`. |
+| `GET /v1/monitor/{id}` | Shows one. |
+| `PATCH /v1/monitor/{id}` | Changes `name`, `every`, `alert` or `webhook`. `{"paused": true}` pauses it, `{"paused": false}` starts it again. |
+| `DELETE /v1/monitor/{id}` | Deletes it. |
+
+You can't change `run`. Make a new monitor instead.
+
+## Options
+
+| Field | What it does |
+| --- | --- |
+| `run` | Required. The body of a [scrape](/scrape), [site tool](/site-tools) or [search](/search). For [private mode](/scrape#private-mode), put `zero_data_retention` here, inside `run`. |
+| `every` | Required. `15m`, `1h`, `6h`, `1d` or `7d`. |
+| `webhook` | Required. `url`, and if you want them `headers` and `metadata`. |
+| `alert` | When to alert. |
+| `name` | Up to 100 characters. |
+
+## Limits and errors
+
+- You can have 1,000 monitors.
+- Each check costs the same as the call in `run`. A failed check is free.
+- A failed check is not a change. After 10 failures in a row the monitor stops and sends `monitor.stopped`. It stops at once if your balance is empty or the key no longer works.
+
+[Errors](/api-reference/errors) lists the codes.

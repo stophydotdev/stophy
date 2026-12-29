@@ -1,118 +1,67 @@
 ---
 title: "Stophy API documentation"
 sidebarTitle: "Introduction"
-description: "Stophy is one API to search the web, read any page as Markdown or JSON, crawl a site, pull fields from pages and drive a cloud browser."
+description: "Search the web, read pages and documents, get data from known sites, drive a browser and watch for changes with one API."
 icon: "house"
 ---
 
-Search, read, and act on the web. Send a URL or a query to one API and get Markdown, JSON or a finished task back. A failed call costs nothing.
+Stophy gives your code and your agents the live web through one API. You send a query, a link or a file, and get back Markdown or JSON.
 
-## Make your first request
+Set your key as in the [quickstart](/quickstart), then read a page:
 
-[Get an API key](/get-credentials) and set it as `STOPHY_API_KEY`. This call reads `example.com` as Markdown. The TypeScript and Python tabs use the [SDKs](/sdks).
-
-<CodeGroup>
-```bash cURL
-curl -X POST https://api.stophy.dev/v1/scrape \
+```bash
+curl https://api.stophy.dev/v1/scrape \
   -H "Authorization: Bearer $STOPHY_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{ "url": "https://example.com", "formats": ["markdown"] }'
+  -d '{"url": "https://www.iana.org/help/example-domains"}'
 ```
-```typescript TypeScript
-import { Stophy } from "stophy";
 
-const stophy = new Stophy();
-const { data } = await stophy.scrape({ url: "https://example.com", formats: ["markdown"] });
-console.log(data.markdown);
-```
-```python Python
-from stophy import Stophy
-
-stophy = Stophy()
-result = stophy.scrape(url="https://example.com", formats=["markdown"])
-print(result["data"]["markdown"])
-```
-```bash CLI
-stophy scrape https://example.com
-```
-</CodeGroup>
-
-```json Response
+```json Response (markdown cut at …)
 {
   "success": true,
   "data": {
-    "markdown": "This domain is for use in documentation examples without needing permission. …",
-    "metadata": { "title": "Example Domain", "statusCode": 200, "costUsd": 0.001 }
-  }
+    "markdown": "# Example Domains\n\nA number of domains such as `example.com` and `example.org` are maintained for documentation purposes. …",
+    "metadata": {
+      "title": "Example Domains",
+      "favicon": "https://www.iana.org/static/img/bookmark_icon.e14a2530b3e9.ico",
+      "url": "https://www.iana.org/help/example-domains",
+      "source_url": "https://www.iana.org/help/example-domains",
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "proxy_used": "standard"
+    }
+  },
+  "cost_usd": 0.001,
+  "request_id": "req_9xC1Fmt0bIsiY41j"
 }
 ```
 
-The page text is in `data.markdown`. `data.metadata` has the title, the site's status code and `costUsd`, what the call cost.
-
-## Use Stophy from your agent
-
-<CardGroup cols={2}>
-  <Card title="Agent quickstart" icon="robot" href="/agent-quickstart">
-    Your coding agent signs up and sets Stophy up.
-  </Card>
-  <Card title="MCP server" icon="plug" href="/install-mcp">
-    Stophy tools in Claude, Codex, Cursor or another MCP client.
-  </Card>
-  <Card title="Skills" icon="wand-magic-sparkles" href="/install-skill">
-    Your coding agent picks the right call.
-  </Card>
-  <Card title="CLI" icon="terminal" href="/install-cli">
-    Commands in a terminal or CI.
-  </Card>
-</CardGroup>
-
-Agents can read [llms.txt](https://docs.stophy.dev/llms.txt) for the page index or [llms-full.txt](https://docs.stophy.dev/llms-full.txt) for every page. Any page is Markdown at its URL plus `.md`.
-
 ## Choose an API
 
-<CardGroup cols={2}>
-  <Card title="Search" icon="magnifying-glass" href="/search/overview">
-    A query in, ranked web, news, image, video or research results out.
-  </Card>
-  <Card title="Scrape" icon="file-lines" href="/scrape/overview">
-    A URL in, the page as Markdown, links or JSON out.
-  </Card>
-  <Card title="Pre-built parsers" icon="brackets-curly" href="/scrape/prebuilt-parsers">
-    A video, listing or profile URL in, the site's own data as JSON out.
-  </Card>
-  <Card title="Map" icon="sitemap" href="/map/overview">
-    A site in, every URL on it out.
-  </Card>
-  <Card title="Crawl" icon="spider" href="/crawl/overview">
-    A site in, the content of its pages out.
-  </Card>
-  <Card title="Batch scrape" icon="layer-group" href="/batches/overview">
-    A list of URLs in, their content out, as a background job.
-  </Card>
-  <Card title="Extract" icon="table-list" href="/extract/overview">
-    Pages and the fields you want in, values checked against the page out.
-  </Card>
-  <Card title="Agent" icon="list-check" href="/agent/overview">
-    A task in plain words in, an answer with a quote for each field out.
-  </Card>
-  <Card title="Parse" icon="file-pdf" href="/parse/overview">
-    A PDF, Word, Excel or PowerPoint file in, its text as Markdown out.
-  </Card>
-  <Card title="Browser" icon="window-maximize" href="/browser/overview">
-    A cloud browser you control, for clicks, logins and forms.
-  </Card>
-  <Card title="Browser tasks" icon="keyboard" href="/browser/tasks">
-    A site with a search box or a form in, what the form returns out.
-  </Card>
-  <Card title="Monitors" icon="bell" href="/monitors/overview">
-    A page that changes in, a record of each change out.
-  </Card>
-</CardGroup>
+| You have | Use | You get |
+| --- | --- | --- |
+| A question or a topic | [Search](/search) | Web, news or image results |
+| A link | [Scrape](/scrape) | The page as Markdown, HTML, JSON or a screenshot |
+| A site like YouTube, Reddit or Amazon | [Site tools](/site-tools) | That site's data as JSON |
+| A website, and you need its links | [Map](/map) | A list of its pages |
+| A website, and you need its content | [Crawl](/crawl) | Many pages, read in the background |
+| A list of links | [Batch scrape](/crawl#read-a-list-of-links) | Every page in the list |
+| A PDF, Word file, spreadsheet or image | [Parse](/parse) | The document as Markdown or JSON |
+| A task that needs clicks or a login | [Browsers](/browsers) | A Chromium you control |
+| A page, search or list that changes | [Monitors](/monitors) | A webhook when it changes |
 
-Crawl follows links from one URL to find pages. Batch scrape reads a list of URLs you already have. Extract reads the pages you name. Agent finds the pages itself.
+## Choose how to call it
 
-## Before you ship
+- [SDKs](/sdks) for TypeScript and Python.
+- [CLI](/install-cli) for your terminal and for coding agents that run commands.
+- [MCP server](/install-mcp) for agents that connect to tools.
+- [Skills](/install-skill) that teach a coding agent when to use Stophy.
+- [API reference](/api-reference/introduction) for plain HTTP.
 
-- [Pricing](/account/pricing) and [Rate limits](/production/rate-limits).
-- [Errors](/api-reference/errors): every code and its fix.
-- [API reference](/api-reference/introduction) for every field.
+## What to expect
+
+- You pay for results. An error is free, and so is a search, map or site tool that finds nothing.
+- `cost_usd` says what a call cost. A crawl, batch or browser has its total in `total_cost_usd`.
+- A field without a value is left out, with [few exceptions](/api-reference/introduction#every-answer).
+
+If your code calls the old API, read [Moving from the old API](/moving-from-the-old-api).

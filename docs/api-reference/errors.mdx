@@ -1,88 +1,66 @@
 ---
 title: "Errors"
-description: "Every Stophy error code with its HTTP status, whether to retry and the fix. All errors share one flat JSON body, and a failed call costs nothing."
+description: "Every error code the API returns, its HTTP status, what caused it and what to do. Errors are free."
+icon: "triangle-exclamation"
 ---
 
-Every failed call returns one flat JSON body and costs nothing. Read `code` to decide whether to fix the request or retry it. This is the answer to `{"colour": "red"}` sent to scrape, with the field list cut.
+An error has `"success": false`. Your program can check `error.code`, and people can read `error.message`.
 
-```json
+```bash
+curl https://api.stophy.dev/v1/scrape \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://example.com", "onlyMainContent": true}'
+```
+
+```json Response (400)
 {
   "success": false,
-  "error": "Unknown field `colour`. Fields: formats, onlyMainContent, onlyCleanContent, …",
-  "code": "invalidRequest",
-  "retryable": false,
-  "requestId": "4897a792-9571-47d6-bfd4-5a3db0a7c022"
+  "error": {
+    "code": "invalid_input",
+    "message": "Unknown field `onlyMainContent`.",
+    "param": "onlyMainContent"
+  },
+  "cost_usd": 0,
+  "request_id": "req_dehVkWcVdSZoWf4-"
 }
 ```
 
-| Field | Meaning |
-| - | - |
-| `error` | What went wrong and what to do next |
-| `code` | A stable code from the tables below |
-| `retryable` | `true` when the same call can work later |
-| `retryAfterSeconds` | Seconds to wait, also the `Retry-After` header. When absent, back off as in [Troubleshooting](/production/troubleshooting#retry). |
-| `requestId` | Also the `X-Request-ID` header. Send it to support. |
-| `requiredUsd`, `availableUsd`, `billingUrl` | On `insufficientFunds`: the most the call can cost, your balance, and where to add money. |
-| `signupUrl`, `signup` | On `apiKeyRequired`, `freeLimit` and an invalid key: where a person gets a key, and the `POST https://api.stophy.dev/v1/signup` call for an agent. See [Get credentials](/get-credentials). |
+`error.param` names the field that is wrong, when there is one. Don't check `message`, because the wording can change.
 
-## Request, key and account
+## Codes
 
-| Code | Status | Retry | Cause | Fix |
-| - | - | - | - | - |
-| `invalidRequest` | 400, 409 | No | A field is wrong or unknown. A 409 means the name is taken or the thing is not ready for the change. | `error` names the field. [Deleting a recording](/api-reference/endpoint/browser-recording-delete) while `recordingStatus` is processing returns 409: wait for `ready` or `failed`. |
-| `prohibitedPermission` | 400 | No | The extension's `manifest.json` has a `key` field or asks for a permission that is not allowed. | Remove the `key` field or the permission. |
-| `apiKeyRequired` | 401 | No | The operation, paging or a field you sent needs a key. | Get a key at `signupUrl` or call `signup`. |
-| `unauthorized` | 401 | No | The key is wrong, revoked or expired. | Send a valid key. |
-| `insufficientFunds` | 402 | No | The balance cannot cover the most the call can cost. Nothing was charged. | Add money at `billingUrl`. See [Pricing](/account/pricing#balance). |
-| `forbidden` | 403 | No | This needs the dashboard. | Sign in at stophy.dev. |
-| `notFound` | 404, 410 | No | The path, page, ID or job does not exist, or a job result is older than 24 hours. A 410 means the browser session ended. | Check the ID, or start the job again. |
-| `methodNotAllowed` | 405 | No | The path does not take this method. | The `Allow` header names the method. |
-| `jobFinished` | 409 | No | The crawl, batch or agent run already ended. | You cannot cancel it or add URLs. |
-| `checkRunning` | 409 | No | A check of this monitor is running. | Wait, then run it again. |
-| `profileBusy` | 409 | Yes | Another call is saving to this browser profile. | Wait, or send `saveChanges: false`. |
-| `payloadTooLarge` | 413 | No | The body is too large. | Send a smaller body. |
-| `profileTooLarge` | 413 | No | The profile is too large to save. | Use a new profile name or send `saveChanges: false`. |
-| `unsupportedMediaType` | 415 | No | The body is not JSON. | Send JSON with `Content-Type: application/json`. |
-| `freeLimit` | 429 | Yes | The keyless limit is used. | Get a key at `signupUrl` or wait `retryAfterSeconds`. A daily wait can be hours. |
-| `rateLimited` | 429 | Yes | A limit in [Rate limits](/production/rate-limits#when-you-go-over) was passed. | Wait `retryAfterSeconds`. |
-| `internalError` | 500, 503 | Yes | Stophy failed. The call cost nothing. | Retry in a second. If it fails again, send support the `requestId`. |
-| `busy` | 503, 409 | Yes | Stophy or every browser is busy. A 409 means a network policy or proxy change on a session is still being applied. | Wait `retryAfterSeconds`: 5 when Stophy is busy, 30 when every browser is. |
+| Status | Code | Cause | What to do |
+| --- | --- | --- | --- |
+| 400 | `invalid_input` | A field is wrong, missing or unknown. | Fix the field in `param`. |
+| 401 | `unauthorized` | The key is missing or no longer works. | Send `Authorization: Bearer` and a key from the [API keys page](https://stophy.dev/dashboard/api-keys). |
+| 402 | `insufficient_balance` | Your balance is lower than the most this call can cost. | [Add balance](https://stophy.dev/billing), or lower `limit`. |
+| 403 | `forbidden` | The key or your role isn't allowed to do this. | Ask an admin. |
+| 403 | `sso_required` | Your organization requires single sign-on. | Sign in with SSO. |
+| 404 | `not_found` | Nothing has this id, or the page, profile or video isn't public. | Check the id or the link. |
+| 405 | `method_not_allowed` | The path is right and the method is wrong. | Check the [reference](/api-reference/introduction). |
+| 409 | `conflict` | It is in use, already finished, or you have the most you can have. | Read `message`. |
+| 413 | `payload_too_large` | The body or file is too big. | Send less. |
+| 422 | `blocked` | The site refused every try. | Use a [site tool](/site-tools) or a [browser](/browsers). |
+| 422 | `site_not_found` | The domain doesn't exist. | Check the spelling. |
+| 422 | `unsupported_content` | Stophy can't read this type of content. | Send documents to [Parse](/parse). |
+| 422 | `page_too_large` | The page or document is too big to read. | Ask for fewer pages. |
+| 429 | `rate_limited` | You reached a [limit](/limits). | Wait the seconds in `Retry-After`. |
+| 500 | `internal` | Something broke at Stophy. | Try again, then send support the `request_id`. |
+| 502 | `upstream_unavailable` | The site or a service behind Stophy didn't answer. | Try again in a few minutes, or after `Retry-After` if it is there. |
+| 503 | `charge_unresolved` | Stophy doesn't know if the charge went through. | Don't send it again yet. See below. |
+| 504 | `timeout` | The call ran out of time. | Raise `timeout` if the call has one. |
 
-## The site you read
+## Which errors to retry
 
-These come from the site a call reads, not from your request.
+Retry `rate_limited`, `upstream_unavailable`, `internal` and `timeout`. Wait longer each time and stop after 3 tries. For `charge_unresolved`, check the receipt first. The rest fail again until you change something. The [SDKs](/sdks#errors) retry only when it can't charge you twice.
 
-| Code | Status | Retry | Cause | Fix |
-| - | - | - | - | - |
-| `siteNotRead` | 403 | No | Stophy does not read this site as a page. | Use a [parser](/scrape/prebuilt-parsers). |
-| `promptInjectionDetected` | 403 | No | `checkPromptInjection` found text that instructs an AI model. Nothing was returned or charged. | Send `checkPromptInjection: false` to read the page anyway. See [Safety](/scrape/safety). |
-| `sourceChanged` | 502 | No | The site answered in a shape Stophy could not read. | Retrying will not help yet. |
-| `sourceUnavailable` | 503 | Yes | The site is not answering. | Wait `retryAfterSeconds`. |
-| `sourceRefused` | 503 | Yes | The site is refusing requests. | Wait `retryAfterSeconds`. |
-| `sourceTimeout` | 504 | Yes | The site took too long. | Wait `retryAfterSeconds` (5), or raise `timeout`, see [Timeouts](/production/timeouts). |
+## When a charge is not known
 
-## CLI sign-in and invites
+For `charge_unresolved`, `error.retryable` is `false`. Next to `error`, `cost_usd` is `null` and `receipt` is a path like `/v1/usage/req_…`. [Read the receipt](/account#look-up-one-charge) to see if you paid before you send the call again.
 
-Only the CLI login and invite links return these, never a data endpoint.
+If the connection drops before you get any answer, the call may also have been charged. Look for it in your [recent calls](/account#recent-calls).
 
-| Code | Status | Retry | Cause | Fix |
-| - | - | - | - | - |
-| `invalidCliSession`, `invalidCliVerifier` | 400 | No | The CLI sign-in session or verifier is not valid. | Run `stophy login` again. |
-| `cliSessionNotFound` | 404 | No | The CLI sign-in session was not found or has expired. | Run `stophy login` again. |
-| `cliSessionExists`, `cliSessionCompleted` | 409 | No | The CLI sign-in session already exists or is no longer pending. | Run `stophy login` again. |
-| `inviteClaimed` | 409 | No | You already claimed this invite. | Its balance is in your account. |
-| `inviteDisabled`, `inviteExpired`, `inviteUsedUp` | 410 | No | The invite link was turned off, has expired or is used up. | Ask the sender for a new one. |
+## Errors inside a result
 
-## Next steps
-
-<CardGroup cols={2}>
-  <Card title="Troubleshooting" icon="book" href="/production/troubleshooting">
-    How to retry, and how to report a problem.
-  </Card>
-  <Card title="Rate limits" icon="clock" href="/production/rate-limits">
-    Limits, headers and what to do when you go over.
-  </Card>
-  <Card title="Get credentials" icon="key" href="/get-credentials">
-    Create a key when a call needs one.
-  </Card>
-</CardGroup>
+A crawl or batch can finish while some of its pages fail. Each failed page has its own `error` with a `code` and a `message`, and is free. A search can answer with `warnings` when a [part of it failed](/search#warnings).

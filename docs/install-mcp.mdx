@@ -1,163 +1,107 @@
 ---
 title: "MCP server"
-sidebarTitle: "MCP"
-description: "Connect Claude Code, Codex, Cursor, Windsurf, Gemini CLI, VS Code, Claude or Grok to the Stophy MCP server with one command or URL, with or without an API key."
+sidebarTitle: "MCP server"
+description: "Connect Claude Code, Codex, Cursor, OpenCode, Windsurf or any MCP client to Stophy with one address and your API key."
 icon: "plug"
 ---
 
-The hosted MCP server gives your agent Stophy tools to search, scrape, map, parse, crawl, extract, run agent tasks, drive browsers and watch pages. Add its URL to your client's MCP settings. It is not a web page.
+The MCP server gives an agent 9 tools to search, read pages and documents, use browsers and watch for changes.
 
-To have your agent do this, paste: `Use curl to read https://docs.stophy.dev/agent-quickstart.md and connect the Stophy MCP server to this agent.`
+The server needs an [API key](/account#api-keys). Set it as `STOPHY_API_KEY` in the shell that starts your client, because `stophy login` doesn't do that. Then connect to this address over HTTP:
 
-## Choose how to connect
-
-| Connect with | URL | You get |
-| - | - | - |
-| Browser sign-in | `https://mcp.stophy.dev/mcp` | Every tool. You approve the app in your browser, and calls spend your balance. |
-| An API key | `https://api.stophy.dev/mcp` with `Authorization: Bearer $STOPHY_API_KEY` | Every tool |
-| No key | `https://api.stophy.dev/mcp` | Search, scrape, map, parse and signup, within the [keyless limits](/production/rate-limits#without-a-key) |
-
-Clients that support MCP OAuth start the sign-in on their own. Signing out of stophy.dev disconnects the app. Clients and registries can read the server's URL and sign-in from [mcp.json](https://stophy.dev/.well-known/mcp.json).
+```text
+https://mcp.stophy.dev/mcp
+```
 
 ## Add it to your client
-
-Each tab starts with browser sign-in. For no key, use the `https://api.stophy.dev/mcp` URL. Keep a key in `STOPHY_API_KEY`, never in a file you commit. [Get credentials](/get-credentials) has every way to get one.
 
 <Tabs>
 <Tab title="Claude Code" icon="/images/agent-clients/claude-code.svg">
 ```bash
-claude mcp add --transport http stophy https://mcp.stophy.dev/mcp
+claude mcp add --transport http stophy https://mcp.stophy.dev/mcp \
+  --header "Authorization: Bearer $STOPHY_API_KEY"
 ```
-Then run `/mcp`, choose `stophy` and pick Authenticate. With a key, add `--header "Authorization: Bearer $STOPHY_API_KEY"` to the `https://api.stophy.dev/mcp` command, and `--scope user` for every project. If you see two `stophy` servers, run `claude mcp remove stophy` and add the one you want.
+
+This saves your key in Claude Code's settings. If you already have a Stophy server, run `claude mcp remove stophy` first. Run `/mcp` to check that it is connected.
 </Tab>
 <Tab title="Codex" icon="/images/agent-clients/codex.svg">
 ```bash
-codex mcp add stophy --url https://mcp.stophy.dev/mcp
-codex mcp login stophy
+codex mcp add stophy --url https://mcp.stophy.dev/mcp --bearer-token-env-var STOPHY_API_KEY
 ```
-With a key, add `--bearer-token-env-var STOPHY_API_KEY` to the `https://api.stophy.dev/mcp` command. Codex reads the variable at start, so the key is never saved to `~/.codex/config.toml`.
+
+Codex reads `STOPHY_API_KEY` from your environment when it starts.
 </Tab>
 <Tab title="Cursor" icon="/images/agent-clients/cursor.svg">
-Add this to `~/.cursor/mcp.json` and restart Cursor.
-
-```json
-{ "mcpServers": { "stophy": { "url": "https://mcp.stophy.dev/mcp" } } }
-```
-With a key, use the `https://api.stophy.dev/mcp` URL and add `"headers": { "Authorization": "Bearer ${env:STOPHY_API_KEY}" }` under `stophy`.
-</Tab>
-<Tab title="Windsurf">
-In the Cascade MCP menu, choose **Open MCP config file** and add this to `mcp_config.json`.
-
-```json
-{ "mcpServers": { "stophy": { "serverUrl": "https://mcp.stophy.dev/mcp" } } }
-```
-</Tab>
-<Tab title="Gemini CLI" icon="google">
-```bash
-gemini extensions install https://github.com/stophydotdev/stophy
-```
-Then run `/mcp auth stophy`.
-</Tab>
-<Tab title="OpenCode" icon="/images/agent-clients/opencode.svg">
-```bash
-opencode mcp add stophy --url https://mcp.stophy.dev/mcp
-```
-Then run `/mcps`, choose `stophy` and sign in. With a key, add `--header 'Authorization=Bearer {env:STOPHY_API_KEY}'` to the `https://api.stophy.dev/mcp` command.
-</Tab>
-<Tab title="VS Code">
-```bash
-code --add-mcp '{"name":"stophy","type":"http","url":"https://api.stophy.dev/mcp"}'
-```
-This is the no-key setup. For a key, put this in `.vscode/mcp.json`:
+Add this to `~/.cursor/mcp.json`:
 
 ```json
 {
-  "inputs": [{ "type": "promptString", "id": "stophy-key", "description": "Stophy API key", "password": true }],
-  "servers": { "stophy": {
-    "type": "http", "url": "https://api.stophy.dev/mcp",
-    "headers": { "Authorization": "Bearer ${input:stophy-key}" }
-  } }
+  "mcpServers": {
+    "stophy": {
+      "url": "https://mcp.stophy.dev/mcp",
+      "headers": { "Authorization": "Bearer ${env:STOPHY_API_KEY}" }
+    }
+  }
 }
 ```
 </Tab>
-<Tab title="Claude" icon="/images/agent-clients/claude.svg">
-On the web, desktop or mobile, open **Customize > Connectors**, click **+ Add**, then **Add custom connector**. Name it `Stophy`, paste `https://mcp.stophy.dev/mcp` and continue. Claude opens stophy.dev to approve. Turn Stophy on per chat under **+ > Connectors**. The Free plan allows one custom connector.
+<Tab title="OpenCode" icon="/images/agent-clients/opencode.svg">
+Add this to `opencode.json`:
+
+```json
+{
+  "mcp": {
+    "stophy": {
+      "type": "remote",
+      "url": "https://mcp.stophy.dev/mcp",
+      "headers": { "Authorization": "Bearer {env:STOPHY_API_KEY}" }
+    }
+  }
+}
+```
 </Tab>
-<Tab title="Grok">
-Open [grok.com/connectors](https://grok.com/connectors), click **New Connector**, then **Custom**, paste `https://mcp.stophy.dev/mcp` and sign in.
+<Tab title="Windsurf">
+Add this to `~/.codeium/windsurf/mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "stophy": {
+      "serverUrl": "https://mcp.stophy.dev/mcp",
+      "headers": { "Authorization": "Bearer YOUR_API_KEY" }
+    }
+  }
+}
+```
 </Tab>
 </Tabs>
 
-The server refuses a wrong key. An agent with no key can call `stophy_signup`, which returns a link for you to approve and a code, then the key when called again with the code. See [Sign up from an agent](/get-credentials#sign-up-from-an-agent).
+A key is the only way to connect. There is no sign-in through a browser, so a client that can't send a header can't use the server.
 
 ## Tools
 
-With sign-in or a key, the server lists seven tools: `stophy_search`, `stophy_scrape`, `stophy_extract`, the three browser tools below, and `stophy_tools`, which lists and runs the rest. Without a key it lists only `stophy_search`, `stophy_scrape`, `stophy_map`, `stophy_parse` and `stophy_signup`. A call costs what it does over HTTP, and `costUsd` in a result is what it cost. See [Pricing](/account/pricing).
+| Tool | What it does |
+| --- | --- |
+| `search` | [Searches](/search) the web, news or images, and finds [site tools](/site-tools) |
+| `scrape` | Reads [one page](/scrape), or runs a site tool |
+| `map` | Lists a [site's pages](/map). 100 links by default. |
+| `crawl` | Starts, checks or stops a [crawl](/crawl) |
+| `parse` | Reads a [document](/parse) at a link |
+| `browser_open` | Opens a [browser](/browsers) on a page |
+| `browser_act` | Takes steps in it |
+| `browser_close` | Closes it, so you stop paying |
+| `monitor` | Creates, lists or deletes [monitors](/monitors) |
 
-`stophy_tools` with no `name` lists the other tools, one line each. With a `name` it returns that tool's description and inputs. With a `name` and `input` it runs that tool at its own price. Every tool can also be called by its name.
+Try it with a prompt like this:
 
-| Tools | What they do |
-| - | - |
-| `stophy_crawl`, `stophy_crawl_status`, `stophy_crawl_cancel` | Start a background crawl, read its pages, stop it |
-| `stophy_extract` | Pull fields you name from pages as JSON |
-| `stophy_agent`, `stophy_agent_status`, `stophy_agent_cancel` | Start a task that searches and reads pages, read its answer, stop it |
-| `stophy_developer_search` | Search code docs, issues, pull requests and releases |
-| `stophy_paper_search`, `stophy_paper_read`, `stophy_paper_similar` | Search research papers, read one, find similar ones |
-| `stophy_monitor`, `stophy_monitor_read` | Create, change, run or delete a monitor with `action`; read monitors, their checks and what changed |
-| `stophy_browser_open`, `stophy_browser_run`, `stophy_browser_close` and three more | Drive a cloud browser |
+```text
+Use Stophy to find the Postgres 18 release notes and tell me what changed for indexes.
+```
 
-Ask *"What are people saying about Bun on Reddit?"* and the agent calls `stophy_scrape` with a Reddit search URL and `"formats": [{ "type": "json", "parser": "reddit-search" }]`. See [Pre-built parsers](/scrape/prebuilt-parsers).
+## Private mode
 
-- A tool's description names the inputs its schema leaves out, such as `profile` on `stophy_scrape`. They work as over HTTP.
-- Page Markdown and HTML come back as their own text blocks after the JSON, which keeps `[text block 2]` in their place.
-- Over MCP, `stophy_scrape` keeps link text and drops link addresses. Send `"linkStyle": "inline"` for `[text](address)`, or add `links` to `formats`.
+Add `?zero_data_retention=true` to the address to use [private mode](/scrape#private-mode) for every call.
 
-### Add more tools
+## Limits and errors
 
-Add `?toolsets=` to `https://api.stophy.dev/mcp`.
-
-- `all` lists every tool.
-- `web` adds batches and more crawl and agent tools, such as `batchScrape`, `crawlList` and `agentList`.
-- `browser` adds `stophy_browser_downloads`, `stophy_browser_recording`, `stophy_browser_proxy`, `stophy_browser_extensions`, `stophy_browser_network_policy`, `browserProfiles` and `browserTaskStatus`.
-- `webhook` adds the webhook delivery tools.
-
-## Drive a browser
-
-- `stophy_browser_open` opens a cloud browser and returns its `id`, `expiresAt` and a live view link you can watch or take over. It takes `url`, `profile`, `proxy`, `location`, `ttl` and `captureConsole`, and the other session options of [Browser sessions](/browser/overview), such as `solveCaptchas`. With `url`, it also returns the page's elements with refs such as `e12`. It opens `direct` unless you send `proxy` or `location`.
-- `stophy_browser_run` does one thing: send exactly one of `steps`, `code` or `prompt`.
-- `stophy_browser_close` closes the browser, saves its profile and bills the session. It returns the time, traffic and cost.
-- `stophy_browser_upload` puts a file in an open browser.
-- `stophy_browser_task` gives a goal to an agent that clicks through a public site and answers, as in [Browser tasks](/browser/tasks). `stophy_browser_task_cancel` stops it.
-
-### Choose the browser
-
-- Without an `id`, `stophy_browser_run` uses the connection's own browser, so no open or close is needed. The first call opens it and starts with an `open` step or `page.goto(url)`, and later calls go on from its page.
-- With the `id` from `stophy_browser_open`, it runs in that browser. Open one per task to run tasks in parallel.
-
-### Send steps, code or a prompt
-
-- `steps` is up to 50 actions that run in order and stop at the first failure. The actions are `open`, `back`, `reload`, `snapshot`, `click`, `dblclick`, `hover`, `check`, `uncheck`, `fill`, `type`, `press`, `select`, `scroll`, `drag`, `find`, `wait`, `get`, `is`, `read`, `screenshot`, `pdf`, `tab`, `dialog`, `upload`, `network` and `console`.
-- A step names an element by its ref from the latest page, and `find` picks one by role and name.
-- Steps that can change the page answer with the page as its own text block. `read`, `screenshot`, `pdf`, `get`, `is`, `network` and `console` only look, so a call of only those leaves the page out. `snapshot` asks for it.
-- `read` returns the page's main content as Markdown without link addresses. With `text`, it searches the whole page and returns the parts that mention it, with the text beside them. `network` lists requests since the session opened, and `console` needs `captureConsole`.
-- `code` is JavaScript by default, with `page` a Playwright Page. Send statements, whose last expression or `return` value comes back as `result`, or a function such as `async (page) => { ... }`. With `"language": "python"`, `page` is in scope and you set `result`.
-- `prompt` is plain words for an agent.
-- A call may take 30 seconds. `timeout` raises that to 300.
-
-### Close what you open
-
-<Warning>
-A session is billed from `stophy_browser_open` to `stophy_browser_close`, so tell your agent to close every browser it opens.
-</Warning>
-
-The connection's own browser closes 2 minutes after its last call, or when the client ends the connection, and bills then. Its answers show its `id`. A client that keeps no MCP session gets a new browser for each call, which closes when the call ends. Its answer says `closed`.
-
-The tools were named `browserOpen`, `browserRun` and so on until November 2026, and those names still work.
-
-## Run a local server
-
-For an app that can only start a local server, `npx -y @stophy/mcp` (Node.js 18 or later) passes every request to the hosted server. Set `STOPHY_API_KEY` for every tool, and `STOPHY_MCP_URL` to change the server. Claude Desktop uses the Claude connector above, not this package.
-
-## Check it
-
-Ask your agent to search YouTube for `rust tutorial` and summarize the top three videos. If `stophy` shows no tools, restart your client.
+Calls through MCP have the same [prices](/pricing) and [limits](/limits) as the API, and the tools show what each call cost. A missing or wrong key answers `401`.

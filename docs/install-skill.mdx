@@ -1,65 +1,43 @@
 ---
-title: "Install skills"
-description: "Install the Stophy agent skills so your coding agent picks the right command for a task. One command for any agent, plus Claude Code, Cursor and Gemini."
+title: "Skills"
+description: "Teach Claude Code, Cursor, Codex and other coding agents when to use Stophy and which command to run."
 icon: "wand-magic-sparkles"
 ---
 
-Each skill is a `SKILL.md` in the `skills` folder of [stophydotdev/stophy](https://github.com/stophydotdev/stophy). It teaches an agent which Stophy command fits a task and how to read the result. A skill is instructions only: it lets the agent run `stophy` and `npx @stophy/cli` shell commands. If `stophy` is missing or old, skills fall back to `npx @stophy/cli@latest`.
+Skills are short instructions that teach a coding agent when to use Stophy and how. They use the [CLI](/install-cli), so install that and sign in too.
 
-## Install
-
-The repository is also a plugin. Each manifest names the hosted [MCP server](/install-mcp).
-
-<Tabs>
-<Tab title="Any agent">
 ```bash
+npm install -g @stophy/cli
+stophy login
 npx skills add stophydotdev/stophy
 ```
-To install some skills, add `--skill <name>` for each, such as `--skill stophy-web --skill stophy-video`. `stophy init` runs this for you. See [Install the CLI](/install-cli).
-</Tab>
-<Tab title="Claude Code" icon="/images/agent-clients/claude-code.svg">
+
+In Claude Code, you can install them as a plugin instead:
+
 ```text
 /plugin marketplace add stophydotdev/stophy
 /plugin install stophy@stophy
 ```
-The plugin brings the skills and the MCP server, and asks you to sign in with your browser the first time.
-</Tab>
-<Tab title="Cursor" icon="/images/agent-clients/cursor.svg">
-Add the server to `~/.cursor/mcp.json`. See [MCP server](/install-mcp).
-</Tab>
-<Tab title="Gemini CLI" icon="google">
-```bash
-gemini extensions install https://github.com/stophydotdev/stophy
+
+## What you get
+
+| Skill | The agent uses it to |
+| --- | --- |
+| `stophy` | Sign in, choose the right command and act on errors |
+| `stophy-search` | Search the web |
+| `stophy-scrape` | Read pages and documents |
+| `stophy-crawl` | List or read a whole site |
+| `stophy-tools` | Get data from sites like YouTube, Reddit and Amazon |
+| `stophy-browser` | Click, type and sign in |
+| `stophy-monitor` | Watch for changes |
+| `stophy-build` | Add Stophy to your app's code |
+
+Try it with a prompt like this:
+
+```text
+Get the transcript of https://www.youtube.com/watch?v=jNQXAC9IVRw and summarize it.
 ```
-</Tab>
-</Tabs>
 
-## Sign in
+## Skills or MCP
 
-Skills call the CLI. Search, scrape, map, parse and the parsers marked `keyless` work with no login, within the [free limits](/production/rate-limits). For the rest, run `stophy login --browser` or set `STOPHY_API_KEY`.
-
-## The skills
-
-Start with `stophy`. It names the skill and command for your task, and covers setup, login and errors.
-
-| Group | Skills |
-| - | - |
-| Tasks | `stophy-scrape` (one page, or a site's data through a parser), `stophy-search`, `stophy-crawl` (list, crawl or batch), `stophy-extract`, `stophy-parse`, `stophy-monitor`, `stophy-download` (a site as Markdown files), `stophy-docs` (a library's current docs), `stophy-browser` |
-| Build | `stophy-build` (an app with the SDK or REST API), `stophy-build-scrape`, `stophy-build-search` |
-| Workflows | `stophy-lead-gen`, `stophy-job-postings`, `stophy-shop`, `stophy-competitive-intel`, `stophy-deep-research` |
-| Site data | `stophy-video` (YouTube, TikTok, Instagram), `stophy-social`, `stophy-places`, `stophy-jobs`, `stophy-shopping`, `stophy-apps`, `stophy-real-estate`, `stophy-ads`, `stophy-web` (Google Patents and Trends) |
-
-## Check it
-
-In a new session, ask which Stophy command reads `https://bun.com/docs` and tell the agent not to run it. A loaded skill answers `stophy scrape "https://bun.com/docs"`. If it answers with a plain HTTP fetch, check each skill sits in a folder your agent reads as `<name>/SKILL.md`, and restart the session.
-
-## Next steps
-
-<CardGroup cols={2}>
-  <Card title="MCP server" icon="plug" href="/install-mcp">
-    Give your agent Stophy tools.
-  </Card>
-  <Card title="Install the CLI" icon="terminal" href="/install-cli">
-    The command the skills call.
-  </Card>
-</CardGroup>
+Use skills when your agent can run shell commands. Use the [MCP server](/install-mcp) when it can't, or when it runs somewhere you can't install the CLI.
