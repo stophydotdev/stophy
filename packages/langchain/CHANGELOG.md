@@ -1,5 +1,9 @@
 # langchain-stophy
 
+## 2.1.0
+
+- `StophyReadPage` returns up to 40,000 characters by default. Set `max_chars` to change the size. Pass `next_start` as `start` to continue. Each part is a separate paid read.
+
 ## 2.0.0
 
 - The tools use `stophy` 4 and the new Stophy API. Each one needs an API key.

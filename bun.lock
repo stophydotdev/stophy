@@ -10,14 +10,14 @@
     },
     "apps/cli": {
       "name": "@stophy/cli",
-      "version": "3.1.0",
+      "version": "3.2.0",
       "bin": {
         "stophy": "./bin.cjs",
       },
     },
     "packages/ai-sdk": {
       "name": "@stophy/ai-sdk",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "dependencies": {
         "stophy": "^4.0.0",
       },

@@ -43,7 +43,7 @@ Finish with `bun run check` once at the root. It lints, builds, typechecks, and 
 
 ## Release a change
 
-[The publish workflow](./.github/workflows/publish.yml) runs when package manifests change on `main`. It skips versions already on npm or PyPI. It also publishes CLI binaries to GitHub Releases.
+When package manifests change on `main`, [publish.yml](./.github/workflows/publish.yml) releases the npm packages, CLI binaries on GitHub, and the Python SDK on PyPI. LangChain uses [pypi.yml](./.github/workflows/pypi.yml) and the `pypi` environment. Both workflows skip published versions.
 
 - **npm.** Run `bun run changeset` at the root with your change. When preparing a release, run `bun run version` and merge the version changes. For the CLI, match the version in `apps/cli/package.json`, `Cargo.toml`, and `Cargo.lock` before merging.
 - **PyPI.** Update `pyproject.toml` and `uv.lock` in the package. For the Python SDK, also update `packages/python/src/stophy/__init__.py`.

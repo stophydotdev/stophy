@@ -36,6 +36,10 @@ In an agent app, add the Stophy tools and the agent picks one, such as Web Searc
 
 The plugin needs a Stophy API key. Dify stores it as a secret, and the plugin sends it only to the Stophy API at `https://api.stophy.dev` over HTTPS, in the `Authorization` header, and never logs it. Your Dify instance needs outbound access to that host. Read Page sends the URL you give it to the Stophy API, which fetches the page. The plugin never fetches it itself.
 
+## Changed in 0.3.0
+
+Read Page now splits long pages into parts. If your workflow needs the entire page, continue until `json.next_start` is absent.
+
 ## Changed in 0.2.0
 
 Version 0.1.0 stopped working, so update to this one. Your API key stays the same. If a workflow reads fields from the `json` output, check them:

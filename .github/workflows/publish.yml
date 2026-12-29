@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [apps/cli/package.json, packages/*/package.json, packages/*/pyproject.toml]
+    paths: [apps/cli/package.json, packages/*/package.json, packages/python/pyproject.toml]
 
 permissions:
   contents: read
