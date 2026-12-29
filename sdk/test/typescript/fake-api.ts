@@ -1,63 +1,72 @@
 import { createServer } from "node:http";
-import type { JsonValue } from "../../packages/typescript/src/json";
+import { type JsonObject, Stophy, type StophyOptions } from "../../packages/typescript/src/index";
 
 export interface Received {
-  path: string;
-  key: string | undefined;
+  call: string;
   body: string;
+  headers: Record<string, string | string[] | undefined>;
 }
 
-type Answer =
-  | { status: number; body: JsonValue; headers?: Record<string, string> }
+export type Answer =
+  | { status?: number; body: object | string; headers?: Record<string, string> }
   | "drop"
-  | "hang"
-  | "drop-then-refuse";
+  | "hang";
 
-export async function fakeApi(answer: (received: Received, count: number) => Answer) {
+export const ok = (data: JsonObject, more: JsonObject = {}): Answer => ({
+  body: { success: true, data, request_id: "req_1", ...more },
+});
+
+export const failure = (
+  status: number,
+  code: string,
+  headers: Record<string, string> = {},
+  param?: string,
+): Answer => ({
+  status,
+  headers,
+  body: {
+    success: false,
+    error: { code, message: `It was ${code}.`, param },
+    cost_usd: 0,
+    request_id: "req_bad",
+  },
+});
+
+export async function fakeApi(answers: Answer[], options: StophyOptions = {}) {
   const received: Received[] = [];
-  const server = createServer((req, res) => {
+  const server = createServer((request, response) => {
     const chunks: Buffer[] = [];
-    req.on("data", (chunk: Buffer) => chunks.push(chunk));
-    req.on("end", () => {
-      const key = req.headers["idempotency-key"];
-      const item = {
-        path: req.url ?? "",
-        key: key?.toString(),
+    request.on("data", (chunk: Buffer) => chunks.push(chunk));
+    request.on("end", () => {
+      received.push({
+        call: `${request.method} ${request.url}`,
         body: Buffer.concat(chunks).toString(),
-      };
-      received.push(item);
-      const reply = answer(item, received.length);
-      if (reply === "hang") return;
-      if (reply === "drop-then-refuse") {
-        server.close();
-        return req.socket.destroy();
+        headers: request.headers,
+      });
+      const answer = answers[Math.min(received.length, answers.length) - 1];
+      if (answer === undefined || answer === "hang") return;
+      if (answer === "drop") {
+        request.socket.destroy();
+        return;
       }
-      if (reply === "drop") return req.socket.destroy();
-      res.writeHead(reply.status, { "content-type": "application/json", ...reply.headers });
-      res.end(JSON.stringify(reply.body));
+      const { status = 200, body, headers } = answer;
+      response.writeHead(status, { "content-type": "application/json", ...headers });
+      response.end(body instanceof Object ? JSON.stringify(body) : body);
     });
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
   const address = server.address();
   if (!(address instanceof Object)) throw new Error("The fake API has no port");
+  const baseUrl = `http://127.0.0.1:${address.port}`;
   return {
-    baseUrl: `http://127.0.0.1:${address.port}`,
     received,
-    close: () => server.close(),
+    calls: () => received.map(({ call }) => call),
+    stophy: new Stophy({ apiKey: "st_test", baseUrl, ...options }),
+    [Symbol.dispose]: () => {
+      server.closeAllConnections();
+      server.close();
+    },
   };
-}
-
-export function acceptJobs(lost: Answer[] = ["drop"]) {
-  const known = new Map<string, JsonValue>();
-  const charges: string[] = [];
-  const answer = ({ key }: Received, count: number): Answer => {
-    const earlier = key === undefined ? undefined : known.get(key);
-    const job = earlier ?? { success: true, id: `job_${charges.length + 1}` };
-    if (earlier === undefined) {
-      charges.push(`job_${charges.length + 1}`);
-      if (key !== undefined) known.set(key, job);
-    }
-    return lost[count - 1] ?? { status: 200, body: job };
-  };
-  return { answer, charges };
 }

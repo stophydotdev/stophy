@@ -42,7 +42,7 @@ parameters:
       - value: newest
         label:
           en_US: Newest
-      - value: mostComments
+      - value: comments
         label:
           en_US: Most comments
     label:

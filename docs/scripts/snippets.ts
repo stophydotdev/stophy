@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { type Json, type JsonObject, isBoolean, isNumber, isObject, isString } from "./catalog";
 import type { Recorded } from "./reference";
 
@@ -102,8 +101,6 @@ const SDK_CALLS: readonly SdkRoute[] = [
 
 const NUMBER_QUERY = new Set(["days", "page", "maxTextLength"]);
 
-const parserNames = new Set(readFileSync(new URL("../../sdk/packages/typescript/src/generated/parsers.gen.ts", import.meta.url), "utf8").match(/"[a-z0-9-]+"/g)?.map((name) => name.slice(1, -1)));
-
 interface SdkCall {
   name: string;
   args: JsonObject;
@@ -130,7 +127,7 @@ function parserCall({ name, args }: SdkCall): ParserCall | undefined {
   const { url, formats, ...others } = args;
   if (name !== "scrape" || !isString(url) || !Array.isArray(formats) || Object.keys(others).length > 0 || formats.length !== 1) return undefined;
   const [format] = formats;
-  if (!isObject(format) || format.type !== "json" || !isString(format.parser) || !parserNames.has(format.parser)) return undefined;
+  if (!isObject(format) || format.type !== "json" || !isString(format.parser)) return undefined;
   const { options } = format;
   if (Object.keys(format).some((name) => !["type", "parser", "options"].includes(name)) || (options !== undefined && !isObject(options))) return undefined;
   return { parser: format.parser, url, options };

@@ -34,6 +34,12 @@ beforeAll(() => {
   writeFileSync(join(consumerRoot, "consumer.cts"), consumer);
   writeFileSync(join(consumerRoot, "consumer.mts"), consumer);
   writeFileSync(join(consumerRoot, "readme.mts"), example);
+  symlinkSync(
+    join(packageRoot, "node_modules", "stophy"),
+    join(consumerRoot, "node_modules", "stophy"),
+    "dir",
+  );
+  for (const name of ["client.cts", "client.mts"]) writeFileSync(join(consumerRoot, name), client);
   compilation = compileConsumers();
 }, 30_000);
 
@@ -42,8 +48,8 @@ afterAll(() => {
 });
 
 function compileConsumers() {
-  const filenames = ["consumer.cts", "consumer.mts", "readme.mts"].map((name) =>
-    join(consumerRoot, name),
+  const filenames = ["consumer.cts", "consumer.mts", "readme.mts", "client.cts", "client.mts"].map(
+    (name) => join(consumerRoot, name),
   );
   const program = ts.createProgram(filenames, {
     target: ts.ScriptTarget.ES2022,
@@ -76,6 +82,12 @@ for (const tool of Object.values(tools)) {
 }
 `;
 
+const client = `
+import { Stophy, StophyError } from "stophy";
+
+if (!(new Stophy() instanceof Stophy) || !StophyError) throw new Error("The client is missing");
+`;
+
 test("CommonJS and ESM Node16 consumers and the README typecheck with library checks", () => {
   expect(compilation.diagnostics).toEqual([]);
   expect(compilation.emitSkipped).toBe(false);
@@ -83,8 +95,10 @@ test("CommonJS and ESM Node16 consumers and the README typecheck with library ch
 
 test("CommonJS consumers run the built package", () => {
   execFileSync("node", [join(consumerRoot, "consumer.cjs")]);
+  execFileSync("node", [join(consumerRoot, "client.cjs")]);
 });
 
 test("ESM consumers run the built package", () => {
   execFileSync("node", [join(consumerRoot, "consumer.mjs")]);
+  execFileSync("node", [join(consumerRoot, "client.mjs")]);
 });

@@ -5,8 +5,8 @@ identity:
     en_US: Read Page
 description:
   human:
-    en_US: Read a web page or PDF and get its text as markdown.
-  llm: Read a web page or PDF and return its text as markdown.
+    en_US: Read a web page and get its text as markdown.
+  llm: Read a web page and return its text as markdown.
 parameters:
   - name: url
     type: string
@@ -14,8 +14,8 @@ parameters:
     label:
       en_US: URL
     human_description:
-      en_US: The full address of the page or PDF to read, starting with https.
-    llm_description: The full address of the page or PDF to read, starting with https.
+      en_US: The full address of the page to read, starting with https.
+    llm_description: The full address of the page to read, starting with https.
     form: llm
 extra:
   python:
