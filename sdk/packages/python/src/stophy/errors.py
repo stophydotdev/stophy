@@ -6,9 +6,10 @@ from typing import Optional
 class StophyError(Exception):
     """A call that failed.
 
-    code is the API's own code, like "blocked", or one of three from this client:
-    "connection_failed" (nothing was sent), "no_reply" (it may have run and been charged)
-    and "wait_timeout" (the job still runs, and job_id is its id).
+    code is the API's own code, like "blocked", or one from this client:
+    "connection_failed" (nothing was sent), "no_reply" (it may have run and been charged),
+    "wait_timeout" (the job still runs, and job_id is its id) and "invalid_signature"
+    (a webhook that Stophy did not sign).
     retry_after is in seconds.
     """
 

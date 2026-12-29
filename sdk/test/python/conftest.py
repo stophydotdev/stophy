@@ -45,7 +45,9 @@ class FakeApi:
                 pass
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True).start()
+        threading.Thread(
+            target=self.server.serve_forever, args=(0.01,), daemon=True
+        ).start()
         self.base_url = f"http://127.0.0.1:{self.server.server_port}"
 
     def calls(self) -> List[str]:
@@ -66,7 +68,11 @@ def ok(data: Any, **more: Any) -> Dict[str, Any]:
 
 
 def failure(
-    status: int, code: str, *, retry_after: Optional[str] = None, param: Optional[str] = None
+    status: int,
+    code: str,
+    *,
+    retry_after: Optional[str] = None,
+    param: Optional[str] = None,
 ) -> Dict[str, Any]:
     error = {"code": code, "message": f"It was {code}."}
     if param:
@@ -74,7 +80,12 @@ def failure(
     return {
         "status": status,
         "headers": {} if retry_after is None else {"retry-after": retry_after},
-        "body": {"success": False, "error": error, "cost_usd": 0, "request_id": "req_bad"},
+        "body": {
+            "success": False,
+            "error": error,
+            "cost_usd": 0,
+            "request_id": "req_bad",
+        },
     }
 
 

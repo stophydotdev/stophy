@@ -15,7 +15,13 @@ URL = "https://a.com"
 MONITOR = {"run": {"url": URL}, "every": "1d", "webhook": {"url": "https://b.com"}}
 TOOL = {"provider": "youtube", "capability": "transcript", "options": {"video": "x"}}
 CASES = [
-    ("scrape", (URL,), {"mobile": True}, "POST /v1/scrape", {"url": URL, "mobile": True}),
+    (
+        "scrape",
+        (URL,),
+        {"mobile": True},
+        "POST /v1/scrape",
+        {"url": URL, "mobile": True},
+    ),
     ("search", ("bun",), {"limit": 3}, "POST /v1/search", {"query": "bun", "limit": 3}),
     (
         "tool",
@@ -50,7 +56,13 @@ CASES = [
     ("delete_monitor", ("m",), {}, "DELETE /v1/monitor/m", None),
     ("usage", (), {"from_": "2026-01-01"}, "GET /v1/usage?from=2026-01-01", None),
     ("receipt", ("req_1",), {}, "GET /v1/usage/req_1", None),
-    ("request", ("POST", "/v1/profiles", {"name": "a"}), {}, "POST /v1/profiles", {"name": "a"}),
+    (
+        "request",
+        ("POST", "/v1/profiles", {"name": "a"}),
+        {},
+        "POST /v1/profiles",
+        {"name": "a"},
+    ),
 ]
 
 
@@ -74,17 +86,31 @@ def test_each_method_sends_the_apis_own_path_and_names(
 def test_both_clients_and_the_typescript_client_have_the_same_methods() -> None:
     def methods(owner: type) -> dict[str, str]:
         found = inspect.getmembers(owner, inspect.isfunction)
-        return {name: str(inspect.signature(f)) for name, f in found if not name.startswith("_")}
+        return {
+            name: str(inspect.signature(f))
+            for name, f in found
+            if not name.startswith("_")
+        }
 
     assert methods(Stophy) == methods(AsyncStophy)
     source = (ROOT / "packages/typescript/src/client.ts").read_text()
-    names = set(re.findall(r"^  (?:async )?([a-z]\w+)[<(]", source, re.M)) - {"constructor"}
-    snake = {re.sub(r"([A-Z])", lambda found: f"_{found[1].lower()}", name) for name in names}
+    names = set(re.findall(r"^  (?:async )?([a-z]\w+)[<(]", source, re.M)) - {
+        "constructor"
+    }
+    snake = {
+        re.sub(r"([A-Z])", lambda found: f"_{found[1].lower()}", name) for name in names
+    }
     assert snake == set(methods(Stophy)) - {"close"}
 
 
 def test_a_method_returns_the_data_and_reply_of_gives_the_rest(serve: Serve) -> None:
-    api = serve(ok({"markdown": "# Hi"}, cost_usd=0.001, warnings=[{"code": "a", "message": "b"}]))
+    api = serve(
+        ok(
+            {"markdown": "# Hi"},
+            cost_usd=0.001,
+            warnings=[{"code": "a", "message": "b"}],
+        )
+    )
     page = Stophy("st_test", base_url=api.base_url).scrape(URL)
     assert page == {"markdown": "# Hi"}
     assert reply_of(page) == {
@@ -120,6 +146,8 @@ def test_parse_uploads_a_file_with_its_name_and_options(serve: Serve, tmp_path) 
     file.write_text("a,b")
     Stophy("st_test", base_url=api.base_url).parse(file, ocr="off")
     request = api.received[0]
-    assert request["headers"]["content-type"].startswith("multipart/form-data; boundary=")
+    assert request["headers"]["content-type"].startswith(
+        "multipart/form-data; boundary="
+    )
     assert b'name="file"; filename="table.csv"' in request["body"]
     assert b'{"ocr": "off"}' in request["body"]

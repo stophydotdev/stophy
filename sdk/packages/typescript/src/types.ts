@@ -495,3 +495,28 @@ export interface Receipt {
   cost_usd: number;
   finished_at: string | null;
 }
+
+export interface JobEvent {
+  type: "job.started" | "job.page" | "job.completed" | "job.failed";
+  event_id: string;
+  id: string;
+  kind: "crawl" | "batch";
+  data: JobItem[];
+  metadata: Json;
+}
+
+export interface MonitorEvent {
+  type: "monitor.alert" | "monitor.stopped";
+  event_id: string;
+  monitor_id: string;
+  name: string | null;
+  checked_at: string;
+  metadata: Json;
+  url?: string;
+  changes?: Json;
+  data?: Json;
+  new_items?: Json[];
+  error?: Problem;
+}
+
+export type WebhookEvent = JobEvent | MonitorEvent;

@@ -19,7 +19,8 @@ export type StophyErrorCode =
   | "charge_unresolved"
   | "connection_failed"
   | "no_reply"
-  | "wait_timeout";
+  | "wait_timeout"
+  | "invalid_signature";
 
 export interface StophyErrorFields {
   code: StophyErrorCode;

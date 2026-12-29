@@ -591,3 +591,29 @@ class Receipt(TypedDict):
     charged_micros: int
     cost_usd: float
     finished_at: Optional[str]
+
+
+class JobEvent(TypedDict):
+    type: Literal["job.started", "job.page", "job.completed", "job.failed"]
+    event_id: str
+    id: str
+    kind: Literal["crawl", "batch"]
+    data: List[JobItem]
+    metadata: Any
+
+
+class MonitorEvent(TypedDict):
+    type: Literal["monitor.alert", "monitor.stopped"]
+    event_id: str
+    monitor_id: str
+    name: Optional[str]
+    checked_at: str
+    metadata: Any
+    url: NotRequired[str]
+    changes: NotRequired[Any]
+    data: NotRequired[Any]
+    new_items: NotRequired[List[Any]]
+    error: NotRequired[Problem]
+
+
+WebhookEvent = Union[JobEvent, MonitorEvent]

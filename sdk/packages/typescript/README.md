@@ -82,6 +82,24 @@ for (const page of job.items) {
 
 `crawl` returns when the job ends, whatever way it ends, so read `job.status`. If the wait runs out, after 15 minutes by default, it throws `wait_timeout`. The job still runs: wait again with `waitCrawl(error.job_id)`.
 
+## Webhooks
+
+`readWebhook` checks that a webhook came from Stophy, and gives you its event. Pass the raw body, the `Stophy-Signature` header, and the signing secret from your [dashboard](https://stophy.dev). If the signature is wrong or more than 5 minutes old, it throws `invalid_signature`.
+
+```ts
+import { readWebhook } from "stophy";
+
+export async function POST(request: Request) {
+  const signature = request.headers.get("stophy-signature");
+  const secret = process.env.STOPHY_WEBHOOK_SECRET ?? "";
+  const event = await readWebhook(await request.text(), signature, secret);
+  if (event.type === "monitor.alert") console.log(event.changes);
+  return new Response();
+}
+```
+
+An event can come twice. `event_id` tells you which ones you have seen.
+
 ## Errors
 
 A failed call throws a `StophyError` with `code`, `message`, `status`, and `request_id`, `param` and `retry_after` (in seconds) when there is one. `code` is the API's own code, or one of these:

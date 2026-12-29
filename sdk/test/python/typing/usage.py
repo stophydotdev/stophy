@@ -6,7 +6,9 @@ from stophy import AsyncStophy, Stophy, reply_of
 
 
 def pages(stophy: Stophy) -> List[str]:
-    page = stophy.scrape("https://a.com", formats=["markdown", {"type": "json", "prompt": "x"}])
+    page = stophy.scrape(
+        "https://a.com", formats=["markdown", {"type": "json", "prompt": "x"}]
+    )
     found = stophy.search("bun", limit=3, scrape_options={"formats": ["markdown"]})
     texts = [page.get("markdown", ""), page["metadata"]["url"]]
     return texts + [

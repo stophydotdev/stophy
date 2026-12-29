@@ -13,7 +13,9 @@ ENTER = [{"type": "press", "key": "Enter"}]
 
 @pytest.fixture(params=["sync", "async"])
 def ask(request):
-    def run(api: FakeApi, name: str, *args: Any, client: Any = None, **options: Any) -> Any:
+    def run(
+        api: FakeApi, name: str, *args: Any, client: Any = None, **options: Any
+    ) -> Any:
         settings = {"base_url": api.base_url, **(client or {})}
         if request.param == "sync":
             with Stophy("st_test", **settings) as stophy:
@@ -71,7 +73,9 @@ def test_a_paid_call_that_may_have_run_is_never_sent_again(
     with pytest.raises(StophyError) as caught:
         ask(api, "scrape", "https://a.com", client={"timeout": 0.2})
     assert (caught.value.code, caught.value.status) == (code, status)
-    assert ("may have run and been charged" in str(caught.value)) == (code == "no_reply")
+    assert ("may have run and been charged" in str(caught.value)) == (
+        code == "no_reply"
+    )
     assert len(api.received) == 1
 
 
@@ -90,9 +94,16 @@ def test_a_free_read_is_sent_again_after_a_lost_reply(serve: Serve, ask) -> None
     assert len(api.received) == 2
 
 
-def test_a_server_that_cannot_be_reached_is_the_same_class_of_error(serve: Serve, ask) -> None:
+def test_a_server_that_cannot_be_reached_is_the_same_class_of_error(
+    serve: Serve, ask
+) -> None:
     with pytest.raises(StophyError) as caught:
-        ask(serve(), "search", "a", client={"base_url": "http://127.0.0.1:1", "max_retries": 0})
+        ask(
+            serve(),
+            "search",
+            "a",
+            client={"base_url": "http://127.0.0.1:1", "max_retries": 0},
+        )
     assert caught.value.code == "connection_failed"
 
 
@@ -130,7 +141,9 @@ def test_crawl_waits_and_returns_one_job_with_every_page(serve: Serve, ask) -> N
 
 
 def test_a_batch_that_fails_keeps_the_pages_it_read(serve: Serve, ask) -> None:
-    api = serve(STARTED, job("failed", item(0), error={"code": "internal", "message": "x"}))
+    api = serve(
+        STARTED, job("failed", item(0), error={"code": "internal", "message": "x"})
+    )
     done = ask(api, "batch_scrape", ["https://a.com/0"])
     assert (done["status"], done["items"]) == ("failed", [item(0)])
 
@@ -149,7 +162,9 @@ def test_a_wait_that_fails_keeps_the_jobs_id(serve: Serve, ask, answer, code) ->
 
 
 def test_a_private_crawl_answers_in_the_same_call(serve: Serve, ask) -> None:
-    api = serve(ok({"status": "partial", "items": [], "failed": [], "remaining": ["x"]}))
+    api = serve(
+        ok({"status": "partial", "items": [], "failed": [], "remaining": ["x"]})
+    )
     crawl = ask(api, "crawl", "https://a.com", zero_data_retention=True)
     assert crawl["remaining"] == ["x"]
     assert len(api.received) == 1

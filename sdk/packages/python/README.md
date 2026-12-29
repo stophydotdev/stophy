@@ -81,6 +81,20 @@ for page in job["items"]:
 
 `crawl` returns when the job ends, whatever way it ends, so read `job["status"]`. If the wait runs out, after 900 seconds by default, it raises `wait_timeout`. The job still runs: wait again with `wait_crawl(error.job_id)`.
 
+## Webhooks
+
+`read_webhook` checks that a webhook came from Stophy, and gives you its event. Pass the raw body, the `Stophy-Signature` header, and the signing secret from your [dashboard](https://stophy.dev). If the signature is wrong or more than 5 minutes old, it raises `invalid_signature`.
+
+```python
+from stophy import read_webhook
+
+event = read_webhook(body, headers["stophy-signature"], webhook_secret)
+if event["type"] == "monitor.alert":
+    print(event.get("changes"))
+```
+
+An event can come twice. `event_id` tells you which ones you have seen.
+
 ## Errors
 
 A failed call raises a `StophyError` with `code`, `message`, `status`, `request_id`, `param` and `retry_after` (in seconds). `code` is the API's own code, or one of these:

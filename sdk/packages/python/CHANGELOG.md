@@ -10,6 +10,7 @@ The client is new, for the new Stophy API. Code written for 1.x has to change.
 - Browsers and monitors have methods. `request` calls any other endpoint.
 - Every failure is a `StophyError`, network failures too. It has `code`, `message`, `status`, `request_id`, `param`, `retry_after` and `job_id`.
 - A call is sent again only when that can't charge you twice. The API has no `Idempotency-Key`, so `idempotency_key` is gone.
+- `read_webhook` checks a webhook's signature and returns its event.
 - Removed: `extract`, `browser.task`, `logs`, `limits`, `signup`, `endpoints` and the `stophy.generated` models.
 
 ## 1.5.0
