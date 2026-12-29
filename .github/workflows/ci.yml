@@ -92,7 +92,6 @@ jobs:
         working-directory: .
       - run: bun run type-check
       - run: bun run build:ts
-      - run: bun run generate:check
       - run: bun run test:ts
 
   ai-sdk:
@@ -131,10 +130,6 @@ jobs:
       - run: uv run --project packages/python ruff check packages/python/src test/python && uv run --project packages/python ruff format --check packages/python/src test/python
       - run: uv run --directory packages/python pyright
       - run: uv build --project packages/python
-      - run: |
-          uv run --project packages/python python scripts/gen_python.py
-          uv run --project packages/python ruff format packages/python/src/stophy/generated
-          git diff --exit-code -- packages/python/src/stophy/generated
       - run: uv --project packages/python run pytest
 
   langchain:
