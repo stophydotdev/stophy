@@ -1,6 +1,6 @@
 ---
 title: "MCP server"
-description: "Connect Claude Code, Codex, Cursor, OpenCode, Windsurf or any MCP client to Stophy with one address and your API key."
+description: "Connect ChatGPT, Claude, Cursor or any MCP client to Stophy with one address. Sign in, or use an API key."
 icon: "plug"
 ---
 
@@ -8,17 +8,61 @@ import Clients from '/snippets/clients.mdx'
 
 The MCP server gives an agent 9 tools to search, read pages and documents, use browsers and watch for changes.
 
-## Connect over HTTP
-
-Your client must send an [API key](/account#api-keys) in the `Authorization` header. The server has no browser sign-in. If your client can't send headers but can run commands, use [skills](/install-skill).
-
-Use this server address in your client.
-
 ```text
 https://mcp.stophy.dev/mcp
 ```
 
-## Add it to your client
+## Sign in
+
+Add the address to your client without a key. The client opens Stophy in your browser. Check the name on the page and choose **Approve**.
+
+<Tabs>
+<Tab title="ChatGPT">
+1. Open [Plugins](https://chatgpt.com/plugins), choose the plus button, then **Add custom MCP server**.
+2. Name it `Stophy` and paste the address. Choose OAuth if it asks how to sign in.
+3. Accept the warning, choose **Create as a plugin**, then approve on the Stophy page.
+4. In a new chat, type `@` and choose Stophy.
+
+In a Business or Enterprise workspace, an admin may have to allow this first.
+</Tab>
+<Tab title="Claude">
+1. In Claude's connector settings, choose **Add custom connector**.
+2. Paste the address and continue. Leave the sign-in method on OAuth.
+3. Choose **Connect**, then approve on the Stophy page.
+
+In a Team or Enterprise plan, an owner adds the connector first.
+</Tab>
+<Tab title="Claude Code" icon="/images/agent-clients/claude-code.svg">
+```bash
+claude mcp add --transport http stophy https://mcp.stophy.dev/mcp
+```
+
+Then run `/mcp` in Claude Code, choose `stophy` and sign in.
+</Tab>
+<Tab title="Codex" icon="/images/agent-clients/codex.svg">
+```bash
+codex mcp add stophy --url https://mcp.stophy.dev/mcp
+codex mcp login stophy
+```
+</Tab>
+<Tab title="Cursor" icon="/images/agent-clients/cursor.svg">
+Add this to `~/.cursor/mcp.json`, then sign in from Cursor's MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "stophy": { "url": "https://mcp.stophy.dev/mcp" }
+  }
+}
+```
+</Tab>
+</Tabs>
+
+Each client gets its own [API key](/account#api-keys), named after the site or app it belongs to. To disconnect a client, revoke that key. To stop it spending too much, set a spend cap on the key.
+
+## Use an API key
+
+Use a key where nobody can open a browser, such as a server or CI. The client sends it in the `Authorization` header.
 
 For clients that use an environment variable, [set `STOPHY_API_KEY`](/quickstart) in the shell that starts your client. The CLI's `stophy login` command doesn't set it.
 
@@ -52,4 +96,4 @@ Add `?zero_data_retention=true` to the address to use [private mode](/scrape#pri
 
 ## Limits and errors
 
-Calls through MCP have the same [prices](/pricing) and [limits](/limits) as the API, and the tools show what each call cost. If you get `401`, check the key and make sure your client sends it with each call.
+Calls through MCP have the same [prices](/pricing) and [limits](/limits) as the API, and the tools show what each call cost. If you get `401`, sign in again, or check that your client sends its key with each call.
