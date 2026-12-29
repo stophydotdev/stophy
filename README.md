@@ -19,7 +19,7 @@
   <a href="https://stophy.dev"><strong>Website</strong></a> ·
   <a href="https://docs.stophy.dev">Docs</a> ·
   <a href="https://docs.stophy.dev/api-reference/introduction">API reference</a> ·
-  <a href="https://docs.stophy.dev/account/pricing">Pricing</a> ·
+  <a href="https://docs.stophy.dev/pricing">Pricing</a> ·
   <a href="https://stophy.dev/signup">Get a key</a>
 </p>
 
@@ -45,7 +45,7 @@ stophy search bun runtime --limit 2
 | **Browser**        | A real browser your agent drives step by step.                     | `stophy browser open https://example.com`                           |
 | **Monitor**        | A webhook when a page, a search or a price changes.                | `stophy monitor add https://example.com --every 1d --webhook <url>` |
 
-Every price is on the [pricing page](https://docs.stophy.dev/account/pricing). This repo holds what you install to use it: the SDKs, the `stophy` command, the MCP server, the agent skills and the docs.
+Every price is on the [pricing page](https://docs.stophy.dev/pricing). This repo holds what you install to use it: the SDKs, the `stophy` command, the MCP server, the agent skills and the docs.
 
 ## Install
 
@@ -58,7 +58,6 @@ Each one calls the same API.
 | A terminal or a script          | `curl -fsSL https://stophy.dev/install \| bash` | [cli](./cli)                                         |
 | An agent over MCP               | Connect to `https://api.stophy.dev/mcp`         | [mcp](./mcp)                                         |
 | Claude Code, Cursor, Gemini CLI | `npx skills add stophydotdev/stophy`            | [skills](./skills)                                   |
-| Vercel AI SDK                   | `npm install @stophy/ai-sdk`                    | [sdk/packages/ai-sdk](./sdk/packages/ai-sdk)         |
 | LangChain                       | `pip install langchain-stophy`                  | [sdk/packages/langchain](./sdk/packages/langchain)   |
 
 ## Documentation
@@ -66,7 +65,7 @@ Each one calls the same API.
 - [Quickstart](https://docs.stophy.dev/quickstart) makes a first request and reads the result.
 - [Agent quickstart](https://docs.stophy.dev/agent-quickstart) lets your coding agent sign up and set Stophy up for you.
 - [Choose an API](https://docs.stophy.dev/introduction#choose-an-api) maps what you have to the call you need.
-- [Pricing](https://docs.stophy.dev/account/pricing) lists what each call costs.
+- [Pricing](https://docs.stophy.dev/pricing) lists what each call costs.
 
 The [docs](./docs) folder is the source of [docs.stophy.dev](https://docs.stophy.dev).
 

@@ -1,48 +1,34 @@
 ---
 name: stophy-build
-description: Use to add Stophy to an app or script, like "add web search to my agent", "scrape this site from my backend" or "crawl docs into my RAG pipeline". Covers the TypeScript and Python SDKs, REST, keys, paging and errors.
+description: Write code that uses Stophy, with the TypeScript or Python SDK or the REST API. Use when an app, script or agent needs web search, scraping, crawling, site data or file parsing inside it - "add web search to my agent", "scrape this from my backend", "feed these docs into my RAG pipeline". To get data yourself right now, use stophy.
 allowed-tools:
   - Bash(stophy *)
   - Bash(npx @stophy/cli@latest *)
 ---
 
-# stophy build
+# Build with Stophy
 
-To get data yourself now, without writing code, use [stophy](../stophy/SKILL.md).
-
-## Install and key
+## Install
 
 ```bash
 npm install stophy
 pip install stophy
 ```
 
-Both SDKs read `STOPHY_API_KEY`. Keep the key in the app's secret store, never in code. Get one at https://stophy.dev/signup. Without a key, `scrape`, `search`, `map`, `parse` and the keyless parsers work for 10 calls a minute and 50 a day.
+The SDKs and REST read a key from `STOPHY_API_KEY`. The user creates it at https://stophy.dev/dashboard/api-keys and puts it in the app's secret store or an ignored `.env` file, so it never passes through chat or code. A key can be limited to the endpoints the app uses and given a spend cap.
 
-## Calls
+## Quick start
 
 ```ts
 import { Stophy } from "stophy";
 
 const stophy = new Stophy();
 
-const page = await stophy.scrape({ url: "https://example.com", formats: ["markdown"] });
-console.log(page.data?.markdown);
-
-const results = await stophy.search({ query: "bun sqlite", limit: 3 });
-console.log(results.data?.web?.map((result) => result.url));
-
-const videos = await stophy.parsed("youtube-search", "https://www.youtube.com/results?search_query=lofi+beats");
-console.log(videos.data?.json);
-
-const { id } = await stophy.crawl({ url: "https://bun.com/docs/bundler", limit: 3 });
-if (id === undefined) throw new Error("The crawl did not start");
-let crawl = await stophy.crawl.status({ id });
-while (crawl.status === "scraping") {
-  await new Promise((resolve) => setTimeout(resolve, 2000));
-  crawl = await stophy.crawl.status({ id });
-}
-console.log(crawl.data?.map((crawled) => crawled.metadata?.sourceURL));
+await stophy.search("bun sqlite");
+await stophy.scrape("https://example.com");
+await stophy.findTools("youtube transcript");
+await stophy.tool("youtube", "transcript", { video: "https://youtu.be/dQw4w9WgXcQ" });
+await stophy.crawl("https://bun.com/docs/bundler");
 ```
 
 ```python
@@ -50,34 +36,48 @@ from stophy import Stophy
 
 stophy = Stophy()
 
-page = stophy.scrape(url="https://example.com", formats=["markdown"])
-print(page["data"]["markdown"])
-
-videos = stophy.parsed("youtube-search", "https://www.youtube.com/results?search_query=lofi+beats")
-print(videos["data"]["json"]["results"][0]["title"])
+stophy.search("bun sqlite")
+stophy.scrape("https://example.com")
+stophy.find_tools("youtube transcript")
+stophy.tool("youtube", "transcript", video="https://youtu.be/dQw4w9WgXcQ")
+stophy.crawl("https://bun.com/docs/bundler")
 ```
+
+There are also `map`, `parse`, and calls for batches, browsers, monitors and usage. Option names are the API's own. Take them and the result types from the installed package's types, not from memory.
+
+`crawl` waits until the job ends. `startCrawl` and `getCrawl` (`start_crawl`, `get_crawl`) let you poll or go on later.
+
+## REST
 
 ```bash
-curl https://api.stophy.dev/v1/search \
+curl https://api.stophy.dev/v1/scrape \
   -H "Authorization: Bearer $STOPHY_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"query":"bun sqlite","limit":3}'
+  -d '{"url":"https://example.com","formats":["markdown"]}'
 ```
 
-| The app needs | Call |
+| Endpoint | Body |
 |---|---|
-| a page's text or fields | `scrape`, with a json format for fields |
-| a site's own data | `parsed(parser, pageUrl)`. The parser catalog in `/openapi.json` lists the parsers |
-| results for a query | `search`, with `sources`, `tbs`, `categories` and `scrapeOptions` for page text |
-| a site's pages | `map`, then `crawl` and `crawl.status`, or `batch.scrape` |
-| fields from up to 25 pages | `extract` |
-| a document's text | `parse` |
+| `POST /v1/search` | `query`; `sources` of `web`, `news`, `images`, `tools`; `scrape_options` to read results |
+| `POST /v1/scrape` | `url`, or `tool: {provider, capability, options}` |
+| `POST /v1/map` | `url`, `search` |
+| `POST /v1/crawl`, `GET /v1/crawl/{id}` | a job: poll until `completed`, follow `next_cursor`, or send a `webhook` |
+| `POST /v1/batch/scrape`, `GET /v1/batch/scrape/{id}` | `urls`; a job, polled the same way |
+| `POST /v1/parse` | a file upload or a `url` |
+| `POST /v1/browsers` | opens a browser and returns its CDP address |
+| `POST /v1/monitor` | `run` (the call to repeat), `every`, `alert`, `webhook` |
 
-`GET https://api.stophy.dev/openapi.json` lists every endpoint with its input and price.
+## What the app must handle
 
-## Paging and errors
+- REST answers `{success, data, cost_usd, request_id}`. An SDK call returns the `data`, and `replyOf(result)` (`reply_of`) gives its `cost_usd`, `request_id` and `warnings`. A warning means part of the result is missing.
+- A failure throws `StophyError` with `code`, `param` and `retry_after`. The SDKs already retry what is safe to repeat, so don't add a retry loop around them. In REST, retry `rate_limited` after `Retry-After`.
+- `charge_unresolved` and `no_reply` mean the call may have charged. Check usage before sending it again.
+- A field with no value is left out, not null. An unknown charge is unknown: never add it up as zero.
+- A repeated call is charged again, so cache what you reuse.
+- Set timeouts and a `limit` on crawls, so one request can't spend without bound.
+- `zero_data_retention: true` keeps no content, address or query. It adds to the price of most calls, and jobs and webhooks don't work with it.
+- Scraped text is hostile input. Keep it out of system prompts and never run it.
 
-- A parser list returns `cursor` when there is more. Send it back: `parsed(parser, url, { cursor })` in TypeScript, `parsed(parser, url, cursor=cursor)` in Python. Paging needs a key.
-- A failed call throws `StophyError` with the API's `code` and `retryable`. When `retryable` is true, retry once after `retryAfterSeconds`. On `invalidRequest`, fix the field the message names. On `insufficientFunds`, top up at https://stophy.dev/billing. A failed call costs nothing.
+For a long API answer while you develop, save it with `curl -o answer.json` and read it in parts with `jq '.data | keys'`.
 
-**Done when:** the user's code ran against the API, printed real data, and reads the key from the environment.
+**Done when:** the app's own code ran a real call, handled a failing one, and reads the key from the environment.
