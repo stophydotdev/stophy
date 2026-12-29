@@ -15,7 +15,7 @@ This repository contains the public clients, integrations, skills, and docs. The
 | Agent skills | Keep one folder per skill in [skills](./skills). The installer looks for this directory at the repository root. |
 | Documentation | Read [apps/docs/AGENTS.md](./apps/docs/AGENTS.md) before editing the Mintlify site. |
 
-Keep `apps/cli/scripts/install.sh` and `apps/cli/scripts/install.ps1` at their current paths. `stophy.dev/install` reads them from `main`.
+Keep the installers in `apps/cli/scripts/`. The website still redirects to `cli/scripts/install.sh` and `cli/scripts/install.ps1` on `main`. Keep those copies identical until the website uses the new paths.
 
 ## Change an API method
 

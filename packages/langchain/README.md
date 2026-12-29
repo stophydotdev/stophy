@@ -25,10 +25,12 @@ Save this as `preview.py` and run `python preview.py`.
 ```python
 from langchain_stophy import StophyReadPage
 
-part = StophyReadPage(handle_tool_error=False).invoke({
-    "url": "https://www.iana.org/help/example-domains",
-    "max_chars": 19,
-})
+part = StophyReadPage(handle_tool_error=False).invoke(
+    {
+        "url": "https://www.iana.org/help/example-domains",
+        "max_chars": 19,
+    }
+)
 print(part["markdown"])
 print(part.get("next_start"))
 ```
