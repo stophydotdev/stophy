@@ -19,8 +19,7 @@
     ".roo/**",
     ".windsurf/**",
     "tools/oxlint/**",
-    "**/dist/**",
-    "sdk/packages/typescript/src/generated/**"
+    "**/dist/**"
   ],
   "jsPlugins": [
     {

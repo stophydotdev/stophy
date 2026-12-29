@@ -23,7 +23,7 @@ from langchain_stophy import (
 
 DATA = {
     "web": [{"url": "https://bun.com", "title": "Bun", "position": 1}],
-    "json": {"results": []},
+    "items": [],
 }
 
 
@@ -37,8 +37,8 @@ class FakeStophy:
         self.reply: dict[str, Any] = {
             "success": True,
             "data": DATA,
-            "costUsd": 0.001,
-            "requestId": "req_1",
+            "cost_usd": 0.001,
+            "request_id": "req_1",
         }
 
 
@@ -145,7 +145,7 @@ def test_sends_the_input_and_gives_the_model_json(api: FakeStophy) -> None:
     assert api.requests == [
         {
             "path": "/v1/search",
-            "body": {"query": "bun runtime", "includeDomains": ["bun.com"]},
+            "body": {"query": "bun runtime", "include_domains": ["bun.com"]},
             "auth": "Bearer st_test",
         }
     ]
@@ -155,7 +155,10 @@ def test_sends_the_input_and_gives_the_model_json(api: FakeStophy) -> None:
 
 def test_an_api_error_reaches_the_model_as_an_error_message(api: FakeStophy) -> None:
     api.status = 401
-    api.reply = {"success": False, "error": "This needs an API key.", "code": "apiKeyRequired"}
+    api.reply = {
+        "success": False,
+        "error": {"code": "unauthorized", "message": "Missing or invalid API key."},
+    }
     tool = StophyHomeSearch()
 
     message = tool.invoke(
@@ -164,46 +167,29 @@ def test_an_api_error_reaches_the_model_as_an_error_message(api: FakeStophy) -> 
 
     assert isinstance(message, ToolMessage)
     assert message.status == "error"
-    assert message.content == "This needs an API key."
+    assert message.content == "Missing or invalid API key."
 
 
-def test_site_tools_read_their_page_with_their_parser(api: FakeStophy) -> None:
+def test_site_tools_run_their_stophy_tool(api: FakeStophy) -> None:
     key = SecretStr("st_test")
-    reddit = StophyRedditSearch(api_key=key).invoke(
-        {"query": "bun runtime", "subreddit": "javascript", "sort": "newest", "time": "pastWeek"}
-    )
-    StophyPlaceSearch(api_key=key).invoke({"query": "coffee", "location": "Austin, TX"})
-    StophyProductSearch(api_key=key).invoke(
-        {"query": "earbuds", "max_price": 50, "sort": "priceLow"}
-    )
-    StophyJobSearch(api_key=key).invoke({"query": "data analyst", "remote": "remote"})
-    StophyHomeSearch(api_key=key).invoke({"location": "Austin, TX", "min_bedrooms": 3})
+    reddit = {"query": "bun", "subreddit": "javascript", "sort": "newest", "time": "week"}
+    place = {"query": "coffee", "location": "Austin, TX"}
+    product = {"query": "earbuds", "max_price": 50, "sort": "price_low"}
+    job = {"query": "data analyst", "posted": "week"}
+    home = {"location": "Austin, TX", "min_bedrooms": 3, "max_price": 450000}
 
-    assert reddit == DATA["json"]
-    assert [request["path"] for request in api.requests] == ["/v1/scrape"] * 5
-    assert [request["body"] for request in api.requests] == [
-        {
-            "url": "https://www.reddit.com/search/?q=bun+runtime&sort=new&t=week",
-            "formats": [
-                {"type": "json", "parser": "reddit-search", "options": {"subreddit": "javascript"}}
-            ],
-        },
-        {
-            "url": "https://www.google.com/maps/search/coffee%20in%20Austin%2C%20TX",
-            "formats": [{"type": "json", "parser": "google-maps"}],
-        },
-        {
-            "url": "https://www.amazon.com/s?k=earbuds&high-price=50&s=price-asc-rank",
-            "formats": [{"type": "json", "parser": "amazon-search"}],
-        },
-        {
-            "url": "https://www.indeed.com/jobs?q=data+analyst",
-            "formats": [
-                {"type": "json", "parser": "indeed-search", "options": {"remote": "remote"}}
-            ],
-        },
-        {
-            "url": "https://www.zillow.com/homes/Austin%2C-TX_rb/",
-            "formats": [{"type": "json", "parser": "zillow-search", "options": {"minBedrooms": 3}}],
-        },
+    assert StophyRedditSearch(api_key=key).invoke(reddit) == DATA
+    StophyPlaceSearch(api_key=key).invoke(place)
+    StophyProductSearch(api_key=key).invoke(product)
+    StophyJobSearch(api_key=key).invoke(job)
+    StophyHomeSearch(api_key=key).invoke({**home, "max_price": 450000.0})
+
+    assert {request["path"] for request in api.requests} == {"/v1/scrape"}
+    assert type(api.requests[-1]["body"]["tool"]["options"]["max_price"]) is int
+    assert [request["body"]["tool"] for request in api.requests] == [
+        {"provider": "reddit", "capability": "search", "options": reddit},
+        {"provider": "google_maps", "capability": "search", "options": place},
+        {"provider": "amazon", "capability": "search", "options": product},
+        {"provider": "linkedin", "capability": "jobs", "options": job},
+        {"provider": "zillow", "capability": "search", "options": home},
     ]

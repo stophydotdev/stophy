@@ -16,17 +16,17 @@ A workflow runs **Reddit Search** for a product name, then an LLM node summarize
 
 ## Tools
 
-| Tool           | What it returns                                       | Price per call                               |
-| -------------- | ----------------------------------------------------- | -------------------------------------------- |
-| Web Search     | Ranked pages with title, URL and description          | $0.001 for each 10 results                   |
-| Read Page      | A web page or PDF as markdown                         | $0.001, plus $0.0005 to $0.0025 per PDF page |
-| Reddit Search  | Reddit posts with score and comment count             | $0.001                                       |
-| Place Search   | Google Maps places with rating, reviews and hours     | $0.001                                       |
-| Product Search | Amazon products with price, rating and reviews        | $0.001                                       |
-| Job Search     | Indeed jobs with company, location and salary         | $0.001                                       |
-| Home Search    | Zillow homes for sale or rent with price, beds, baths | $0.004                                       |
+| Tool           | What it returns                                       | Price per call             |
+| -------------- | ----------------------------------------------------- | -------------------------- |
+| Web Search     | Ranked pages with title, URL and description          | $0.001 for each 10 results |
+| Read Page      | A web page as markdown                                | $0.001                     |
+| Reddit Search  | Reddit posts with score and comment count             | $0.001                     |
+| Place Search   | Google Maps places with rating, reviews and hours     | $0.001                     |
+| Product Search | Amazon products with price, rating and reviews        | $0.001                     |
+| Job Search     | LinkedIn jobs with company, location and salary       | $0.001                     |
+| Home Search    | Zillow homes for sale or rent with price, beds, baths | $0.001                     |
 
-The five site tools read the site's search page with a Stophy parser and return its JSON. A page that cannot be read costs nothing.
+The five site tools each run one Stophy site tool and return its data. An empty list or an error costs nothing.
 
 ## Use the tools
 

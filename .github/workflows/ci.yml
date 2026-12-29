@@ -92,7 +92,6 @@ jobs:
         working-directory: .
       - run: bun run type-check
       - run: bun run build:ts
-      - run: bun run generate:check
       - run: bun run test:ts
 
   ai-sdk:
@@ -131,10 +130,6 @@ jobs:
       - run: uv run --project packages/python ruff check packages/python/src test/python && uv run --project packages/python ruff format --check packages/python/src test/python
       - run: uv run --directory packages/python pyright
       - run: uv build --project packages/python
-      - run: |
-          uv run --project packages/python python scripts/gen_python.py
-          uv run --project packages/python ruff format packages/python/src/stophy/generated
-          git diff --exit-code -- packages/python/src/stophy/generated
       - run: uv --project packages/python run pytest
 
   langchain:
@@ -237,7 +232,7 @@ jobs:
           url="https://github.com/axodotdev/cargo-dist/releases/download/v0.34.0/cargo-dist-$dist_target"
           if [[ "$RUNNER_OS" == Windows ]]; then
             curl --fail --silent --show-error --location "$url.zip" -o "$RUNNER_TEMP/dist.zip"
-            unzip -j "$RUNNER_TEMP/dist.zip" dist.exe -d "$RUNNER_TEMP"
+            "$SYSTEMROOT/System32/tar.exe" -xf "$RUNNER_TEMP/dist.zip" -C "$RUNNER_TEMP" dist.exe
           else
             curl --fail --silent --show-error --location "$url.tar.xz" | tar -xJ -C "$RUNNER_TEMP" --strip-components=1 "cargo-dist-$dist_target/dist"
           fi

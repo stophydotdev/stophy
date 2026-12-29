@@ -18,7 +18,7 @@ from tools.web_search import WebSearchTool
 
 DATA = {
     "web": [{"url": "https://bun.com", "title": "Bun", "position": 1}],
-    "json": {"results": []},
+    "items": [],
 }
 
 
@@ -29,8 +29,8 @@ class FakeStophy:
         self.reply: dict[str, Any] = {
             "success": True,
             "data": DATA,
-            "costUsd": 0.001,
-            "requestId": "req_1",
+            "cost_usd": 0.001,
+            "request_id": "req_1",
         }
 
 
@@ -71,21 +71,21 @@ def test_web_search_sends_the_inputs_and_returns_json(api: FakeStophy) -> None:
 
     messages = list(
         tool.invoke(
-            {"query": "bun runtime", "limit": 10.0, "time": "", "include_domains": "bun.com, x.com"}
+            {"query": "bun runtime", "limit": 10.0, "tbs": "", "include_domains": "bun.com, x.com"}
         )
     )
 
     assert api.requests == [
         {
             "path": "/v1/search",
-            "body": {"query": "bun runtime", "limit": 10, "includeDomains": ["bun.com", "x.com"]},
+            "body": {"query": "bun runtime", "limit": 10, "include_domains": ["bun.com", "x.com"]},
             "auth": "Bearer st_test",
         }
     ]
     assert [message.message.json_object for message in messages] == [DATA]
 
 
-def test_each_site_tool_reads_its_page_with_its_parser(api: FakeStophy) -> None:
+def test_each_site_tool_runs_its_stophy_tool(api: FakeStophy) -> None:
     credentials = {"api_key": "st_test"}
 
     list(ReadPageTool.from_credentials(credentials).invoke({"url": " https://bun.com/docs "}))
@@ -101,50 +101,74 @@ def test_each_site_tool_reads_its_page_with_its_parser(api: FakeStophy) -> None:
     )
     list(
         ProductSearchTool.from_credentials(credentials).invoke(
-            {"query": "earbuds", "max_price": 50.0, "sort": "priceLow"}
+            {"query": "earbuds", "max_price": 50.0, "sort": "price_low"}
         )
     )
-    list(JobSearchTool.from_credentials(credentials).invoke({"query": "nurse", "remote": "remote"}))
+    list(JobSearchTool.from_credentials(credentials).invoke({"query": "nurse", "posted": "week"}))
     list(
         HomeSearchTool.from_credentials(credentials).invoke(
-            {"location": "Austin, TX", "min_bedrooms": 3.0}
+            {"location": "Austin, TX", "min_bedrooms": 3.0, "max_price": 450000.0}
         )
     )
 
-    assert [message.message.json_object for message in reddit] == [DATA["json"]]
+    assert [message.message.json_object for message in reddit] == [DATA]
     assert [request["path"] for request in api.requests] == ["/v1/scrape"] * 6
+    assert type(api.requests[-1]["body"]["tool"]["options"]["max_price"]) is int
     assert [request["body"] for request in api.requests] == [
-        {"url": "https://bun.com/docs", "formats": ["markdown"]},
+        {"url": "https://bun.com/docs"},
         {
-            "url": "https://www.reddit.com/search/?q=bun+runtime&sort=new",
-            "formats": [
-                {"type": "json", "parser": "reddit-search", "options": {"subreddit": "javascript"}}
-            ],
+            "tool": {
+                "provider": "reddit",
+                "capability": "search",
+                "options": {"query": "bun runtime", "subreddit": "javascript", "sort": "newest"},
+            }
         },
         {
-            "url": "https://www.google.com/maps/search/coffee%20in%20Austin%2C%20TX",
-            "formats": [{"type": "json", "parser": "google-maps"}],
+            "tool": {
+                "provider": "google_maps",
+                "capability": "search",
+                "options": {"query": "coffee", "location": "Austin, TX"},
+            }
         },
         {
-            "url": "https://www.amazon.com/s?k=earbuds&high-price=50&s=price-asc-rank",
-            "formats": [{"type": "json", "parser": "amazon-search"}],
+            "tool": {
+                "provider": "amazon",
+                "capability": "search",
+                "options": {"query": "earbuds", "max_price": 50.0, "sort": "price_low"},
+            }
         },
         {
-            "url": "https://www.indeed.com/jobs?q=nurse",
-            "formats": [
-                {"type": "json", "parser": "indeed-search", "options": {"remote": "remote"}}
-            ],
+            "tool": {
+                "provider": "linkedin",
+                "capability": "jobs",
+                "options": {"query": "nurse", "posted": "week"},
+            }
         },
         {
-            "url": "https://www.zillow.com/homes/Austin%2C-TX_rb/",
-            "formats": [{"type": "json", "parser": "zillow-search", "options": {"minBedrooms": 3}}],
+            "tool": {
+                "provider": "zillow",
+                "capability": "search",
+                "options": {"location": "Austin, TX", "min_bedrooms": 3, "max_price": 450000},
+            }
         },
     ]
 
 
+def test_a_fractional_price_is_refused_before_any_call(api: FakeStophy) -> None:
+    tool = HomeSearchTool.from_credentials({"api_key": "st_test"})
+
+    with pytest.raises(ValueError, match="450000.5 is not a whole number"):
+        list(tool.invoke({"location": "Austin, TX", "max_price": 450000.5}))
+
+    assert api.requests == []
+
+
 def test_an_api_error_reaches_dify_with_its_message(api: FakeStophy) -> None:
     api.status = 402
-    api.reply = {"success": False, "error": "Top up, then retry.", "code": "insufficientCredits"}
+    api.reply = {
+        "success": False,
+        "error": {"code": "insufficient_balance", "message": "Top up, then retry."},
+    }
     tool = WebSearchTool.from_credentials({"api_key": "st_test"})
 
     with pytest.raises(ValueError, match="Top up, then retry."):
@@ -153,7 +177,10 @@ def test_an_api_error_reaches_dify_with_its_message(api: FakeStophy) -> None:
 
 def test_a_rejected_key_fails_validation_with_the_api_message(api: FakeStophy) -> None:
     api.status = 401
-    api.reply = {"success": False, "error": "That key is not valid.", "code": "apiKeyRequired"}
+    api.reply = {
+        "success": False,
+        "error": {"code": "unauthorized", "message": "That key is not valid."},
+    }
 
     with pytest.raises(ToolProviderCredentialValidationError, match="That key is not valid."):
         StophyProvider().validate_credentials({"api_key": "st_wrong"})

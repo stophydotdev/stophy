@@ -1,5 +1,4 @@
 ---
-"stophy": patch
 "@stophy/cli": patch
 ---
 

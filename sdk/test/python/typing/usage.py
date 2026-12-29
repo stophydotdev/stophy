@@ -1,50 +1,29 @@
 from __future__ import annotations
 
-import asyncio
+from typing import List
 
-from stophy import AsyncStophy, Stophy
-from stophy.generated.models import (
-    CrawlCancelResponse,
-    MapResponse,
-    ScrapeResponse,
-    ScrapeResponseData,
-)
+from stophy import AsyncStophy, Stophy, reply_of
 
 
-def sync_scrape() -> ScrapeResponse:
-    with Stophy() as stophy:
-        return stophy.scrape(url="https://example.com", formats=["markdown"])
+def pages(stophy: Stophy) -> List[str]:
+    page = stophy.scrape(
+        "https://a.com", formats=["markdown", {"type": "json", "prompt": "x"}]
+    )
+    found = stophy.search("bun", limit=3, scrape_options={"formats": ["markdown"]})
+    texts = [page.get("markdown", ""), page["metadata"]["url"]]
+    return texts + [
+        hit["page"].get("markdown", "") for hit in found.get("web", []) if "page" in hit
+    ]
 
 
-def sync_parsed() -> ScrapeResponse:
-    with Stophy() as stophy:
-        return stophy.parsed(
-            "google-maps", "https://www.google.com/maps/search/dentists", page=2
-        )
+def crawled(stophy: Stophy) -> List[str]:
+    job = stophy.crawl("https://a.com", limit=3, scrape_options={"mobile": True})
+    private = stophy.crawl("https://a.com", zero_data_retention=True)
+    urls = [item["metadata"]["url"] for item in job["items"] if "error" not in item]
+    return urls + private["remaining"]
 
 
-def sync_map() -> MapResponse:
-    with Stophy() as stophy:
-        return stophy.map(url="https://bun.sh")
-
-
-async def async_cancel() -> CrawlCancelResponse:
-    async with AsyncStophy() as stophy:
-        return await stophy.crawl.cancel(id="job_1")
-
-
-def request_options(stophy: Stophy) -> None:
-    stophy.batch.scrape(urls=["https://example.com"], append_to_id="job_1")
-    stophy.parse(upload_ref="upload_1")
-    stophy.search(query="Bäckerei", lang="de")
-    stophy.scrape(url="https://example.com", fast_mode=True, proxy="enhanced")
-
-
-def scrape_response(data: ScrapeResponseData) -> ScrapeResponse:
-    return {"success": True, "data": data}
-
-
-def main() -> None:
-    print(sync_scrape()["data"])
-    print(sync_map()["links"])
-    print(asyncio.run(async_cancel())["status"])
+async def tools(stophy: AsyncStophy) -> float:
+    found = await stophy.find_tools("reddit")
+    await stophy.tool("youtube", "transcript", video="x")
+    return reply_of(found).get("cost_usd", 0) + found[0]["price_usd"]

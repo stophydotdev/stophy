@@ -21,10 +21,10 @@ parameters:
     type: select
     required: false
     options:
-      - value: forSale
+      - value: for_sale
         label:
           en_US: For sale
-      - value: forRent
+      - value: for_rent
         label:
           en_US: For rent
       - value: sold
