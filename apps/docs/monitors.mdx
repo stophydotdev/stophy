@@ -1,0 +1,88 @@
+---
+title: "Monitors"
+description: "Schedule a scrape, search or site tool and receive a webhook when a page changes, a price drops or a new result appears."
+icon: "bell"
+---
+
+import Setup from '/snippets/setup.mdx'
+import Example from '/snippets/monitors-example.mdx'
+
+- [Watch a page](#choose-what-to-watch) for edits or track new search results.
+- [Set an alert](#choose-when-to-alert) for a single field, such as a price.
+- [Pause checks](#change-pause-or-delete) when you no longer need updates.
+
+## Watch a book price
+
+<Example />
+
+<Setup />
+
+## Choose what to watch
+
+Try the request once before scheduling it. For the book above, [scrape the price as JSON](/scrape#get-fields-as-json) and check that `data.json.price` is a number. A price formatted as text with a currency symbol won’t give you a numeric threshold to compare.
+
+Copy the request body into `run`. Omit `max_age` because monitors always fetch fresh data.
+
+| Request in `run` | What counts as a change |
+| --- | --- |
+| `url` | A line of the page's text changed. |
+| `url` with the `json` format | A field changed. |
+| `tool` | A field changed, or the list has a new item. |
+| `query` | A new page appears in the search results. |
+
+## Choose when to alert
+
+By default, Stophy sends a webhook for every change. Add `alert` to narrow down which changes matter to you.
+
+| `alert` | Sends a webhook when |
+| --- | --- |
+| `{"field": "price"}` | The price changes. Use dot notation for nested fields, such as `price.amount`. |
+| `{"field": "price", "below": 40}` | The number goes below 40. |
+| `{"field": "price", "above": 60}` | The number goes above 60. |
+| `{"new": true}` | A site tool or search returns an item it hasn't returned before. |
+
+Field alerts require the `json` format or a site tool. Threshold alerts fire when the value crosses the threshold. For example, a drop from 42 to 39 triggers the `below` alert above. A further drop to 37 doesn’t.
+
+When a [monitor event](/webhooks#monitor-events) arrives, use `monitor_id` to find the book in your app. For a price alert, read `from` and `to` in `changes`. For a search alert, read `new_items`. [Private mode](/scrape#private-mode) omits these values.
+
+## Check a missing alert
+
+Call `GET /v1/monitor/{id}`. Check that the monitor is `active` and compare `last_check.checked_at` and `next_check_at` with the time of the change. A daily check can miss a price that drops and goes back up between checks.
+
+If a check ran after the change, look at `last_check.status`.
+
+| Status | What to check |
+| --- | --- |
+| `first` | The first check sets the value to compare against. Wait for the next check. |
+| `same` | Check your alert rule. |
+| `alerted` | Check `webhook_error` and confirm that your server [acknowledged the webhook](/webhooks#acknowledge-delivery). |
+| `failed` | Read `last_check.error` to see why the call failed. |
+
+## Change, pause or delete
+
+| Request | What it does |
+| --- | --- |
+| `GET /v1/monitor` | Lists 20 monitors per page. Pass `next_cursor` as `?cursor=` to fetch the next page. |
+| `GET /v1/monitor/{id}` | Returns the monitor’s configuration and latest check. |
+| `PATCH /v1/monitor/{id}` | Update `name`, `every`, `alert` or `webhook`. Send `{"paused": true}` to pause checks or `{"paused": false}` to resume them. |
+| `DELETE /v1/monitor/{id}` | Deletes the monitor. |
+
+Set `name` or `alert` to `null` to clear it. To change the request in `run`, create a new monitor.
+
+## Options
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `run` | Required | The body of a [scrape](/scrape), [site tool](/site-tools) or [search](/search). For [private mode](/scrape#private-mode), put `zero_data_retention` here, inside `run`. |
+| `every` | Required | Time between checks. Choose `15m`, `1h`, `6h`, `1d` or `7d`. |
+| `webhook` | Required | A public `url` with optional `headers` and `metadata`. |
+| `alert` | Every change | [Choose which changes to report](#choose-when-to-alert). |
+| `name` | None | Use 1 to 100 characters. |
+
+## Limits and errors
+
+- You can have 1,000 monitors.
+- Each check costs the same as the call in `run`. A failed check is free.
+- Failed checks don’t trigger change alerts. After 10 consecutive failures, Stophy stops the monitor and sends `monitor.stopped`. An empty balance or invalid API key stops the monitor immediately.
+
+[Errors](/api-reference/errors) lists the codes.

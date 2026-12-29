@@ -1,0 +1,76 @@
+---
+title: "Vercel AI SDK"
+description: "Give a Vercel AI SDK model tools to search the web, read pages and find posts, places, products, jobs or homes."
+icon: "sparkles"
+---
+
+## Install
+
+Set [`STOPHY_API_KEY`](/quickstart) where your agent runs.
+
+```bash
+npm install @stophy/ai-sdk ai zod
+```
+
+## Preview a page without a model
+
+Call `execute` on `readPage()` to test your Stophy key before connecting a model. This example uses AI SDK 7. Set `max_chars` to 19 to see how the tool splits a page.
+
+```typescript
+import { readPage } from "@stophy/ai-sdk";
+
+const part = await readPage().execute?.(
+  { url: "https://www.iana.org/help/example-domains", max_chars: 19 },
+  { toolCallId: "preview", messages: [], context: {} },
+);
+if (part && "markdown" in part) {
+  console.log(part.markdown);
+  console.log(part.next_start);
+}
+```
+
+```text Output
+# Example Domains
+
+18
+```
+
+The preview ends at whitespace. To continue, send the same URL with `start` set to the returned `next_start` (18 here). Each part is a new paid read.
+
+`readPage` returns up to 40,000 characters by default. When a result includes `next_start`, `total_chars` tells you how long the full page is. Stop when `next_start` is absent.
+
+## Search and read a page
+
+This example uses Vercel AI Gateway. For local development, set `AI_GATEWAY_API_KEY`.
+
+Give `generateText` two tools. The model can use `webSearch` to find the release notes and `readPage` to check what changed. It has up to five steps. The final answer is in `text`.
+
+```typescript
+import { generateText, stepCountIs } from "ai";
+import { readPage, webSearch } from "@stophy/ai-sdk";
+
+const { text } = await generateText({
+  model: "openai/gpt-5-mini",
+  prompt: "What changed in the latest Bun release?",
+  tools: { webSearch: webSearch(), readPage: readPage() },
+  stopWhen: stepCountIs(5),
+});
+```
+
+## Choose tools
+
+| Tool | What the model gets |
+| --- | --- |
+| `webSearch` | Ranked results with URLs, titles and descriptions |
+| `readPage` | Page text as Markdown |
+| `redditSearch` | Reddit posts with scores and comment counts |
+| `placeSearch` | Google Maps listings with ratings, review counts and hours |
+| `productSearch` | Amazon products with prices, ratings and links |
+| `jobSearch` | LinkedIn jobs with company, location and salary when listed |
+| `homeSearch` | Zillow listings with prices, bedrooms and bathrooms |
+
+For other sites, use `findTools` and `tool` in the [TypeScript client](/typescript#find-a-site-tool).
+
+## Settings and errors
+
+Set `apiKey`, `timeoutMs` or `maxRetries` on each tool that needs its own [client settings](/typescript). If a call fails, the AI SDK passes the [Stophy error](/sdks#errors) message to the model.

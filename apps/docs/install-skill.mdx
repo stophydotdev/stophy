@@ -1,0 +1,42 @@
+---
+title: "Skills"
+description: "Give Claude Code, Cursor, Codex and other coding agents instructions for choosing and running Stophy commands."
+icon: "wand-magic-sparkles"
+---
+
+Each skill teaches your agent a task, such as getting a video transcript or tracking a price change. Your agent runs the [CLI](/install-cli) in a shell. If it can't run commands, connect it to the [MCP server](/install-mcp) instead.
+
+## Install the skills
+
+Install the CLI and sign in first. Check that the code in your browser matches the one in your terminal before you approve. If you're already signed in, run just the last command.
+
+```bash
+npm install -g @stophy/cli
+stophy login
+npx skills add stophydotdev/stophy
+```
+
+## What you get
+
+| Skill | Task |
+| --- | --- |
+| `stophy` | Sign in, choose a command and handle errors |
+| `stophy-search` | Search the web |
+| `stophy-scrape` | Read pages and documents |
+| `stophy-crawl` | List or read a whole site |
+| `stophy-tools` | Get data from sites like YouTube, Reddit and Amazon |
+| `stophy-browser` | Click, type and sign in |
+| `stophy-monitor` | Watch for changes |
+| `stophy-build` | Add Stophy to your app's code |
+
+## Try a skill
+
+Try a request that calls for the [YouTube transcript tool](/site-tools). Your agent should find the tool, fetch the transcript and use it to write the summary.
+
+```text
+Get the transcript of https://www.youtube.com/watch?v=jNQXAC9IVRw and summarize it.
+```
+
+## Skills or MCP
+
+Use skills when you want the agent to work in your terminal. Choose [MCP](/install-mcp) when you want it to call Stophy tools over HTTP. If you use Claude Code, `stophy init` can sign you in and set up both.

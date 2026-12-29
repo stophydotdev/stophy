@@ -1,0 +1,153 @@
+---
+title: "Parse"
+description: "Extract Markdown or structured data from a document. Upload a local file or pass a URL, even for scanned PDFs."
+icon: "file-pdf"
+---
+
+import Setup from '/snippets/setup.mdx'
+import Example from '/snippets/parse-example.mdx'
+
+- [Read a PDF from a link](#read-a-pdf-from-a-link) or [upload a file](#upload-a-file).
+- [Keep page numbers](#cite-the-original-page) so you can cite a passage.
+- [Extract fields as JSON](#get-fields-as-json) from a form.
+
+## Read a PDF from a link
+
+Send the document URL to `POST /v1/parse`. The IRS publishes Form W-9 and its instructions in one PDF. Set `pages` to `"1"` to read just the form.
+
+<Example />
+
+<Setup />
+
+Read `data.markdown` in the HTTP response or `markdown` in the SDKs. To check how much of the file you processed, compare `metadata.num_pages` with `metadata.total_pages`. Here, Stophy parsed one of six pages.
+
+## Cite the original page
+
+To quote the instructions that follow the W-9, select pages 2 and 3. The `pages` option selects what to read. The `"pages"` format keeps each page’s text and number together.
+
+```json Body
+{
+  "url": "https://www.irs.gov/pub/irs-pdf/fw9.pdf",
+  "pages": "2-3",
+  "formats": ["pages"]
+}
+```
+
+```json data.pages (Markdown shortened)
+[
+  { "number": 2, "markdown": "Form W-9 (Rev. 3-2024) Page 2\n\nmust obtain your correct taxpayer identification number (TIN), which…" },
+  { "number": 3, "markdown": "Form W-9 (Rev. 3-2024) Page 3\n\nCertain payees and payments are exempt from backup withholding.…" }
+]
+```
+
+For a citation about backup withholding, use `data.pages[1].number` (3). The array index starts at zero even when you skip pages at the start of the file.
+
+## Upload a file
+
+Save this table as `price.csv`.
+
+```csv
+name,price
+Pen,2
+Book,12
+```
+
+Upload the file as multipart form data. Send any options as JSON in the `options` field. The SDKs and CLI build the form for you.
+
+<CodeGroup>
+```bash curl
+curl https://api.stophy.dev/v1/parse \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -F file=@price.csv \
+  -F 'options={"formats": ["markdown"]}'
+```
+```typescript TypeScript
+import { readFile } from "node:fs/promises";
+
+const file = new File([await readFile("price.csv")], "price.csv");
+const document = await stophy.parse(file);
+```
+```python Python
+from pathlib import Path
+
+document = stophy.parse(Path("price.csv"))
+```
+```bash CLI
+stophy parse price.csv
+```
+</CodeGroup>
+
+```json Response
+{
+  "success": true,
+  "data": {
+    "markdown": "| name | price |\n| --- | --- |\n| Pen | 2 |\n| Book | 12 |",
+    "metadata": {
+      "file_name": "price.csv",
+      "content_type": "text/csv",
+      "num_pages": 1,
+      "total_pages": 1,
+      "truncated": false
+    }
+  },
+  "cost_usd": 0.001,
+  "request_id": "req_wN_QHBuwx3i6tCOv"
+}
+```
+
+## Get fields as JSON
+
+To capture the form number and revision date without parsing the Markdown yourself, define both fields in a [JSON Schema](/scrape#get-fields-as-json).
+
+```json Body
+{
+  "url": "https://www.irs.gov/pub/irs-pdf/fw9.pdf",
+  "pages": "1",
+  "formats": [{
+    "type": "json",
+    "schema": {
+      "type": "object",
+      "properties": { "form": { "type": "string" }, "revision": { "type": "string" } }
+    }
+  }]
+}
+```
+
+```json data.json
+{ "form": "W-9", "revision": "March 2024" }
+```
+
+## Options
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `url` | | A link to the document. Send this or upload a file. |
+| `pages` | all | A single page (`"3"`) or range (`"1-5"`). You pay only for the pages you select. |
+| `formats` | `["markdown"]` | `markdown`, `html`, `links`, `images`, `pages` (each page's `number` with its `markdown` or `html`), `summary`, or a `json` object with a `schema`. |
+| `ocr` | `auto` | `auto` uses optical character recognition on scanned pages. `off` disables OCR and `force` applies it to every PDF page. With the `pages` format, check each page’s `ocr` flag. |
+| `zero_data_retention` | `false` | [Private mode](/scrape#private-mode). Incompatible with `json` and `summary`. |
+
+## File types
+
+Stophy detects the file type from its contents.
+
+| Kind | Types |
+| --- | --- |
+| Documents | PDF, DOCX, PPTX, XLSX, ODT, ODS, ODP, RTF, EPUB |
+| Text and data | TXT, Markdown, CSV, TSV, JSON, XML, HTML, MHTML, RSS, Atom, SRT, VTT, Jupyter notebooks |
+| Images | PNG, JPEG, TIFF, WebP |
+| Archives | ZIP, TAR, WARC |
+
+`GET /v1/parse/formats` returns this list with every file extension.
+
+## Limits and errors
+
+Files can be up to 50 MB. Requests time out after 210 seconds. Stophy doesn’t retain the file or its text. See [Parse pricing](/pricing#search-map-and-parse).
+
+| Code | Cause | What to do |
+| --- | --- | --- |
+| `payload_too_large` | The uploaded file is over 50 MB. | Split the file. |
+| `page_too_large` | The document is too large to read. | Send fewer `pages`. |
+| `unsupported_content` | The file type is unsupported or the file contains no text. | Check the supported file types above. |
+
+[Errors](/api-reference/errors) lists the other codes.

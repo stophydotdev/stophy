@@ -1,0 +1,79 @@
+---
+title: "Prices"
+description: "See what you pay for each Stophy request, how to check a charge and when you qualify for a bonus on your next top-up."
+icon: "tag"
+---
+
+You get $2 in free credit once per verified email address. You pay as you go, with no subscription, and your balance never expires.
+
+Failed requests are free. You can [add funds](#add-balance) by card or [review spending by endpoint](/account#balance-and-usage).
+
+## Pages
+
+The same rate applies whether you [scrape one page](/scrape), [crawl a site](/crawl), [submit a batch of URLs](/crawl#read-a-list-of-links) or [read pages from search results](/search#read-the-pages-too).
+
+| Page or add-on | Per page | Per 1,000 pages |
+| --- | --- | --- |
+| `auto` or `standard` proxy | $0.001 | $1 |
+| `premium` proxy | $0.004 | $4 |
+| One or more AI formats (`json`, `question`, `summary`) | +$0.007 | +$7 |
+| [Private mode](/scrape#private-mode) | +$0.0005 | +$0.50 |
+
+For example, a standard scrape with both `json` and `summary` costs $0.008. You pay the AI fee once per page, even if you request several AI formats.
+
+If you use `prompt` to plan a crawl, add $0.007 once for the entire crawl.
+
+Cached and live pages cost the same. A failed scrape is free. If the site returns a 404 page and Stophy successfully extracts its text, you pay the usual page rate. Check `metadata.status_code` to see the site's HTTP status.
+
+## Site tools
+
+A [site tool](/site-tools) costs $0.001 per request, or $0.0015 in private mode. Finding a tool is free, and you only pay for a tool request if it returns data.
+
+## Search, Map and Parse
+
+| Call | Price |
+| --- | --- |
+| [Search](/search), per group of up to 10 results from each source | $0.001 |
+| [Map](/map), per call | $0.001 |
+| [Parse](/parse), per page of a PDF or slide deck | $0.001 |
+| [Parse](/parse), per 3,000 words of any other file | $0.001 |
+| [Parse](/parse) with `json` or `summary`, per file | +$0.007 |
+
+Search counts each source separately. For example, 8 web results and 2 news results cost $0.002. If you also request the page content, [page rates](#pages) apply.
+
+Empty searches and maps are free. Private mode adds $0.0005 per search or map. Parse has no extra charge for private mode or scanned pages.
+
+## Browsers
+
+| Usage | Price |
+| --- | --- |
+| Session time | $0.06 per hour, rounded up to the next minute |
+| Direct traffic | $0.20 per GB |
+| Residential traffic | $5 per GB |
+
+A [browser](/browsers) that fails to start is free. Once it starts, [stop it](/browsers#stop-it) when you finish to avoid paying for idle time.
+
+## Monitors
+
+Each successful [monitor](/monitors) check costs the same as running the underlying request yourself. Failed checks, storage and webhook delivery are free. Use `monthly_cost_usd` to estimate your monthly spend.
+
+## See what a call cost
+
+Check `cost_usd` in the response to a billable request. For a crawl, batch or browser session, use `data.total_cost_usd` to see the running total. Save the request or job ID to [look up the receipt](/account#look-up-one-charge) later.
+
+Stophy reserves the maximum possible cost before it starts a request and releases any unused funds afterward. If your balance is positive but too low to cover that amount, the API returns `insufficient_balance`.
+
+If you receive `charge_unresolved` or lose the connection before you get a response, [check the charge](/api-reference/errors#when-a-charge-is-not-known) before you retry.
+
+## Add balance
+
+Add $10 to $1,000 by card on the [billing page](https://stophy.dev/billing). Payments of $100 or more earn one bonus based on the amount you add.
+
+| Payment | Bonus | Example |
+| --- | --- | --- |
+| $10 to $99 | none | $10 for $10 |
+| $100 to $499 | 25% | $125 for $100 |
+| $500 to $999 | 35% | $675 for $500 |
+| $1,000 | 55% | $1,550 for $1,000 |
+
+Turn on auto top-up to refill your balance when it runs low. You choose the monthly limit. Your total payments determine your [rate limits](/limits).

@@ -1,0 +1,148 @@
+---
+title: "Search"
+description: "Search the web, news and images in one request. Include page content when you need more than a search snippet."
+icon: "magnifying-glass"
+---
+
+import Setup from '/snippets/setup.mdx'
+import Example from '/snippets/search-example.mdx'
+
+- [Search news or images](#search-news-or-images) alongside web pages.
+- [Choose which sites to search](#choose-which-sites-to-search) or [filter by date](#filter-by-date).
+- [Read the top pages](#read-the-pages-too) in the same request.
+
+## Find web pages
+
+Send a query to `POST /v1/search`. This example looks for the top three results for the PostgreSQL 18 release notes.
+
+<Example />
+
+<Setup />
+
+Results appear in `data.web` in the HTTP response and `web` in the SDKs, with the best match first. Each result includes a `date` when available.
+
+Use `description` to decide which pages to read. By default, it contains the search engine’s snippet. If Stophy has a cached copy, you get a relevant Markdown excerpt of up to 3,000 characters at the same price. For full text, [include page content](#read-the-pages-too) or [scrape](/scrape) selected URLs.
+
+## Search news or images
+
+Set `sources` to one or more sources. Each has its own list in `data` and its own [price](/pricing#search-map-and-parse). The `limit` applies separately to each list, so a limit of 3 with `["web", "news"]` returns up to three web results and three news stories.
+
+| Source | Fields you may see |
+| --- | --- |
+| `web` (default) | `url`, `title`, `description`, `date`, `position` |
+| `news` | The same fields as `web`, plus `publisher` and `image` |
+| `images` | `url` (the page), `image` (the picture), `title`, `width`, `height`, `thumbnail` (preview), `position` |
+| `tools` | [Site tools](/site-tools#find-a-tool) that match your query. Tool searches are free. |
+
+This example finds two news stories from the past week. Look for them in `data.news`.
+
+```json Body
+{ "query": "semiconductor exports", "sources": ["news"], "limit": 2, "tbs": "qdr:w" }
+```
+
+```json Response (cut to one result, its description shortened and its image left out)
+{
+  "success": true,
+  "data": {
+    "news": [
+      {
+        "url": "https://abcnews.com/International/wireStory/new-us-chip-export-curbs-impact-china-world-139205989",
+        "title": "What to know about how new US chip export curbs would impact China and the world - ABC News",
+        "description": "Apart from chip-tracking mechanisms for advanced semiconductors shipped overseas, it tightens U.S. oversight of exports of advanced but lower-tier chips. …",
+        "date": "2026-12-28",
+        "publisher": "ABC News",
+        "position": 1
+      }
+    ]
+  },
+  "cost_usd": 0.001,
+  "request_id": "req_vVbvCQwhNhUE1xEj"
+}
+```
+
+## Choose which sites to search
+
+For Bun’s own SQLite documentation, set `include_domains` to `["bun.com"]`. To find third-party tutorials instead, put `bun.com` in `exclude_domains`. If you already know which section of the site to search, [Map](/map#keep-only-billing-guides) also lets you filter by path.
+
+## Read the pages too
+
+Suppose you want the first guide in full and a second link as a fallback. Set `limit` to 2 for the search and `scrape_options.limit` to 1 for the pages to fetch.
+
+```json Body
+{
+  "query": "bun sqlite",
+  "limit": 2,
+  "include_domains": ["bun.com"],
+  "scrape_options": { "formats": ["markdown"], "limit": 1 }
+}
+```
+
+```json Response (titles, descriptions and metadata omitted, Markdown shortened)
+{
+  "success": true,
+  "data": {
+    "web": [
+      {
+        "url": "https://bun.com/docs/runtime/sqlite",
+        "page": { "markdown": "# SQLite\n\nBun natively implements a high-performance SQLite3 driver.…" },
+        "position": 1
+      },
+      { "url": "https://bun.com/reference/bun/sqlite", "position": 2 }
+    ]
+  },
+  "cost_usd": 0.002,
+  "request_id": "req_SPm1fzLDwNDOBH1W"
+}
+```
+
+The guide’s Markdown is in `data.web[0].page.markdown`. The reference page has no `page` because it falls outside the scrape limit. If a result inside the limit has no `page`, check [warnings](#warnings) for `scrape_failed`.
+
+### Pick the pages yourself
+
+For a query that returns both tutorials and API references, you might only want the references. Leave out `scrape_options`, check each result’s `url` and `description`, then send the URLs you picked to [Scrape](/scrape) or a [batch](/crawl#read-a-list-of-links).
+
+Use this two-step approach for screenshots, branding or custom headers. Search defaults to the `standard` proxy and doesn’t support those [scrape options](/scrape#options) or screenshot actions.
+
+## Filter by date
+
+| `tbs` | Results from |
+| --- | --- |
+| `qdr:h` | The past hour. Include `news` in `sources`. |
+| `qdr:d`, `qdr:w`, `qdr:m`, `qdr:y` | The past day, week, month or year |
+| `cdr:1,cd_min:12/01/2026,cd_max:12/15/2026` | Between two dates, written month/day/year |
+
+Add `sbd:1` to sort by date, like `qdr:w,sbd:1`.
+
+## Options
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `query` | required | What to search for. Up to 400 characters. |
+| `sources` | `["web"]` | `web`, `news`, `images`, `tools`. |
+| `limit` | `10` | Results for each source, up to 100. |
+| `country` | `us` | Two-letter code of the country to search from. |
+| `lang` | | Two-letter language code. |
+| `location` | | A city or region such as `Austin, Texas`, up to 100 characters. Check [warnings](#warnings) for skipped filters. |
+| `include_domains` | | Only these sites. Up to 50. |
+| `exclude_domains` | | Skip up to 50 sites. |
+| `tbs` | | The [date filter](#filter-by-date). |
+| `safe` | `true` | Hides adult results. |
+| `scrape_options` | | [Read pages in the same call](#read-the-pages-too). |
+| `max_age` | `604800000` | Maximum age of cached pages used for `description` or `scrape_options`, in milliseconds. Defaults to 7 days, up to 30 days. Use `0` to bypass the cache. Stophy can reuse results for identical searches for 10 minutes unless you set a shorter `max_age`. |
+| `timeout` | `60000` | Request timeout in milliseconds, from 3,000 to 60,000. |
+| `zero_data_retention` | `false` | [Private mode](/scrape#private-mode). |
+
+## Warnings
+
+A search can succeed even if one source fails. Check `warnings` before assuming you have all the results. Each warning includes a `code` and a `message`, plus `source`, `param` or `position` when relevant.
+
+| Code | What happened |
+| --- | --- |
+| `source_blocked`, `source_timeout`, `source_unavailable` | Stophy couldn’t retrieve results from this source. |
+| `parse_incomplete` | Some results may be missing. |
+| `unsupported_filter`, `option_ignored` | A filter couldn't be used. |
+| `scrape_failed` | The page at `position` couldn't be read. It is free. |
+
+## Limits and errors
+
+Stophy bills each source separately in [groups of 10 results](/pricing#search-map-and-parse). Empty results are free. If all sources fail, Stophy returns an [error](/api-reference/errors) at no charge.

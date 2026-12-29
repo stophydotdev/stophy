@@ -1,0 +1,5635 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Stophy API",
+    "version": "1",
+    "description": "Search the web, read pages and documents, use browsers and watch for changes."
+  },
+  "servers": [
+    {
+      "url": "https://api.stophy.dev"
+    }
+  ],
+  "security": [
+    {
+      "key": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Scrape"
+    },
+    {
+      "name": "Search"
+    },
+    {
+      "name": "Map"
+    },
+    {
+      "name": "Crawl"
+    },
+    {
+      "name": "Batch scrape"
+    },
+    {
+      "name": "Parse"
+    },
+    {
+      "name": "Browsers"
+    },
+    {
+      "name": "Profiles"
+    },
+    {
+      "name": "Monitors"
+    },
+    {
+      "name": "Account"
+    }
+  ],
+  "paths": {
+    "/v1/scrape": {
+      "post": {
+        "operationId": "scrape",
+        "tags": [
+          "Scrape"
+        ],
+        "summary": "Read a page or run a site tool",
+        "description": "Send `url` to [read a page](/scrape) or `tool` to [get structured data from a site](/site-tools). Choose one per request. For a page, each [format](/scrape#choose-formats) you request adds a field to `data`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PageRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ToolRequest"
+                  }
+                ]
+              },
+              "example": {
+                "url": "https://www.iana.org/help/example-domains"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Page content and metadata, or the result of your site tool.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Page"
+                        },
+                        {
+                          "type": "object",
+                          "title": "Site tool",
+                          "description": "The fields depend on the tool. For lists, check `next_cursor` for more results after `items`.",
+                          "additionalProperties": true
+                        }
+                      ]
+                    },
+                    "cost_usd": {
+                      "type": "number",
+                      "description": "Cost of this request in US dollars."
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "cost_usd",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "markdown": "# Example Domains\n\nA number of domains such as `example.com` and `example.org` are maintained for documentation purposes. These domains may be used as illustrative examples in documents without prior coordination with us. They are not avail…",
+                    "metadata": {
+                      "title": "Example Domains",
+                      "favicon": "https://www.iana.org/static/img/bookmark_icon.e14a2530b3e9.ico",
+                      "url": "https://www.iana.org/help/example-domains",
+                      "source_url": "https://www.iana.org/help/example-domains",
+                      "status_code": 200,
+                      "content_type": "text/html; charset=utf-8",
+                      "proxy_used": "standard"
+                    }
+                  },
+                  "cost_usd": 0.001,
+                  "request_id": "req_9xC1Fmt0bIsiY41j"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/search": {
+      "post": {
+        "operationId": "search",
+        "tags": [
+          "Search"
+        ],
+        "summary": "Search",
+        "description": "Choose one or more sources. The `limit` applies to each source separately. To [read pages with the results](/search#read-the-pages-too), add `scrape_options` and look for `page` on each result.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              },
+              "example": {
+                "query": "postgres 18 release notes",
+                "limit": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Results grouped by source. Check [warnings](/search#warnings) if a source or page is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "web": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/SearchResult"
+                          }
+                        },
+                        "news": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/SearchResult"
+                          }
+                        },
+                        "images": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ImageResult"
+                          }
+                        },
+                        "tools": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ToolResult"
+                          }
+                        }
+                      }
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Warning"
+                      }
+                    },
+                    "cost_usd": {
+                      "type": "number",
+                      "description": "Cost of this request in US dollars."
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "cost_usd",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "web": [
+                      {
+                        "url": "https://www.postgresql.org/about/news/postgresql-18-released-3142/",
+                        "title": "PostgreSQL: PostgreSQL 18 Released!",
+                        "description": "The [PostgreSQL Global Development Group](https://www.postgresql.org) today announced the release of [PostgreSQL 18](https://www.postgresql.org/docs/18/release-18.html), the latest version of the world's most advanced open source database. …",
+                        "date": "2025-09-25",
+                        "position": 3
+                      }
+                    ]
+                  },
+                  "cost_usd": 0.001,
+                  "request_id": "req_EN08aRsany09Puur"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/map": {
+      "post": {
+        "operationId": "map",
+        "tags": [
+          "Map"
+        ],
+        "summary": "List a site's pages",
+        "description": "[Filter URLs by topic or path](/map) before you fetch page content. Pick the URLs you want from `data.links` and send them to a [batch](/crawl#read-a-list-of-links).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapRequest"
+              },
+              "example": {
+                "url": "https://docs.stripe.com",
+                "search": "webhooks",
+                "limit": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Matching links with titles, descriptions and dates when available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "links": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "lastmod": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "links"
+                      ]
+                    },
+                    "cost_usd": {
+                      "type": "number",
+                      "description": "Cost of this request in US dollars."
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "cost_usd",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "links": [
+                      {
+                        "url": "https://docs.stripe.com/billing/subscriptions/webhooks"
+                      },
+                      {
+                        "url": "https://docs.stripe.com/changelog/acacia/2024-09-30/billing-due-date-webhooks"
+                      },
+                      {
+                        "url": "https://docs.stripe.com/changelog/basil/2025-03-31/billing-meter-webhooks"
+                      }
+                    ]
+                  },
+                  "cost_usd": 0.001,
+                  "request_id": "req_m83DDt-xqlH-MVb5"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/crawl": {
+      "post": {
+        "operationId": "startCrawl",
+        "tags": [
+          "Crawl"
+        ],
+        "summary": "Start a crawl",
+        "description": "Follow links from one or more starting URLs. Use `include_paths` to stay within a section of the site. If you already have the exact list of pages to read, [start a batch](/crawl#read-a-list-of-links).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrawlRequest"
+              },
+              "example": {
+                "url": "https://bun.com/docs/bundler",
+                "limit": 3,
+                "include_paths": [
+                  "^/docs/bundler"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Save `data.id` to [fetch results](/crawl#get-the-results) as pages finish.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/JobStart"
+                    },
+                    "cost_usd": {
+                      "type": "number",
+                      "description": "Cost of this request in US dollars."
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "cost_usd",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": "crawl_kvabBeFFgjn4iEUv",
+                    "status": "queued"
+                  },
+                  "cost_usd": 0,
+                  "request_id": "req_kvabBeFFgjn4iEUv"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "In [private mode](/scrape#private-mode), read the pages directly from `data.items`. There is no job ID. Check `data.remaining` for URLs the crawl didn’t visit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "completed",
+                            "partial"
+                          ]
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Page"
+                          }
+                        },
+                        "failed": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string"
+                              },
+                              "error": {
+                                "$ref": "#/components/schemas/ItemError"
+                              }
+                            }
+                          }
+                        },
+                        "remaining": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "URLs the crawl has yet to visit."
+                        }
+                      }
+                    },
+                    "cost_usd": {
+                      "type": "number",
+                      "description": "Cost of this request in US dollars."
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "cost_usd",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/crawl/active": {
+      "get": {
+        "operationId": "listActiveCrawl",
+        "tags": [
+          "Crawl"
+        ],
+        "summary": "List active crawls",
+        "description": "Find a crawl that's still queued or running. Use its `id` to check progress or stop it. Once a crawl finishes, use its ID to [fetch the results](/crawl#get-the-results) directly.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous response. Omit it for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 25 queued or running crawls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Job"
+                          }
+                        },
+                        "next_cursor": {
+                          "type": "string",
+                          "description": "Pass this value as `cursor` to fetch the next page."
+                        }
+                      },
+                      "required": [
+                        "items"
+                      ]
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/crawl/{id}": {
+      "get": {
+        "operationId": "getCrawl",
+        "tags": [
+          "Crawl"
+        ],
+        "summary": "Get a crawl's results",
+        "description": "Read `data.items` as pages finish. Check `data.next_cursor` even after the crawl finishes. A completed crawl can still have another page of results.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous response. Omit it for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Crawl status, running cost and up to 100 processed pages. Check each item for an `error` before reading its content.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Job"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": "crawl_kvabBeFFgjn4iEUv",
+                    "status": "completed",
+                    "total": 3,
+                    "completed": 3,
+                    "failed": 0,
+                    "total_cost_usd": 0.003,
+                    "created_at": "2026-12-29T04:10:30Z",
+                    "completed_at": "2026-12-29T04:10:33Z",
+                    "expires_at": "2026-12-30T04:10:33Z",
+                    "items": [
+                      {
+                        "index": 0,
+                        "markdown": "# Bundler\n\nBun's fast native bundler for JavaScript, TypeScript, JSX, and more\n\nUse Bun's native bundler through the `bun build` CLI command or the `Bun.build()` JavaScript API.\n\n### At a Glance\n\n- JS API: `await Bun.build({ entrypoints, ou…",
+                        "metadata": {
+                          "canonical_url": "https://bun.com/docs/bundler",
+                          "content_type": "text/html; charset=utf-8",
+                          "description": "Bun's fast native bundler for JavaScript, TypeScript, JSX, and more",
+                          "favicon": "https://bun.com/favicon.ico",
+                          "image": "https://bun.com/og/docs/bundler.png",
+                          "language": "en",
+                          "proxy_used": "standard",
+                          "site_name": "Bun",
+                          "source_url": "https://bun.com/docs/bundler",
+                          "status_code": 200,
+                          "title": "Bundler | Bun Docs",
+                          "type": "website",
+                          "url": "https://bun.com/docs/bundler"
+                        },
+                        "url": "https://bun.com/docs/bundler"
+                      },
+                      {
+                        "index": 1,
+                        "markdown": "# Fullstack dev server\n\nBuild fullstack applications with Bun's integrated dev server that bundles frontend assets and handles API routes\n\nTo get started, import HTML files and pass them to the `routes` option in `Bun.serve()`.\n\n```\nimport …",
+                        "metadata": {
+                          "canonical_url": "https://bun.com/docs/bundler/fullstack",
+                          "content_type": "text/html; charset=utf-8",
+                          "description": "Build fullstack applications with Bun's integrated dev server that bundles frontend assets and handles API routes",
+                          "favicon": "https://bun.com/favicon.ico",
+                          "image": "https://bun.com/og/docs/bundler/fullstack.png",
+                          "language": "en",
+                          "proxy_used": "standard",
+                          "site_name": "Bun",
+                          "source_url": "https://bun.com/docs/bundler/fullstack",
+                          "status_code": 200,
+                          "title": "Fullstack dev server | Bun Docs",
+                          "type": "website",
+                          "url": "https://bun.com/docs/bundler/fullstack"
+                        },
+                        "url": "https://bun.com/docs/bundler/fullstack"
+                      },
+                      {
+                        "index": 2,
+                        "markdown": "# Hot reloading\n\nHot Module Replacement (HMR) for Bun's development server\n\nHot Module Replacement (HMR) updates modules in a running application without a full page reload, preserving application state.\n\nHMR is enabled by default when usin…",
+                        "metadata": {
+                          "canonical_url": "https://bun.com/docs/bundler/hot-reloading",
+                          "content_type": "text/html; charset=utf-8",
+                          "description": "Hot Module Replacement (HMR) for Bun's development server",
+                          "favicon": "https://bun.com/favicon.ico",
+                          "image": "https://bun.com/og/docs/bundler/hot-reloading.png",
+                          "language": "en",
+                          "proxy_used": "standard",
+                          "site_name": "Bun",
+                          "source_url": "https://bun.com/docs/bundler/hot-reloading",
+                          "status_code": 200,
+                          "title": "Hot reloading | Bun Docs",
+                          "type": "website",
+                          "url": "https://bun.com/docs/bundler/hot-reloading"
+                        },
+                        "url": "https://bun.com/docs/bundler/hot-reloading"
+                      }
+                    ]
+                  },
+                  "request_id": "req_q8Qq4PA3QqvXhBgX"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "cancelCrawl",
+        "tags": [
+          "Crawl"
+        ],
+        "summary": "Stop a crawl",
+        "description": "Stop the crawl from visiting more pages. You can still [retrieve finished pages](/crawl#get-the-results) and you pay for them.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The crawl's status and results so far.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Job"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/crawl/{id}/errors": {
+      "get": {
+        "operationId": "getCrawlErrors",
+        "tags": [
+          "Crawl"
+        ],
+        "summary": "List a crawl's errors",
+        "description": "Use `items` to see why individual pages failed. Check `robots_blocked` for URLs the site asked crawlers to skip.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous response. Omit it for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Failed pages and a separate list of URLs blocked by `robots.txt`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/JobErrors"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "items": [],
+                    "robots_blocked": []
+                  },
+                  "request_id": "req_VpaaaApeXPxJeY4S"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/batch/scrape": {
+      "post": {
+        "operationId": "startBatch",
+        "tags": [
+          "Batch scrape"
+        ],
+        "summary": "Start a batch",
+        "description": "Send a list of URLs and put the [scrape options](/scrape#options) alongside `urls`. The same options apply to every page. To discover more pages by following links, [start a crawl](/crawl).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchRequest"
+              },
+              "example": {
+                "urls": [
+                  "https://example.com",
+                  "https://example.org"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Use `data.id` to [retrieve the batch](/crawl#read-a-list-of-links) as pages finish.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/JobStart"
+                    },
+                    "cost_usd": {
+                      "type": "number",
+                      "description": "Cost of this request in US dollars."
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "cost_usd",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": "batch_luERGPiDMIrWiDPV",
+                    "status": "queued"
+                  },
+                  "cost_usd": 0,
+                  "request_id": "req_luERGPiDMIrWiDPV"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/batch/scrape/active": {
+      "get": {
+        "operationId": "listActiveBatch",
+        "tags": [
+          "Batch scrape"
+        ],
+        "summary": "List active batches",
+        "description": "Use this list to recover the ID of a queued or running batch. If you already know the ID, use `GET /v1/batch/scrape/{id}` to read the results directly.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous response. Omit it for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 25 queued or running batches.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Job"
+                          }
+                        },
+                        "next_cursor": {
+                          "type": "string",
+                          "description": "Pass this value as `cursor` to fetch the next page."
+                        }
+                      },
+                      "required": [
+                        "items"
+                      ]
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/batch/scrape/{id}": {
+      "get": {
+        "operationId": "getBatch",
+        "tags": [
+          "Batch scrape"
+        ],
+        "summary": "Get a batch's results",
+        "description": "Read pages from `data.items` as they finish. Check `data.next_cursor` even if the status is `completed`. A batch can finish before you've retrieved all its results.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous response. Omit it for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Batch status, running cost and up to 100 processed pages. A failed item includes an `error` in place of page content.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Job"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": "batch_luERGPiDMIrWiDPV",
+                    "status": "completed",
+                    "total": 3,
+                    "completed": 2,
+                    "failed": 1,
+                    "total_cost_usd": 0.002,
+                    "created_at": "2026-12-29T04:10:31Z",
+                    "completed_at": "2026-12-29T04:10:32Z",
+                    "expires_at": "2026-12-30T04:10:32Z",
+                    "items": [
+                      {
+                        "index": 0,
+                        "markdown": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\n\nهذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُر…",
+                        "metadata": {
+                          "cached_at": "2026-12-29T03:58:56Z",
+                          "content_type": "text/html; charset=utf-8",
+                          "language": "en",
+                          "proxy_used": "standard",
+                          "source_url": "https://example.com/",
+                          "status_code": 200,
+                          "title": "Example Domain",
+                          "url": "https://example.com/"
+                        },
+                        "url": "https://example.com/"
+                      },
+                      {
+                        "index": 1,
+                        "markdown": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\n\nهذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُر…",
+                        "metadata": {
+                          "cached_at": "2026-12-29T04:03:18Z",
+                          "content_type": "text/html; charset=utf-8",
+                          "language": "en",
+                          "proxy_used": "standard",
+                          "source_url": "https://example.org/",
+                          "status_code": 200,
+                          "title": "Example Domain",
+                          "url": "https://example.org/"
+                        },
+                        "url": "https://example.org/"
+                      },
+                      {
+                        "error": {
+                          "code": "site_not_found",
+                          "message": "We couldn't find nope.invalid-site-stophy.com. Check the spelling."
+                        },
+                        "index": 2,
+                        "url": "https://nope.invalid-site-stophy.com/"
+                      }
+                    ]
+                  },
+                  "request_id": "req_XlJLfIqW447wPuMS"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "cancelBatch",
+        "tags": [
+          "Batch scrape"
+        ],
+        "summary": "Stop a batch",
+        "description": "Stop processing the remaining URLs. You can still retrieve the pages that finished and you pay for them.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The batch's status and results so far.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Job"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/batch/scrape/{id}/errors": {
+      "get": {
+        "operationId": "getBatchErrors",
+        "tags": [
+          "Batch scrape"
+        ],
+        "summary": "List a batch's errors",
+        "description": "Use each item's `url` and `error.code` to decide which pages to try again. Send just those URLs in a new batch to avoid paying again for successful pages.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous response. Omit it for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Failed items and URLs blocked by `robots.txt`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/JobErrors"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "error": {
+                          "code": "site_not_found",
+                          "message": "We couldn't find nope.invalid-site-stophy.com. Check the spelling."
+                        },
+                        "index": 2,
+                        "url": "https://nope.invalid-site-stophy.com/"
+                      }
+                    ],
+                    "robots_blocked": []
+                  },
+                  "request_id": "req_e-9GWdDs1j92Wk0m"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/parse": {
+      "post": {
+        "operationId": "parse",
+        "tags": [
+          "Parse"
+        ],
+        "summary": "Read a document",
+        "description": "Send a document `url` in JSON or [upload a file](/parse#upload-a-file) as multipart form data. To read just one section of a long document, set `pages` to a page number or range.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "A link to the document."
+                  },
+                  "formats": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "markdown",
+                            "html",
+                            "links",
+                            "images",
+                            "pages",
+                            "summary"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "json"
+                            },
+                            "schema": {
+                              "type": "object",
+                              "description": "A JSON Schema for an object, with `properties`.",
+                              "additionalProperties": true
+                            },
+                            "prompt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "schema"
+                          ],
+                          "title": "json",
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "default": [
+                      "markdown"
+                    ]
+                  },
+                  "pages": {
+                    "type": "string",
+                    "description": "One page, like `3`, or a range, like `1-5`."
+                  },
+                  "ocr": {
+                    "type": "string",
+                    "description": "Whether to read scanned pages.",
+                    "enum": [
+                      "auto",
+                      "off",
+                      "force"
+                    ],
+                    "default": "auto"
+                  },
+                  "zero_data_retention": {
+                    "type": "boolean",
+                    "description": "Enables [private mode](/scrape#private-mode). Stophy retains the billing record without storing the URL, query or content.",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "url": "https://www.irs.gov/pub/irs-pdf/fw9.pdf",
+                "pages": "1"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "description": "The document, up to 50 MB.",
+                    "format": "binary"
+                  },
+                  "options": {
+                    "type": "string",
+                    "description": "The options as JSON, like `{\"pages\": \"1-5\"}`."
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Document content in the formats you requested, with metadata.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Document"
+                    },
+                    "cost_usd": {
+                      "type": "number",
+                      "description": "Cost of this request in US dollars."
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "cost_usd",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "markdown": "Request for Taxpayer Form W-9\n(Rev. March 2024) Identification Number and Certification\nDepartment of the Treasury\nInternal Revenue Service\n\nGo to www.irs.gov/FormW9 for instructions and the latest information.\n\nBefore you begin. For guidan…",
+                    "metadata": {
+                      "title": "Form W-9 (Rev. March 2024)",
+                      "description": "Request for Taxpayer Identification Number and Certification",
+                      "author": "SE:W:CAR:MP",
+                      "published_time": "2024-03-06T08:18:13-05:00",
+                      "modified_time": "2024-03-06T08:18:13-05:00",
+                      "source_url": "https://www.irs.gov/pub/irs-pdf/fw9.pdf",
+                      "content_type": "application/pdf",
+                      "num_pages": 1,
+                      "total_pages": 6,
+                      "truncated": false
+                    }
+                  },
+                  "cost_usd": 0.001,
+                  "request_id": "req_AtVPcLzOtD6oCKNH"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/parse/formats": {
+      "get": {
+        "operationId": "listParseFormats",
+        "tags": [
+          "Parse"
+        ],
+        "summary": "List file types",
+        "description": "Before uploading a file, match its extension or MIME type against `data.items` and check that `available` is true.",
+        "responses": {
+          "200": {
+            "description": "File types, extensions, MIME types and availability.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "format": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string"
+                              },
+                              "extensions": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "mime_types": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "available": {
+                                "type": "boolean"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "items"
+                      ]
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "format": "pdf",
+                        "kind": "document",
+                        "extensions": [
+                          "pdf"
+                        ],
+                        "mime_types": [
+                          "application/pdf"
+                        ],
+                        "available": true
+                      },
+                      {
+                        "format": "docx",
+                        "kind": "document",
+                        "extensions": [
+                          "docx",
+                          "docm",
+                          "dotx"
+                        ],
+                        "mime_types": [
+                          "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        ],
+                        "available": true
+                      },
+                      {
+                        "format": "pptx",
+                        "kind": "document",
+                        "extensions": [
+                          "pptx",
+                          "ppsx",
+                          "potx"
+                        ],
+                        "mime_types": [
+                          "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                        ],
+                        "available": true
+                      }
+                    ]
+                  },
+                  "request_id": "req_49JPld_P25py0E0K"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/browsers": {
+      "post": {
+        "operationId": "createBrowser",
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Open a browser",
+        "description": "Save `data.id` to [control the browser](/browsers) and stop it when you finish. To use Playwright or Puppeteer, connect to `data.cdp_url`. Keep the session URLs private.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrowserRequest"
+              },
+              "example": {
+                "timeout": 120000
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new session, its expiration time and private links to connect, watch or take over.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OpenedBrowser"
+                    },
+                    "cost_usd": {
+                      "type": "number",
+                      "description": "Cost of this request in US dollars."
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "cost_usd",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": "br_YrVfk8-ZcWfe6tfs",
+                    "status": "running",
+                    "created_at": "2026-12-29T04:11:20Z",
+                    "expires_at": "2026-12-29T04:13:22Z",
+                    "duration_ms": 0,
+                    "proxy_bytes": 0,
+                    "direct_bytes": 0,
+                    "total_cost_usd": 0,
+                    "cdp_url": "wss://api.stophy.dev/v1/browsers/br_YrVfk8-ZcWfe6tfs/cdp?token=TOKEN",
+                    "live_url": "https://api.stophy.dev/v1/browsers/br_YrVfk8-ZcWfe6tfs/live?token=TOKEN",
+                    "takeover_url": "https://api.stophy.dev/v1/browsers/br_YrVfk8-ZcWfe6tfs/live?token=TOKEN"
+                  },
+                  "cost_usd": 0,
+                  "request_id": "req_H9_mXqAwvhrDe-qS"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "operationId": "listBrowsers",
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "List browsers",
+        "description": "Find the ID of a session you want to inspect or stop. Check each session's `status` to see which browsers are still running.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous response. Omit it for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 100 browser sessions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Browser"
+                          }
+                        },
+                        "next_cursor": {
+                          "type": "string",
+                          "description": "Pass this value as `cursor` to fetch the next page."
+                        }
+                      },
+                      "required": [
+                        "items"
+                      ]
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/browsers/{id}": {
+      "get": {
+        "operationId": "getBrowser",
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Get a browser",
+        "description": "Check `data.expires_at` to see when the session is due to stop. Use `data.total_cost_usd` to track the cost as the browser runs.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session status, duration, traffic and cost so far.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Browser"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": "br_YrVfk8-ZcWfe6tfs",
+                    "status": "running",
+                    "created_at": "2026-12-29T04:11:20Z",
+                    "expires_at": "2026-12-29T04:13:22Z",
+                    "duration_ms": 5003,
+                    "proxy_bytes": 0,
+                    "direct_bytes": 0,
+                    "total_cost_usd": 0
+                  },
+                  "request_id": "req_Hlvpf4zUziDRCruE"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "stopBrowser",
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Stop a browser",
+        "description": "Save any [downloads](/browsers#save-downloads) first. Stopping a session ends billing for that browser.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Session details including duration and total cost.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Browser"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": "br_YrVfk8-ZcWfe6tfs",
+                    "status": "stopped",
+                    "created_at": "2026-12-29T04:11:20Z",
+                    "expires_at": "2026-12-29T04:13:22Z",
+                    "duration_ms": 6598,
+                    "proxy_bytes": 0,
+                    "direct_bytes": 148476,
+                    "total_cost_usd": 0.00103
+                  },
+                  "request_id": "req_4wXbINZa-QkvNp9V"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/browsers/{id}/act": {
+      "post": {
+        "operationId": "actInBrowser",
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Take steps",
+        "description": "Send steps in the order you want the browser to perform them. If a step fails, Stophy skips the rest and still returns HTTP `200`. Read `data.failed.action` for the step index, counting from zero.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "actions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Step"
+                    },
+                    "maxItems": 50
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "actions": [
+                  {
+                    "type": "goto",
+                    "url": "https://quotes.toscrape.com/login"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The current page, tabs and any failed step. Use the numbered references in `data.content` for your next action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Seen"
+                    },
+                    "cost_usd": {
+                      "type": "number",
+                      "description": "Cost of this request in US dollars."
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "cost_usd",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "url": "https://quotes.toscrape.com/login",
+                    "title": "Quotes to Scrape",
+                    "content": "# [1] link \"Quotes to Scrape\"\n[2] link \"Login\"\nUsername\n[3] field \"Username Password\"\nPassword\n[4] field \"password\"\n[5] button \"Login\"\nQuotes by: [6] link \"GoodReads.com\"\nMade with ❤ by [7] link \"Zyte\"",
+                    "more_above": false,
+                    "more_below": false
+                  },
+                  "cost_usd": 0,
+                  "request_id": "req_at3liwj7ibwkvtEY"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/browsers/{id}/proxy": {
+      "get": {
+        "operationId": "getBrowserProxy",
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Get the proxy",
+        "description": "Read `data.exit_ip` to find out which IP address websites see when your browser connects.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The current proxy, country and exit IP address when available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Proxy"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "proxy": "none",
+                    "exit_ip": "104.28.153.165"
+                  },
+                  "request_id": "req_4NdNGILGP1D-KmbU"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateBrowserProxy",
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Change the proxy",
+        "description": "Change the proxy, country or traffic limit while the session is running. Check `data.exit_ip` to confirm which address websites see.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "proxy": {
+                    "type": "string",
+                    "enum": [
+                      "residential",
+                      "none"
+                    ]
+                  },
+                  "country": {
+                    "type": "string",
+                    "description": "Two-letter country code.",
+                    "enum": [
+                      "us",
+                      "gb",
+                      "de",
+                      "fr",
+                      "it",
+                      "es",
+                      "ca",
+                      "au",
+                      "br",
+                      "in"
+                    ]
+                  },
+                  "proxy_limit_mb": {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 20000
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "proxy": "residential",
+                "country": "de"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The browser's updated proxy settings and exit IP address when available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Proxy"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/browsers/{id}/downloads": {
+      "get": {
+        "operationId": "listDownloads",
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "List downloads",
+        "description": "Fetch files from their `url` before `expires_at` and before you stop the browser.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File names, sizes in bytes, download links and expiration times.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Download"
+                          }
+                        }
+                      },
+                      "required": [
+                        "items"
+                      ]
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/browsers/{id}/purge": {
+      "post": {
+        "operationId": "purgeBrowser",
+        "tags": [
+          "Browsers"
+        ],
+        "summary": "Delete a browser's record",
+        "description": "Delete the session record. If the browser is running, Stophy stops it first. To keep the record, [stop the session](/browsers) instead.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The browser ID and deletion status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Deleted"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/profiles": {
+      "post": {
+        "operationId": "createProfile",
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Create a profile",
+        "description": "Pass the new profile's `data.id` as `profile_id` when you open a browser. Sign in once, then reuse the profile to [keep cookies across sessions](/browsers#stay-signed-in-with-a-profile).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileName"
+              },
+              "example": {
+                "name": "docs example"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The profile name, ID and creation time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Profile"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": "prof_3wIFwv5y9H5lu5EQ",
+                    "name": "docs example",
+                    "created_at": "2026-12-29T04:11:30Z"
+                  },
+                  "request_id": "req_y9oevdspjz2-Da_4"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "operationId": "listProfiles",
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "List profiles",
+        "description": "Look up a saved profile by name and use its `id` as `profile_id` when opening a browser. Only one browser can use a profile at a time.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous response. Omit it for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 100 saved profiles.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Profile"
+                          }
+                        },
+                        "next_cursor": {
+                          "type": "string",
+                          "description": "Pass this value as `cursor` to fetch the next page."
+                        }
+                      },
+                      "required": [
+                        "items"
+                      ]
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/profiles/{id}": {
+      "get": {
+        "operationId": "getProfile",
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Get a profile",
+        "description": "Check a profile's name and when it was last used before reusing or deleting it.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profile ID, name and timestamps.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Profile"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "renameProfile",
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Rename a profile",
+        "description": "Give the profile a new name. Keep using the same `profile_id` when opening browsers.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileName"
+              },
+              "example": {
+                "name": "new name"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The profile with its updated name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Profile"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteProfile",
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Delete a profile",
+        "description": "Delete a saved profile and its cookies. If you only need to change its name, use `PATCH /v1/profiles/{id}`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The profile ID and deletion status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Deleted"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": "prof_3wIFwv5y9H5lu5EQ",
+                    "deleted": true
+                  },
+                  "request_id": "req_XZbtllIqcquAUZJz"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/monitor": {
+      "post": {
+        "operationId": "createMonitor",
+        "tags": [
+          "Monitors"
+        ],
+        "summary": "Create a monitor",
+        "description": "Repeat a scrape, search or site tool on a schedule. By default, you get a webhook for each change. Add an [alert](/monitors#choose-when-to-alert) to report only changes that match a condition.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonitorRequest"
+              },
+              "example": {
+                "run": {
+                  "url": "https://example.com"
+                },
+                "every": "1d",
+                "webhook": {
+                  "url": "https://your-app.example/hooks/stophy"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The monitor ID, schedule and estimated monthly cost.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Monitor"
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Warning"
+                      }
+                    },
+                    "cost_usd": {
+                      "type": "number",
+                      "description": "Cost of this request in US dollars."
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "cost_usd",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "operationId": "listMonitors",
+        "tags": [
+          "Monitors"
+        ],
+        "summary": "List monitors",
+        "description": "Find the ID of a monitor you want to change or pause. Check `status` and `next_check_at` to see whether another check is scheduled.",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous response. Omit it for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 20 monitors with their schedules and status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Monitor"
+                          }
+                        },
+                        "next_cursor": {
+                          "type": "string",
+                          "description": "Pass this value as `cursor` to fetch the next page."
+                        }
+                      },
+                      "required": [
+                        "items"
+                      ]
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/monitor/{id}": {
+      "get": {
+        "operationId": "getMonitor",
+        "tags": [
+          "Monitors"
+        ],
+        "summary": "Get a monitor",
+        "description": "If an alert hasn't arrived, check `data.last_check.status`. If it says `alerted`, look for `data.webhook_error` to [diagnose a delivery problem](/monitors#check-a-missing-alert).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The monitor's settings, last check and next scheduled check.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Monitor"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateMonitor",
+        "tags": [
+          "Monitors"
+        ],
+        "summary": "Change a monitor",
+        "description": "Set `paused` to `true` to suspend checks or `false` to resume them. You can also change the name, schedule, alert or webhook. To change the request in `run`, create a new monitor.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonitorChange"
+              },
+              "example": {
+                "paused": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated monitor and its next scheduled check, if any.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Monitor"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteMonitor",
+        "tags": [
+          "Monitors"
+        ],
+        "summary": "Delete a monitor",
+        "description": "Stop future checks and delete the monitor. To keep its settings for later, [pause it](/monitors) instead.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The monitor ID and deletion status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Deleted"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "operationId": "getUsage",
+        "tags": [
+          "Account"
+        ],
+        "summary": "Get balance and usage",
+        "description": "Use a key with `usage:read` to [check your balance](/account#balance-and-usage). To find which endpoints account for your spending, set `by` to `endpoint`.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "description": "The first day. The default is 30 days of usage.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "The last day, at most 366 days after `from`.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "by",
+            "in": "query",
+            "description": "How to group the rows.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "day",
+                "key",
+                "endpoint",
+                "endpoint_day"
+              ],
+              "default": "day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read `balance_usd` and `usage` at the top level of the response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "balance_usd": {
+                      "type": "number"
+                    },
+                    "from": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "to": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "usage": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "period": {
+                            "type": "string"
+                          },
+                          "key_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "endpoint": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "requests": {
+                            "type": "integer"
+                          },
+                          "cost_usd": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "balance_usd",
+                    "from",
+                    "to",
+                    "usage"
+                  ]
+                },
+                "example": {
+                  "balance_usd": 9.41437,
+                  "from": "2026-11-30",
+                  "to": "2026-12-29",
+                  "usage": [
+                    {
+                      "endpoint": "/v1/batch/scrape",
+                      "requests": 25,
+                      "cost_usd": 0.025
+                    },
+                    {
+                      "endpoint": "/v1/browsers",
+                      "requests": 61,
+                      "cost_usd": 0.12713
+                    },
+                    {
+                      "endpoint": "/v1/crawl",
+                      "requests": 51,
+                      "cost_usd": 0.0845
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/usage/{id}": {
+      "get": {
+        "operationId": "getReceipt",
+        "tags": [
+          "Account"
+        ],
+        "summary": "Look up a charge",
+        "description": "Use a `request_id` for a single call, or a crawl, batch or browser ID for its total cost. If the [receipt](/account#look-up-one-charge) is still `open`, check again before repeating the request.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read `state` and `cost_usd` at the top level of the response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "billing_id": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "charged_micros": {
+                      "type": "integer",
+                      "description": "Millionths of a dollar."
+                    },
+                    "cost_usd": {
+                      "type": "number"
+                    },
+                    "finished_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "billing_id",
+                    "state"
+                  ]
+                },
+                "example": {
+                  "billing_id": "req_FSZ4zvtvX_AoXL__",
+                  "state": "settled",
+                  "charged_micros": 1000,
+                  "cost_usd": 0.001,
+                  "finished_at": "2026-12-29T04:10:24Z"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/queue": {
+      "get": {
+        "operationId": "getQueue",
+        "tags": [
+          "Account"
+        ],
+        "summary": "See your queue",
+        "description": "Compare `active` with `max_concurrency` to see how close you are to your [limit](/limits). Check `waiting` to see how many pages haven't started yet.",
+        "responses": {
+          "200": {
+            "description": "Active and waiting page counts and your organization's concurrency limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "active": {
+                          "type": "integer"
+                        },
+                        "waiting": {
+                          "type": "integer"
+                        },
+                        "max_concurrency": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "active",
+                        "waiting",
+                        "max_concurrency"
+                      ]
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "active": 0,
+                    "waiting": 0,
+                    "max_concurrency": 50
+                  },
+                  "request_id": "req_Rb7_rLOb4kuZdN59"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/activity": {
+      "get": {
+        "operationId": "listActivity",
+        "tags": [
+          "Account"
+        ],
+        "summary": "List recent calls",
+        "description": "Find a request from the last 24 hours and use its `id` to [look up the charge](/account#look-up-one-charge). Filter by `endpoint` to narrow the list. Private requests don't appear here.",
+        "parameters": [
+          {
+            "name": "endpoint",
+            "in": "query",
+            "description": "Only calls to this endpoint, like `scrape`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "The `next_cursor` value from the previous response. Omit it for the first page.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Up to 50 recent calls. File uploads omit `target`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "endpoint": {
+                                "type": "string"
+                              },
+                              "target": {
+                                "type": "string",
+                                "description": "The address, query or tool."
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "endpoint",
+                              "created_at"
+                            ]
+                          }
+                        },
+                        "next_cursor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "items"
+                      ]
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/feedback": {
+      "post": {
+        "operationId": "sendFeedback",
+        "tags": [
+          "Account"
+        ],
+        "summary": "Send feedback",
+        "description": "Pass the original `request_id` and a rating. If a result is incomplete, use `note` to describe what you expected and what was missing.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "request_id": {
+                    "type": "string"
+                  },
+                  "rating": {
+                    "type": "string",
+                    "enum": [
+                      "good",
+                      "partial",
+                      "bad"
+                    ]
+                  },
+                  "issues": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "maxItems": 10
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "request_id",
+                  "rating"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "request_id": "req_9xC1Fmt0bIsiY41j",
+                "rating": "good"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The ID of your feedback.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ]
+                    },
+                    "request_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "request_id"
+                  ]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": "fb_sabVE4ReAwfQAAl_"
+                  },
+                  "request_id": "req_9gi2J3F1qTfYVfZy"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "key": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Your API key."
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "API error. Check [the error code](/api-reference/errors) before retrying.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "success": false,
+              "error": {
+                "code": "invalid_input",
+                "message": "Unknown field `onlyMainContent`.",
+                "param": "onlyMainContent"
+              },
+              "cost_usd": 0,
+              "request_id": "req_dehVkWcVdSZoWf4-"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "See [Errors](/api-reference/errors)."
+              },
+              "message": {
+                "type": "string"
+              },
+              "param": {
+                "type": "string",
+                "description": "The request field that caused the error, if known."
+              },
+              "retryable": {
+                "type": "boolean",
+                "description": "`false` for `charge_unresolved`."
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          },
+          "cost_usd": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "0, or `null` for `charge_unresolved`."
+          },
+          "receipt": {
+            "type": "string",
+            "description": "Receipt path for checking the charge when the API returns `charge_unresolved`."
+          },
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "error",
+          "cost_usd",
+          "request_id"
+        ]
+      },
+      "Location": {
+        "type": "object",
+        "description": "Region and language preferences for fetching the page.",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "Two-letter country code.",
+            "enum": [
+              "us",
+              "gb",
+              "de",
+              "fr",
+              "it",
+              "es",
+              "ca",
+              "au",
+              "br",
+              "in"
+            ]
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Like `en-US`.",
+            "maxItems": 5
+          }
+        },
+        "additionalProperties": false
+      },
+      "Format": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "html",
+              "raw_html",
+              "links",
+              "images",
+              "branding",
+              "screenshot",
+              "summary"
+            ],
+            "title": "Name"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "json"
+              },
+              "schema": {
+                "type": "object",
+                "description": "A JSON Schema for an object, with `properties`.",
+                "additionalProperties": true
+              },
+              "prompt": {
+                "type": "string",
+                "description": "Additional instructions for extracting fields from the page."
+              }
+            },
+            "required": [
+              "type",
+              "schema"
+            ],
+            "title": "json",
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "question"
+              },
+              "question": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "question"
+            ],
+            "title": "question",
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "highlights"
+              },
+              "query": {
+                "type": "string",
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "type",
+              "query"
+            ],
+            "title": "highlights",
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "screenshot"
+              },
+              "full_page": {
+                "type": "boolean",
+                "default": false
+              },
+              "viewport": {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "integer",
+                    "minimum": 240,
+                    "maximum": 1920
+                  },
+                  "height": {
+                    "type": "integer",
+                    "minimum": 240,
+                    "maximum": 1920
+                  }
+                },
+                "required": [
+                  "width",
+                  "height"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "screenshot",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Action": {
+        "anyOf": [
+          {
+            "type": "object",
+            "description": "Send `milliseconds` or `selector`.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "wait"
+              },
+              "milliseconds": {
+                "type": "integer"
+              },
+              "selector": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "wait",
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "click"
+              },
+              "selector": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "selector"
+            ],
+            "title": "click",
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "write"
+              },
+              "selector": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "title": "write",
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "press"
+              },
+              "key": {
+                "type": "string",
+                "description": "Like `Enter`."
+              }
+            },
+            "required": [
+              "type",
+              "key"
+            ],
+            "title": "press",
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "scroll"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "down",
+                  "up"
+                ],
+                "default": "down"
+              },
+              "amount": {
+                "type": "integer",
+                "description": "Pixels.",
+                "minimum": 1,
+                "maximum": 5000,
+                "default": 800
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "scroll",
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "screenshot"
+              },
+              "full_page": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "screenshot",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Step": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "goto"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ],
+            "title": "goto",
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "back"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "back",
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Send `ref` or `selector`.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "click"
+              },
+              "ref": {
+                "type": "integer"
+              },
+              "selector": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "click",
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "write"
+              },
+              "text": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "integer"
+              },
+              "selector": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ],
+            "title": "write",
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "select"
+              },
+              "option": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "integer"
+              },
+              "selector": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "option"
+            ],
+            "title": "select",
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "press"
+              },
+              "key": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "key"
+            ],
+            "title": "press",
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "scroll"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "down",
+                  "up"
+                ]
+              },
+              "amount": {
+                "type": "integer",
+                "description": "Pixels."
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "scroll",
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "description": "Send `milliseconds` or `selector`.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "wait"
+              },
+              "milliseconds": {
+                "type": "integer"
+              },
+              "selector": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "wait",
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "screenshot"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "title": "screenshot"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "tab"
+              },
+              "number": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "type",
+              "number"
+            ],
+            "title": "tab",
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Tool": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "description": "Site identifier, such as `youtube`."
+          },
+          "capability": {
+            "type": "string",
+            "description": "Tool capability, such as `transcript`."
+          },
+          "options": {
+            "type": "object",
+            "description": "Tool-specific parameters. [Find the tool](/site-tools#find-a-tool) to check which options it accepts.",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "provider",
+          "capability"
+        ],
+        "additionalProperties": false
+      },
+      "PageRequest": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The page to read."
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Format"
+            },
+            "description": "Output formats to include in the response.",
+            "default": [
+              "markdown"
+            ]
+          },
+          "only_main_content": {
+            "type": "boolean",
+            "description": "Leaves out menus, headers, footers and ads.",
+            "default": true
+          },
+          "include_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "CSS selectors for elements to include."
+          },
+          "exclude_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "CSS selectors for elements to exclude."
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "proxy": {
+            "type": "string",
+            "description": "With `auto`, Stophy tries another proxy if the site blocks the request. The `premium` proxy costs more.",
+            "enum": [
+              "auto",
+              "standard",
+              "premium"
+            ],
+            "default": "auto"
+          },
+          "headers": {
+            "type": "object",
+            "description": "Send up to 50 HTTP headers to the site, totaling at most 16 KB. Incompatible with screenshots, `branding`, `actions`, `wait_for` and `mobile`.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "max_age": {
+            "type": "integer",
+            "description": "Maximum age of a cached result in milliseconds. Use `0` to fetch fresh data.",
+            "minimum": 0,
+            "maximum": 2592000000,
+            "default": 14400000
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "Request timeout in milliseconds.",
+            "minimum": 1000,
+            "maximum": 120000,
+            "default": 30000
+          },
+          "wait_for": {
+            "description": "Wait a fixed number of milliseconds or until a CSS selector matches an element.",
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 30000
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "mobile": {
+            "type": "boolean",
+            "description": "Requests the mobile version of the page.",
+            "default": false
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "description": "Actions to run before extracting content. You can take up to 5 screenshots.",
+            "maxItems": 50
+          },
+          "zero_data_retention": {
+            "type": "boolean",
+            "description": "Enables [private mode](/scrape#private-mode). Stophy retains the billing record without storing the URL, query or content.",
+            "default": false
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "Page",
+        "additionalProperties": false
+      },
+      "ToolRequest": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "$ref": "#/components/schemas/Tool"
+          },
+          "max_age": {
+            "type": "integer",
+            "description": "Maximum age of a cached result in milliseconds. Use `0` to fetch fresh data.",
+            "minimum": 0
+          },
+          "zero_data_retention": {
+            "type": "boolean",
+            "description": "Enables [private mode](/scrape#private-mode). Stophy retains the billing record without storing the URL, query or content.",
+            "default": false
+          }
+        },
+        "required": [
+          "tool"
+        ],
+        "title": "Site tool",
+        "additionalProperties": false
+      },
+      "PageOptions": {
+        "type": "object",
+        "description": "How to read each page.",
+        "properties": {
+          "formats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Format"
+            },
+            "description": "Output formats to include in the response.",
+            "default": [
+              "markdown"
+            ]
+          },
+          "only_main_content": {
+            "type": "boolean",
+            "description": "Leaves out menus, headers, footers and ads.",
+            "default": true
+          },
+          "include_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "CSS selectors for elements to include."
+          },
+          "exclude_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "CSS selectors for elements to exclude."
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "proxy": {
+            "type": "string",
+            "enum": ["standard"],
+            "default": "standard"
+          },
+          "headers": {
+            "type": "object",
+            "description": "Send up to 50 HTTP headers to the site, totaling at most 16 KB. Incompatible with screenshots, `branding`, `actions`, `wait_for` and `mobile`.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "max_age": {
+            "type": "integer",
+            "description": "Maximum age of a cached result in milliseconds. Use `0` to fetch fresh data.",
+            "minimum": 0,
+            "maximum": 2592000000,
+            "default": 14400000
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "Request timeout in milliseconds.",
+            "minimum": 1000,
+            "maximum": 120000,
+            "default": 30000
+          },
+          "wait_for": {
+            "description": "Wait a fixed number of milliseconds or until a CSS selector matches an element.",
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 30000
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "mobile": {
+            "type": "boolean",
+            "description": "Requests the mobile version of the page.",
+            "default": false
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "description": "Actions to run before extracting content. You can take up to 5 screenshots.",
+            "maxItems": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "Picture": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "Metadata": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "published_time": {
+            "type": "string"
+          },
+          "modified_time": {
+            "type": "string"
+          },
+          "site_name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "favicon": {
+            "type": "string"
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "url": {
+            "type": "string",
+            "description": "Final URL after redirects."
+          },
+          "source_url": {
+            "type": "string",
+            "description": "URL from the original request."
+          },
+          "canonical_url": {
+            "type": "string"
+          },
+          "status_code": {
+            "type": "integer",
+            "description": "HTTP status code returned by the website."
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "proxy_used": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "premium"
+            ]
+          },
+          "cached_at": {
+            "type": "string",
+            "description": "When Stophy cached the page. Omitted for a live request.",
+            "format": "date-time"
+          }
+        }
+      },
+      "Page": {
+        "type": "object",
+        "properties": {
+          "markdown": {
+            "type": "string",
+            "description": "The page's text."
+          },
+          "html": {
+            "type": "string",
+            "description": "Cleaned HTML."
+          },
+          "raw_html": {
+            "type": "string",
+            "description": "The HTML as the site sent it."
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "internal": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              },
+              "external": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              }
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Picture"
+            }
+          },
+          "branding": {
+            "type": "object",
+            "description": "Colors, fonts and logos."
+          },
+          "screenshot": {
+            "type": "string",
+            "description": "Base64-encoded PNG as a data URL starting with `data:image/png;base64,`."
+          },
+          "summary": {
+            "type": "string",
+            "description": "A short summary, written by AI."
+          },
+          "json": {
+            "type": "object",
+            "description": "Fields extracted according to your schema. Missing values are `null`.",
+            "additionalProperties": true
+          },
+          "answer": {
+            "type": "string",
+            "description": "The answer to your question."
+          },
+          "highlights": {
+            "type": "string",
+            "description": "Passages matching your query."
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "screenshots": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/Metadata"
+          }
+        },
+        "required": [
+          "metadata"
+        ]
+      },
+      "SearchRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "What to search for.",
+            "maxLength": 400
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "web",
+                "news",
+                "images",
+                "tools"
+              ]
+            },
+            "default": [
+              "web"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results per source.",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          },
+          "country": {
+            "type": "string",
+            "description": "Two-letter country code.",
+            "default": "us"
+          },
+          "lang": {
+            "type": "string",
+            "description": "Two-letter language code."
+          },
+          "location": {
+            "type": "string",
+            "description": "A city or region.",
+            "maxLength": 100
+          },
+          "safe": {
+            "type": "boolean",
+            "description": "Hides adult results.",
+            "default": true
+          },
+          "tbs": {
+            "type": "string",
+            "description": "Date filter, like `qdr:w`."
+          },
+          "include_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50
+          },
+          "exclude_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50
+          },
+          "max_age": {
+            "type": "integer",
+            "description": "Maximum age of cached pages for snippets and page content, in milliseconds. Use `0` to bypass the cache.",
+            "minimum": 0,
+            "maximum": 2592000000,
+            "default": 604800000
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "Request timeout in milliseconds.",
+            "minimum": 3000,
+            "maximum": 60000,
+            "default": 60000
+          },
+          "scrape_options": {
+            "type": "object",
+            "description": "Extracts content from search results. Screenshots and `branding` are unavailable.",
+            "properties": {
+              "formats": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Format"
+                },
+                "description": "Output formats to include in the response.",
+                "default": [
+                  "markdown"
+                ]
+              },
+              "only_main_content": {
+                "type": "boolean",
+                "description": "Leaves out menus, headers, footers and ads.",
+                "default": true
+              },
+              "include_tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "CSS selectors for elements to include."
+              },
+              "exclude_tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "CSS selectors for elements to exclude."
+              },
+              "location": {
+                "$ref": "#/components/schemas/Location"
+              },
+              "proxy": {
+                "type": "string",
+                "description": "With `auto`, Stophy tries another proxy if the site blocks the request. The `premium` proxy costs more.",
+                "enum": [
+                  "auto",
+                  "standard",
+                  "premium"
+                ],
+                "default": "standard"
+              },
+              "max_age": {
+                "type": "integer",
+                "description": "Maximum age of a cached result in milliseconds. Use `0` to fetch fresh data.",
+                "minimum": 0,
+                "maximum": 2592000000,
+                "default": 14400000
+              },
+              "timeout": {
+                "type": "integer",
+                "description": "Request timeout in milliseconds.",
+                "minimum": 1000,
+                "maximum": 120000,
+                "default": 30000
+              },
+              "wait_for": {
+                "description": "Wait a fixed number of milliseconds or until a CSS selector matches an element.",
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 30000
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "mobile": {
+                "type": "boolean",
+                "description": "Requests the mobile version of the page.",
+                "default": false
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Action"
+                },
+                "description": "Actions to run before extracting content. You can take up to 5 screenshots.",
+                "maxItems": 50
+              },
+              "limit": {
+                "type": "integer",
+                "description": "How many pages to read.",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "additionalProperties": false
+          },
+          "zero_data_retention": {
+            "type": "boolean",
+            "description": "Enables [private mode](/scrape#private-mode). Stophy retains the billing record without storing the URL, query or content.",
+            "default": false
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "SearchResult": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "description": "A search snippet or matching excerpt from a cached page, in Markdown. Up to 3,000 characters."
+          },
+          "date": {
+            "type": "string"
+          },
+          "publisher": {
+            "type": "string",
+            "description": "News only."
+          },
+          "image": {
+            "type": "string",
+            "description": "News only."
+          },
+          "page": {
+            "$ref": "#/components/schemas/Page"
+          },
+          "position": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "url",
+          "title",
+          "position"
+        ]
+      },
+      "ImageResult": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The page."
+          },
+          "image": {
+            "type": "string",
+            "description": "The picture."
+          },
+          "title": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "thumbnail": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "url",
+          "image",
+          "position"
+        ]
+      },
+      "ToolResult": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "capability": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "price_usd": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "provider",
+          "capability",
+          "description",
+          "options",
+          "price_usd"
+        ]
+      },
+      "Warning": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "param": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "Webhook": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Public URL for webhook delivery."
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "started",
+                "page",
+                "completed",
+                "failed"
+              ]
+            },
+            "description": "The default is all four."
+          },
+          "metadata": {
+            "description": "Metadata included in each webhook delivery."
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "MonitorWebhook": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Public URL for webhook delivery."
+          },
+          "metadata": {
+            "description": "Metadata included in each webhook delivery."
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "CrawlRequest": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Starting URL. Provide either `url` or `urls`."
+          },
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Starting URLs for the crawl.",
+            "maxItems": 1000
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Describe what to crawl. AI fills in any options you leave unspecified.",
+            "maxLength": 2000
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of pages to crawl.",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100
+          },
+          "max_discovery_depth": {
+            "type": "integer",
+            "description": "Maximum number of links to follow from a starting page.",
+            "minimum": 0,
+            "maximum": 20,
+            "default": 3
+          },
+          "include_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Regular expressions."
+          },
+          "exclude_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Regular expressions."
+          },
+          "allow_subdomains": {
+            "type": "boolean",
+            "default": false
+          },
+          "allow_external_links": {
+            "type": "boolean",
+            "default": false
+          },
+          "sitemap": {
+            "type": "string",
+            "enum": [
+              "include",
+              "skip"
+            ],
+            "default": "include"
+          },
+          "scrape_options": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageOptions"
+              }
+            ],
+            "description": "How to read each page. `proxy` can only be `standard`."
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/Webhook"
+          },
+          "zero_data_retention": {
+            "type": "boolean",
+            "description": "Returns pages directly in the response without storing crawl results. Stophy keeps the billing record.",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "BatchRequest": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The pages to read.",
+            "minItems": 1,
+            "maxItems": 1000
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Format"
+            },
+            "description": "Output formats to include in the response.",
+            "default": [
+              "markdown"
+            ]
+          },
+          "only_main_content": {
+            "type": "boolean",
+            "description": "Leaves out menus, headers, footers and ads.",
+            "default": true
+          },
+          "include_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "CSS selectors for elements to include."
+          },
+          "exclude_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "CSS selectors for elements to exclude."
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "proxy": {
+            "type": "string",
+            "description": "With `auto`, Stophy tries another proxy if the site blocks the request. The `premium` proxy costs more.",
+            "enum": [
+              "auto",
+              "standard",
+              "premium"
+            ],
+            "default": "auto"
+          },
+          "headers": {
+            "type": "object",
+            "description": "Send up to 50 HTTP headers to the site, totaling at most 16 KB. Incompatible with screenshots, `branding`, `actions`, `wait_for` and `mobile`.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "max_age": {
+            "type": "integer",
+            "description": "Maximum age of a cached result in milliseconds. Use `0` to fetch fresh data.",
+            "minimum": 0,
+            "maximum": 2592000000,
+            "default": 14400000
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "Request timeout in milliseconds.",
+            "minimum": 1000,
+            "maximum": 120000,
+            "default": 30000
+          },
+          "wait_for": {
+            "description": "Wait a fixed number of milliseconds or until a CSS selector matches an element.",
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 30000
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "mobile": {
+            "type": "boolean",
+            "description": "Requests the mobile version of the page.",
+            "default": false
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "description": "Actions to run before extracting content. You can take up to 5 screenshots.",
+            "maxItems": 50
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/Webhook"
+          }
+        },
+        "required": [
+          "urls"
+        ],
+        "additionalProperties": false
+      },
+      "JobStart": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "generated_options": {
+            "type": "object",
+            "description": "Crawl options generated from your `prompt`."
+          }
+        }
+      },
+      "JobItem": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          },
+          "markdown": {
+            "type": "string",
+            "description": "The page's text."
+          },
+          "html": {
+            "type": "string",
+            "description": "Cleaned HTML."
+          },
+          "raw_html": {
+            "type": "string",
+            "description": "The HTML as the site sent it."
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "internal": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              },
+              "external": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Link"
+                }
+              }
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Picture"
+            }
+          },
+          "branding": {
+            "type": "object",
+            "description": "Colors, fonts and logos."
+          },
+          "screenshot": {
+            "type": "string",
+            "description": "Base64-encoded PNG as a data URL starting with `data:image/png;base64,`."
+          },
+          "summary": {
+            "type": "string",
+            "description": "A short summary, written by AI."
+          },
+          "json": {
+            "type": "object",
+            "description": "Fields extracted according to your schema. Missing values are `null`.",
+            "additionalProperties": true
+          },
+          "answer": {
+            "type": "string",
+            "description": "The answer to your question."
+          },
+          "highlights": {
+            "type": "string",
+            "description": "Passages matching your query."
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "screenshots": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/Metadata"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ItemError"
+          }
+        },
+        "required": [
+          "index",
+          "url"
+        ]
+      },
+      "ItemError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "Job": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "total": {
+            "type": "integer"
+          },
+          "completed": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "total_cost_usd": {
+            "type": "number"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "description": "When the results are deleted.",
+            "format": "date-time"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ItemError"
+          },
+          "webhook_error": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobItem"
+            }
+          },
+          "next_cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "total",
+          "completed",
+          "failed",
+          "total_cost_usd",
+          "created_at"
+        ]
+      },
+      "JobErrors": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "error": {
+                  "$ref": "#/components/schemas/ItemError"
+                }
+              }
+            }
+          },
+          "robots_blocked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "URLs blocked by `robots.txt`."
+          },
+          "next_cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "robots_blocked"
+        ]
+      },
+      "MapRequest": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL of the site to map."
+          },
+          "search": {
+            "type": "string",
+            "description": "Filter pages by topic.",
+            "maxLength": 400
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of URLs to return.",
+            "minimum": 1,
+            "maximum": 100000,
+            "default": 5000
+          },
+          "include_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Regular expressions.",
+            "maxItems": 50
+          },
+          "exclude_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Regular expressions.",
+            "maxItems": 50
+          },
+          "include_subdomains": {
+            "type": "boolean",
+            "default": false
+          },
+          "sitemap": {
+            "type": "string",
+            "enum": [
+              "include",
+              "only",
+              "skip"
+            ],
+            "default": "include"
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "zero_data_retention": {
+            "type": "boolean",
+            "description": "Enables [private mode](/scrape#private-mode). Stophy retains the billing record without storing the URL, query or content.",
+            "default": false
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "Document": {
+        "type": "object",
+        "properties": {
+          "markdown": {
+            "type": "string"
+          },
+          "html": {
+            "type": "string"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Picture"
+            }
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "integer"
+                },
+                "markdown": {
+                  "type": "string"
+                },
+                "html": {
+                  "type": "string"
+                },
+                "ocr": {
+                  "type": "boolean",
+                  "description": "The page was read as a scan."
+                }
+              }
+            },
+            "description": "The text of each page."
+          },
+          "summary": {
+            "type": "string"
+          },
+          "json": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "author": {
+                "type": "string"
+              },
+              "language": {
+                "type": "string"
+              },
+              "published_time": {
+                "type": "string"
+              },
+              "modified_time": {
+                "type": "string"
+              },
+              "source_url": {
+                "type": "string"
+              },
+              "file_name": {
+                "type": "string"
+              },
+              "content_type": {
+                "type": "string"
+              },
+              "num_pages": {
+                "type": "integer",
+                "description": "Pages read."
+              },
+              "total_pages": {
+                "type": "integer",
+                "description": "Pages in the document."
+              },
+              "truncated": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "required": [
+          "metadata"
+        ]
+      },
+      "BrowserRequest": {
+        "type": "object",
+        "properties": {
+          "timeout": {
+            "type": "integer",
+            "description": "Maximum session duration in milliseconds.",
+            "minimum": 60000,
+            "maximum": 14400000,
+            "default": 900000
+          },
+          "proxy": {
+            "type": "string",
+            "enum": [
+              "residential",
+              "none"
+            ],
+            "default": "none"
+          },
+          "country": {
+            "type": "string",
+            "description": "Country for the residential proxy.",
+            "enum": [
+              "us",
+              "gb",
+              "de",
+              "fr",
+              "it",
+              "es",
+              "ca",
+              "au",
+              "br",
+              "in"
+            ]
+          },
+          "proxy_limit_mb": {
+            "type": "integer",
+            "description": "Residential traffic limit in MB.",
+            "minimum": 10,
+            "maximum": 20000,
+            "default": 200
+          },
+          "profile_id": {
+            "type": "string",
+            "description": "Load the saved cookies from this browser profile."
+          },
+          "solve_captchas": {
+            "type": "boolean",
+            "default": false
+          },
+          "viewport": {
+            "type": "object",
+            "properties": {
+              "width": {
+                "type": "integer",
+                "minimum": 320,
+                "maximum": 1920,
+                "default": 1280
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 240,
+                "maximum": 1080,
+                "default": 720
+              }
+            },
+            "required": [
+              "width",
+              "height"
+            ],
+            "additionalProperties": false
+          },
+          "zero_data_retention": {
+            "type": "boolean",
+            "description": "Enables [private mode](/scrape#private-mode). Stophy retains the billing record without storing the URL, query or content.",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "Browser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "starting",
+              "running",
+              "stopping",
+              "stopped",
+              "failed"
+            ]
+          },
+          "profile_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "duration_ms": {
+            "type": "integer"
+          },
+          "proxy_bytes": {
+            "type": "integer"
+          },
+          "direct_bytes": {
+            "type": "integer"
+          },
+          "total_cost_usd": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "created_at"
+        ]
+      },
+      "OpenedBrowser": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Browser"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "cdp_url": {
+                "type": "string",
+                "description": "Private CDP connection URL for Playwright, Puppeteer or another CDP client. Keep it secret."
+              },
+              "live_url": {
+                "type": "string",
+                "description": "Private URL for watching the session. Keep it secret."
+              },
+              "takeover_url": {
+                "type": "string",
+                "description": "Private URL for taking control of the browser. Keep it secret."
+              }
+            }
+          }
+        ]
+      },
+      "Seen": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string",
+            "description": "Page text with numbered references for interactive elements."
+          },
+          "more_above": {
+            "type": "boolean"
+          },
+          "more_below": {
+            "type": "boolean"
+          },
+          "tabs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "open": {
+                  "type": "boolean",
+                  "description": "Whether this is the active tab."
+                }
+              }
+            }
+          },
+          "dialogs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Dialog messages displayed by the page."
+          },
+          "screenshots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "failed": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "integer",
+                "description": "Zero-based index of the failed action."
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Proxy": {
+        "type": "object",
+        "properties": {
+          "proxy": {
+            "type": "string",
+            "enum": [
+              "residential",
+              "none"
+            ]
+          },
+          "country": {
+            "type": "string"
+          },
+          "exit_ip": {
+            "type": "string",
+            "description": "IP address visible to websites."
+          }
+        },
+        "required": [
+          "proxy",
+          "exit_ip"
+        ]
+      },
+      "Download": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "name",
+          "bytes",
+          "url",
+          "expires_at"
+        ]
+      },
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_used_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at"
+        ]
+      },
+      "ProfileName": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "Deleted": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "deleted": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "id",
+          "deleted"
+        ]
+      },
+      "Alert": {
+        "type": "object",
+        "description": "Conditions for sending a webhook. Omit to receive every change.",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "Monitor a single field using a path such as `price.amount`."
+          },
+          "below": {
+            "type": "number",
+            "description": "Trigger when the value of `field` drops below this threshold."
+          },
+          "above": {
+            "type": "number",
+            "description": "Trigger when the value of `field` rises above this threshold."
+          },
+          "new": {
+            "type": "boolean",
+            "description": "Trigger when a list gains new items. Omit `field`."
+          }
+        },
+        "additionalProperties": false
+      },
+      "MonitorRequest": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "type": "object",
+            "description": "Request body for one scrape, site tool or search. Omit `max_age` because monitors always fetch fresh data.",
+            "additionalProperties": true
+          },
+          "every": {
+            "type": "string",
+            "enum": [
+              "15m",
+              "1h",
+              "6h",
+              "1d",
+              "7d"
+            ]
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/MonitorWebhook"
+          },
+          "alert": {
+            "$ref": "#/components/schemas/Alert"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "run",
+          "every",
+          "webhook"
+        ],
+        "additionalProperties": false
+      },
+      "MonitorChange": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Set to `null` to clear the monitor name."
+          },
+          "every": {
+            "type": "string",
+            "enum": [
+              "15m",
+              "1h",
+              "6h",
+              "1d",
+              "7d"
+            ]
+          },
+          "alert": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alert"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/MonitorWebhook"
+          },
+          "paused": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Monitor": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused",
+              "stopped"
+            ]
+          },
+          "run": {
+            "type": "object"
+          },
+          "every": {
+            "type": "string"
+          },
+          "alert": {
+            "$ref": "#/components/schemas/Alert"
+          },
+          "webhook": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "monthly_cost_usd": {
+            "type": "number"
+          },
+          "last_check": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "first",
+                  "same",
+                  "alerted",
+                  "failed"
+                ]
+              },
+              "checked_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "value": {},
+              "error": {
+                "type": "object"
+              }
+            }
+          },
+          "next_check_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "webhook_error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "run",
+          "every",
+          "webhook",
+          "monthly_cost_usd",
+          "created_at"
+        ]
+      }
+    }
+  }
+}

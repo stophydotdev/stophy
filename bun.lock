@@ -6,29 +6,16 @@
       "name": "stophy-monorepo",
       "devDependencies": {
         "@changesets/cli": "2.31.0",
-        "@oxlint/plugins": "1.90.0",
-        "oxfmt": "0.75.0",
-        "oxlint": "1.90.0",
-        "zod": "^4.6.7",
       },
     },
-    "cli": {
+    "apps/cli": {
       "name": "@stophy/cli",
-      "version": "3.0.0",
+      "version": "3.1.0",
       "bin": {
         "stophy": "./bin.cjs",
       },
     },
-    "docs": {
-      "name": "stophy-docs",
-      "dependencies": {
-        "zod": "^4.6.5",
-      },
-      "devDependencies": {
-        "gpt-tokenizer": "^4.1.2",
-      },
-    },
-    "sdk/ai-sdk": {
+    "packages/ai-sdk": {
       "name": "@stophy/ai-sdk",
       "version": "2.0.0",
       "dependencies": {
@@ -47,11 +34,14 @@
         "zod": "^4.1.8",
       },
     },
-    "sdk/typescript": {
+    "packages/typescript": {
       "name": "stophy",
       "version": "4.0.0",
       "devDependencies": {
+        "@oxlint/plugins": "1.90.0",
         "@types/bun": "^1.1.14",
+        "oxfmt": "0.75.0",
+        "oxlint": "1.90.0",
         "tsup": "^8.3.5",
         "typescript": "^5.7.0",
       },
@@ -306,9 +296,9 @@
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
-    "@stophy/ai-sdk": ["@stophy/ai-sdk@workspace:sdk/ai-sdk"],
+    "@stophy/ai-sdk": ["@stophy/ai-sdk@workspace:packages/ai-sdk"],
 
-    "@stophy/cli": ["@stophy/cli@workspace:cli"],
+    "@stophy/cli": ["@stophy/cli@workspace:apps/cli"],
 
     "@types/bun": ["@types/bun@1.4.4", "", { "dependencies": { "bun-types": "1.4.4" } }, "sha512-9wkRDXUXK124pEnAutE6n/l18j+i9GC5IAHK8TmX/2nlySETmky0OU6yL5U8pW1AoKh++AN9auDCr647BfurjQ=="],
 
@@ -393,8 +383,6 @@
     "glob-parent": ["glob-parent@5.1.2", "", { "dependencies": { "is-glob": "^4.0.1" } }, "sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow=="],
 
     "globby": ["globby@11.1.0", "", { "dependencies": { "array-union": "^2.1.0", "dir-glob": "^3.0.1", "fast-glob": "^3.2.9", "ignore": "^5.2.0", "merge2": "^1.4.1", "slash": "^3.0.0" } }, "sha512-jhIXaOzy1sb8IyocaruWSn1TjmnBVs8Ayhcy83rmxNJ8q2uWKCAj3CnJY+KpGSXCueAPc0i05kVvVKtP1t9S3g=="],
-
-    "gpt-tokenizer": ["gpt-tokenizer@4.1.2", "", {}, "sha512-5GwcLcZd6IqCdrGTTPcoKqbJk8cCWHHsoTHR/uQGZKT29CFcnJEg69qisGbKesQpzxRq9yQO4lBgsaZ8SawcGQ=="],
 
     "graceful-fs": ["graceful-fs@4.2.11", "", {}, "sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ=="],
 
@@ -524,9 +512,7 @@
 
     "sprintf-js": ["sprintf-js@1.0.3", "", {}, "sha512-D9cPgkvLlV3t3IzL0D0YLvGA9Ahk4PcvVwUbN0dSGr1aP0Nrt4AEnTUbuGvquEC0mA64Gqt1fzirlRs5ibXx8g=="],
 
-    "stophy": ["stophy@workspace:sdk/typescript"],
-
-    "stophy-docs": ["stophy-docs@workspace:docs"],
+    "stophy": ["stophy@workspace:packages/typescript"],
 
     "strip-ansi": ["strip-ansi@6.0.1", "", { "dependencies": { "ansi-regex": "^5.0.1" } }, "sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A=="],
 

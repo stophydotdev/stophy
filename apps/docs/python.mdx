@@ -1,0 +1,156 @@
+---
+title: "Python"
+description: "Use Stophy in Python with a sync or async client to search the web, run a site tool, wait for a crawl and handle errors."
+icon: "python"
+---
+
+## Install
+
+Install `stophy` with Python 3.9 or later and set [`STOPHY_API_KEY`](/quickstart) in your shell.
+
+```bash
+pip install stophy
+```
+
+## Save a page as Markdown
+
+Use `scrape` to read a URL. This example writes the Markdown to `domains.md` in the current directory and prints the page title and HTTP status.
+
+The client returns typed dictionaries. Save this as `scrape.py` and run `python scrape.py`.
+
+```python
+from pathlib import Path
+from stophy import Stophy
+
+stophy = Stophy()
+page = stophy.scrape("https://www.iana.org/help/example-domains")
+Path("domains.md").write_text(page["markdown"], encoding="utf-8")
+print(page["metadata"]["title"], page["metadata"]["status_code"])
+```
+
+```text Output
+Example Domains 200
+```
+
+Use `page` to [check what the scrape cost](/sdks#see-what-a-call-cost).
+
+To try another example, keep the imports and the line that creates `stophy`. Replace the rest of the file so you don’t pay for the same scrape again.
+
+## Search one site
+
+If you don’t know the URL, use `search`. Set `include_domains` to limit the results to PostgreSQL’s own site.
+
+```python
+found = stophy.search(
+    "PostgreSQL 18 release notes",
+    include_domains=["postgresql.org"],
+    limit=3,
+)
+for result in found.get("web", []):
+    print(result["url"])
+```
+
+```text Output
+https://www.postgresql.org/docs/18/release.html
+https://www.postgresql.org/docs/release/18.0/
+https://www.postgresql.org/about/news/postgresql-18-released-3142/
+```
+
+## Read a list of URLs
+
+Use `batch_scrape` when you know which pages to read. This [batch](/crawl#read-a-list-of-links) fetches two versions of the PostgreSQL release notes. Check each item for an error before using its title or Markdown.
+
+```python
+batch = stophy.batch_scrape([
+    "https://www.postgresql.org/docs/17/release-17.html",
+    "https://www.postgresql.org/docs/18/release-18.html",
+])
+for item in batch["items"]:
+    print(item["error"]["message"] if "error" in item else item["metadata"]["title"])
+```
+
+```text Output
+PostgreSQL: Documentation: 17: E.13. Release 17
+PostgreSQL: Documentation: 18: E.7. Release 18
+```
+
+## Find a site tool
+
+Use `find_tools` to look up the provider and capability for a [site tool](/site-tools). Pass both names to `tool` with the video ID. This example prints the transcript language and video duration in seconds.
+
+```python
+tool = stophy.find_tools("youtube transcript")[0]
+print(tool["provider"], tool["capability"])
+
+transcript = stophy.tool("youtube", "transcript", video="jNQXAC9IVRw")
+print(transcript["language"], transcript["duration_seconds"])
+```
+
+```text Output
+youtube transcript
+en 19
+```
+
+## Wait for a crawl
+
+Use `crawl` to follow links from a starting URL. This example limits the crawl to 20 pages and waits up to 10 minutes. A crawl can finish even if some pages fail, so check each page for an error before reading its Markdown.
+
+```python
+job = stophy.crawl("https://example.com", limit=20, wait_timeout=600)
+for page in job["items"]:
+    print(page["error"]["message"] if "error" in page else page["markdown"])
+```
+
+Check `job["status"]` for the overall result. By default, the SDK waits up to 15 minutes for a crawl or batch. If you get `wait_timeout`, resume waiting for the same crawl with `stophy.wait_crawl(error.job_id)`.
+
+## Read a page asynchronously
+
+Use `AsyncStophy` in an async application. It has the same methods as `Stophy`. The `async with` block closes the client when you leave it.
+
+```python
+import asyncio
+from stophy import AsyncStophy
+
+
+async def main():
+    async with AsyncStophy() as client:
+        page = await client.scrape("https://www.iana.org/help/example-domains")
+        print(page["metadata"]["title"])
+
+
+asyncio.run(main())
+```
+
+```text Output
+Example Domains
+```
+
+If your application already runs an event loop, call `await main()` inside it instead of `asyncio.run(main())`.
+
+## Errors
+
+Catch `StophyError` and inspect the [error code](/sdks#errors). In this example, `param` tells you which field caused the request to fail.
+
+```python
+from stophy import StophyError
+
+try:
+    stophy.scrape("https://this-site-does-not-exist-9183.com")
+except StophyError as error:
+    print(error.code, error.param)
+```
+
+```text Output
+site_not_found url
+```
+
+## Settings
+
+Pass `api_key` to `Stophy` to override `STOPHY_API_KEY`. Set `max_retries=0` to disable automatic retries.
+
+The `timeout` unit depends on where you set it.
+
+- On the client, `timeout` is in **seconds** per attempt and defaults to 250.
+- On individual API methods, `timeout` is in **milliseconds**.
+
+Use `with Stophy() as stophy:` to close connections automatically, or call `stophy.close()` when you're done.

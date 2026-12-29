@@ -1,0 +1,130 @@
+---
+title: "TypeScript"
+description: "Use Stophy in TypeScript or JavaScript to search the web, run a site tool, wait for a crawl and handle errors."
+icon: "/images/icons/typescript.svg"
+---
+
+## Install
+
+The SDK runs on Node.js 20.3 or later, Bun and Deno. Set [`STOPHY_API_KEY`](/quickstart) in your shell before running the examples.
+
+```bash
+npm install stophy
+```
+
+## Save a page as Markdown
+
+Use `scrape` to read a URL. This example writes the Markdown to `domains.md` in the current directory and prints the page title and HTTP status.
+
+Save this as `scrape.mjs` and run `node scrape.mjs`.
+
+```typescript
+import { Stophy } from "stophy";
+import { writeFile } from "node:fs/promises";
+
+const stophy = new Stophy();
+const page = await stophy.scrape("https://www.iana.org/help/example-domains");
+await writeFile("domains.md", page.markdown);
+console.log(page.metadata.title, page.metadata.status_code);
+```
+
+```text Output
+Example Domains 200
+```
+
+Use `page` to [check what the scrape cost](/sdks#see-what-a-call-cost).
+
+To try another example, keep the imports and the line that creates `stophy`. Replace the rest of the file so you don’t pay for the same scrape again.
+
+## Search one site
+
+If you don’t know the URL, use `search`. Set `include_domains` to limit the results to PostgreSQL’s own site.
+
+```typescript
+const { web = [] } = await stophy.search("PostgreSQL 18 release notes", {
+  include_domains: ["postgresql.org"],
+  limit: 3,
+});
+for (const result of web) console.log(result.url);
+```
+
+```text Output
+https://www.postgresql.org/docs/18/release.html
+https://www.postgresql.org/docs/release/18.0/
+https://www.postgresql.org/about/news/postgresql-18-released-3142/
+```
+
+## Read a list of URLs
+
+Use `batchScrape` when you know which pages to read. This [batch](/crawl#read-a-list-of-links) fetches two versions of the PostgreSQL release notes. Check each item for an error before using its title or Markdown.
+
+```typescript
+const batch = await stophy.batchScrape([
+  "https://www.postgresql.org/docs/17/release-17.html",
+  "https://www.postgresql.org/docs/18/release-18.html",
+]);
+for (const item of batch.items) {
+  console.log(item.error ? item.error.message : item.metadata.title);
+}
+```
+
+```text Output
+PostgreSQL: Documentation: 17: E.13. Release 17
+PostgreSQL: Documentation: 18: E.7. Release 18
+```
+
+## Find a site tool
+
+Use `findTools` to look up the provider and capability for a [site tool](/site-tools). Pass both names to `tool` with the video ID. This example prints the transcript language and video duration in seconds.
+
+```typescript
+const [tool] = await stophy.findTools("youtube transcript");
+console.log(tool?.provider, tool?.capability);
+
+const transcript = await stophy.tool("youtube", "transcript", {
+  video: "jNQXAC9IVRw",
+});
+console.log(transcript.language, transcript.duration_seconds);
+```
+
+```text Output
+youtube transcript
+en 19
+```
+
+## Wait for a crawl
+
+Use `crawl` to follow links from a starting URL. This example limits the crawl to 20 pages and waits up to 10 minutes. A crawl can finish even if some pages fail, so check each page for an error before reading its Markdown.
+
+```typescript
+const job = await stophy.crawl("https://example.com", { limit: 20 }, { waitTimeoutMs: 600_000 });
+for (const page of job.items) {
+  console.log(page.error ? page.error.message : page.markdown);
+}
+```
+
+Check `job.status` for the overall result. By default, the SDK waits up to 15 minutes for a crawl or batch. If you get `wait_timeout`, resume waiting for the same crawl with `await stophy.waitCrawl(error.job_id)`.
+
+## Errors
+
+Catch `StophyError` and inspect the [error code](/sdks#errors). In this example, `param` tells you which field caused the request to fail.
+
+```typescript
+import { StophyError } from "stophy";
+
+try {
+  await stophy.scrape("https://this-site-does-not-exist-9183.com");
+} catch (error) {
+  if (error instanceof StophyError) console.log(error.code, error.param);
+}
+```
+
+```text Output
+site_not_found url
+```
+
+## Settings
+
+Pass `apiKey` to the constructor to override `STOPHY_API_KEY`. To disable automatic retries, use `new Stophy({ maxRetries: 0 })`.
+
+Set `timeoutMs` to limit each request attempt. The default is 250,000 milliseconds. To cancel an individual request, pass an `AbortSignal` in `{ signal }` as the last argument.

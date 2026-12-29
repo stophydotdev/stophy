@@ -1,0 +1,91 @@
+---
+title: "API overview"
+description: "Authenticate requests to the Stophy API, read responses, paginate through results and decide when it's safe to retry."
+icon: "code"
+---
+
+You can use the Stophy API to search the web, read pages and documents, control a browser or monitor a site for changes.
+
+## Base URL and authentication
+
+Send requests to `https://api.stophy.dev`. [Create an API key](/account#api-keys), [set `STOPHY_API_KEY` in your shell](/quickstart) and pass it as a bearer token in the `Authorization` header.
+
+To check that your key works, ask how many pages are waiting in your organization's [queue](/limits#check-the-queue).
+
+```bash
+curl https://api.stophy.dev/v1/queue \
+  -H "Authorization: Bearer $STOPHY_API_KEY"
+```
+
+```json Response
+{
+  "success": true,
+  "data": { "active": 0, "waiting": 0, "max_concurrency": 50 },
+  "request_id": "req_Rb7_rLOb4kuZdN59"
+}
+```
+
+Here, `data.waiting` is `0`, so there are no pages in the queue. Your `max_concurrency` depends on your organization's [limits](/limits).
+
+## Choose an endpoint
+
+| What you have | What you want | Send a request to |
+| --- | --- | --- |
+| A question or keywords | Web pages, news or images | [`POST /v1/search`](/search) |
+| One URL | Page content, a screenshot or specific fields | [`POST /v1/scrape`](/scrape) |
+| A site and a task, like fetching a YouTube transcript | Structured results from a site tool | [`POST /v1/scrape`](/site-tools) with `tool` |
+| A starting URL | Links you can filter before reading any pages | [`POST /v1/map`](/map) |
+| A starting URL | Content from pages you discover by following links | [`POST /v1/crawl`](/crawl) |
+| A list of URLs | Content from just those pages | [`POST /v1/batch/scrape`](/crawl#read-a-list-of-links) |
+| A document or a link to one | Text or structured fields | [`POST /v1/parse`](/parse) |
+| A task that takes several steps | A browser you can control between requests | [`POST /v1/browsers`](/browsers) |
+| A scrape, search or site tool you want to repeat | A webhook when the result changes | [`POST /v1/monitor`](/monitors) |
+
+<a id="every-answer" />
+
+## Response format
+
+Most responses include `success`. Check it first. If it's `false`, use [`error.code`](/api-reference/errors#codes) to decide what to do next. Otherwise, read `data`. What you get depends on the endpoint and the HTTP status.
+
+| Response | What to read |
+| --- | --- |
+| `200 OK` from a scrape | The fields you requested, such as `data.markdown` or `data.json`. |
+| `201 Created` from opening a browser | Save `data.id` to [control the browser](/browsers) and stop it when you're done. |
+| `202 Accepted` from a crawl or batch | Use `data.id` to [fetch results](/crawl#get-the-results) as pages finish. |
+
+The [usage and receipt endpoints](/account#balance-and-usage) under `/v1/usage` return fields at the top level. For example, read `balance_usd` directly from the usage response.
+
+### Track a request
+
+- Save `request_id` for [receipt lookups](/account#look-up-one-charge) and support. It's also in the `x-request-id` header.
+- Check `warnings` on a successful search or monitor request. For example, [a search source can time out](/search#warnings) while others return results.
+- Read `cost_usd` for the cost of a billable request. If it's `null`, [check the charge](/api-reference/errors#when-a-charge-is-not-known). For a crawl, batch or browser session, read `data.total_cost_usd` for the running total.
+
+### Field names and values
+
+- Field names use `snake_case`. Stophy generates timestamps in UTC, for example `2026-12-29T04:10:24Z`.
+- Stophy omits optional fields such as `alert` on a [monitor](/monitors) without an alert rule. Fields in extracted `json` can be `null`.
+- Unknown request fields return [`400 invalid_input`](/api-reference/errors#find-the-field-to-fix).
+
+<a id="lists" />
+
+## Pagination
+
+For a list such as [recent calls](/account#recent-calls), start without a cursor. Read the entries in `data.items`. If you see `data.next_cursor`, send the same request with that value in the `cursor` query parameter. Keep the same filters and stop when the response omits `next_cursor`.
+
+For a [crawl or batch](/crawl#get-the-results), check both `data.status` and `data.next_cursor`. A completed job can still have another page of results. Stop once the job has finished and the response omits `next_cursor`.
+
+For [site tools](/site-tools#get-the-next-page), pass `cursor` in the tool's options instead.
+
+<a id="sending-a-call-again" />
+
+## Retrying requests
+
+Stophy doesn't support idempotency keys. If you send the same billable request twice and both succeed, you pay twice.
+
+- If you received an API error, check [which errors to retry](/api-reference/errors#which-errors-to-retry).
+- If you received `charge_unresolved` or no response at all, [check the charge](/api-reference/errors#when-a-charge-is-not-known) before sending another request.
+
+## Private mode
+
+Set `"zero_data_retention": true` to keep URLs, queries and content out of storage. Stophy still records the charge. See [private mode](/scrape#private-mode) for pricing and restrictions.

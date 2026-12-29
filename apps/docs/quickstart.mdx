@@ -1,0 +1,150 @@
+---
+title: "Quickstart"
+description: "Find a web page and read its contents in one request. Use curl, TypeScript, Python or the Stophy CLI to get the source URL and Markdown."
+icon: "rocket"
+---
+
+Can you register `example.com`? Find out by searching the Internet Assigned Numbers Authority (IANA) website and reading the first result.
+
+If you already have a URL, you can [scrape it directly](/scrape#read-a-page). To connect a coding agent, follow the [agent quickstart](/agent-quickstart).
+
+<Steps>
+<Step title="Get an API key">
+[Create a Stophy account](https://stophy.dev/signup), then [create an API key](https://stophy.dev/dashboard/api-keys). Copy the key before you close the dialog. You’ll only see it once.
+
+In Bash, run the command below. Paste your key and press Enter. The key stays hidden as you type.
+
+```bash
+read -rs STOPHY_API_KEY && export STOPHY_API_KEY
+```
+
+Keep this terminal open for the rest of the guide. The SDKs and CLI read `STOPHY_API_KEY` from your environment.
+</Step>
+<Step title="Choose a client">
+If you’re using curl, skip to the next step. Otherwise, install the package for your language or the CLI.
+
+<CodeGroup>
+```bash TypeScript
+npm install stophy
+```
+```bash Python
+pip install stophy
+```
+```bash CLI
+npm install -g @stophy/cli
+```
+</CodeGroup>
+</Step>
+<Step title="Search IANA and read the first result">
+[Search](/search) returns links and descriptions by default. Add `scrape_options` to include the page text, or use `--read` in the CLI. Use `include_domains` to restrict the search to `iana.org` and `limit` to read just the first match.
+
+Choose one example. Run curl or the CLI in your terminal. For an SDK, save the code in a file first.
+
+- **TypeScript** · Use `example.mjs` and run `node example.mjs` with Node.js 20.3 or later.
+- **Python** · Use `example.py` and run `python example.py` with Python 3.9 or later.
+
+<CodeGroup>
+```bash curl
+curl https://api.stophy.dev/v1/search \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "IANA example domains",
+    "include_domains": ["iana.org"],
+    "limit": 1,
+    "scrape_options": { "formats": ["markdown"] }
+  }'
+```
+```typescript TypeScript
+import { Stophy } from "stophy";
+
+const stophy = new Stophy();
+const { web = [] } = await stophy.search("IANA example domains", {
+  include_domains: ["iana.org"],
+  limit: 1,
+  scrape_options: { formats: ["markdown"] },
+});
+
+for (const result of web) {
+  console.log(result.url);
+  console.log(result.page?.markdown ?? "No page content returned.");
+}
+```
+```python Python
+from stophy import Stophy
+
+stophy = Stophy()
+results = stophy.search(
+    "IANA example domains",
+    include_domains=["iana.org"],
+    limit=1,
+    scrape_options={"formats": ["markdown"]},
+)
+
+for result in results.get("web", []):
+    print(result["url"])
+    print(result.get("page", {}).get("markdown", "No page content returned."))
+```
+```bash CLI
+stophy search "IANA example domains" --include-domains iana.org --limit 1 --read
+```
+</CodeGroup>
+</Step>
+<Step title="Check the source and answer">
+Look for the heading **Example Domains**. IANA says these domains are “not available for registration or transfer.” Keep the URL with the text so you can cite the source.
+
+The SDK examples print the URL and Markdown. The CLI also prints the title and description. With curl, you’ll get the full JSON response.
+
+```json HTTP response (selected fields, Markdown shortened)
+{
+  "success": true,
+  "data": {
+    "web": [
+      {
+        "url": "https://www.iana.org/help/example-domains",
+        "title": "Example Domains",
+        "page": {
+          "markdown": "# Example Domains\n\nA number of domains such as `example.com` and `example.org` are maintained for documentation purposes. These domains may be used as illustrative examples in documents without prior coordination with us. They are not available for registration or transfer.\n\n…"
+        }
+      }
+    ]
+  },
+  "cost_usd": 0.002,
+  "request_id": "req_PHtd2lg5SweUx_Cu"
+}
+```
+
+In this response, `data.web[0].url` is the source and `data.web[0].page.markdown` is the page text. The [cost](/pricing#search-map-and-parse) in `cost_usd` covers both the search and the page.
+</Step>
+</Steps>
+
+## Troubleshoot a request
+
+**No results?** Remove `include_domains` to search across sites, or try a broader query.
+
+**A link without page text?** Check that you requested `scrape_options` or `--read`. If Stophy couldn’t read the page, check the [warnings](/search#warnings) in the HTTP response.
+
+| Code | What to do |
+| --- | --- |
+| `unauthorized` | Check that `STOPHY_API_KEY` is set in this shell and starts with `st_`. |
+| `insufficient_balance` | Add balance on the [billing page](https://stophy.dev/billing). |
+| `rate_limited` | Wait the number of seconds in `Retry-After`. |
+
+See [all error codes](/api-reference/errors#codes).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Extract structured data" icon="brackets-curly" href="/scrape#get-fields-as-json">
+    Define the fields you need, such as a product name and price.
+  </Card>
+  <Card title="Use a site tool" icon="screwdriver-wrench" href="/site-tools">
+    Get a YouTube transcript with timestamps.
+  </Card>
+  <Card title="Connect your agent" icon="plug" href="/install-mcp">
+    Add the MCP server to Claude Code, Codex or Cursor.
+  </Card>
+  <Card title="Read a whole site" icon="spider" href="/crawl">
+    Follow links from a starting URL or submit a list of pages.
+  </Card>
+</CardGroup>

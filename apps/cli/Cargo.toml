@@ -1,0 +1,57 @@
+[package]
+name = "stophy-cli"
+version = "3.1.0"
+description = "Search, read and act on the web from your terminal or any coding agent"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/stophydotdev/stophy"
+publish = false
+
+[[bin]]
+name = "stophy"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.23"
+clap = { version = "4", default-features = false, features = [
+  "derive",
+  "error-context",
+  "help",
+  "std",
+  "suggestions",
+  "usage",
+] }
+getrandom = "0.4"
+open = "5"
+reqwest = { version = "0.13.2", default-features = false, features = [
+  "rustls",
+  "json",
+  "query",
+  "http2",
+  "multipart",
+] }
+rpassword = "7"
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.11"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt", "signal", "time"] }
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+
+[profile.release]
+lto = "thin"
+strip = true
+codegen-units = 1
+
+[profile.dist]
+inherits = "release"
+opt-level = "z"
+lto = "fat"
+panic = "abort"

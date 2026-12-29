@@ -1,0 +1,42 @@
+identity:
+  name: read_page
+  author: stophy
+  label:
+    en_US: Read Page
+description:
+  human:
+    en_US: Read a web page and get its text as markdown.
+  llm: "Read a web page and return its text as markdown. A long page comes in parts: when there is a next_start, send it as start to get the next part. Each part is a new paid read."
+parameters:
+  - name: url
+    type: string
+    required: true
+    label:
+      en_US: URL
+    human_description:
+      en_US: The full address of the page to read, starting with https.
+    llm_description: The full address of the page to read, starting with https.
+    form: llm
+  - name: max_chars
+    type: number
+    required: false
+    min: 1
+    label:
+      en_US: Most characters
+    human_description:
+      en_US: Most characters to return. Default 40,000.
+    llm_description: Most characters to return. Default 40000.
+    form: llm
+  - name: start
+    type: number
+    required: false
+    min: 0
+    label:
+      en_US: Start
+    human_description:
+      en_US: Where to start in the text. Use next_start from the last part. Each part is a new paid read.
+    llm_description: Where to start in the text. Send next_start from the last part.
+    form: llm
+extra:
+  python:
+    source: tools/read_page.py

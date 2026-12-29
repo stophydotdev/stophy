@@ -1,0 +1,84 @@
+---
+title: "Errors"
+description: "Use the HTTP status and Stophy error code to fix a request, decide whether to retry or check for a possible charge."
+icon: "triangle-exclamation"
+---
+
+When a request fails, Stophy returns `"success": false`. Use `error.code` in your application logic and `error.message` for diagnostics. The wording of the message can change.
+
+## Find the field to fix
+
+Stophy expects field names in `snake_case`. This request uses `onlyMainContent`, so Scrape returns `400 invalid_input`.
+
+```bash
+curl https://api.stophy.dev/v1/scrape \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://example.com", "onlyMainContent": true}'
+```
+
+```json Response (400)
+{
+  "success": false,
+  "error": {
+    "code": "invalid_input",
+    "message": "Unknown field `onlyMainContent`.",
+    "param": "onlyMainContent"
+  },
+  "cost_usd": 0,
+  "request_id": "req_dehVkWcVdSZoWf4-"
+}
+```
+
+Here, `error.param` tells you exactly which field to rename. Change `onlyMainContent` to `only_main_content` and send the request again. If Stophy can’t identify a single field, it omits `param`.
+
+## Codes
+
+| Status | Code | Cause | What to do |
+| --- | --- | --- | --- |
+| 400 | `invalid_input` | A field is invalid, missing or unknown. | Check `error.param` and correct the request. |
+| 401 | `unauthorized` | The key is missing or invalid. | Check the [Authorization header](/account#api-keys) and confirm your key is active. |
+| 402 | `insufficient_balance` | The maximum request cost exceeds your balance. | [Add funds](https://stophy.dev/billing) or reduce `limit` if available. |
+| 403 | `forbidden` | Your API key or role lacks permission. | Ask an admin to check your access. |
+| 403 | `sso_required` | Your organization requires single sign-on. | Sign in with SSO. |
+| 404 | `not_found` | The ID doesn't exist, or the page, profile or video is private. | Verify the ID or URL and check public access. |
+| 405 | `method_not_allowed` | The endpoint doesn't support this HTTP method. | Check the HTTP method for that path. For example, Scrape requires `POST`. |
+| 409 | `conflict` | The resource is in use, the job has finished or you've reached a resource limit. | Check `error.message` for the specific conflict. |
+| 413 | `payload_too_large` | The request body or file exceeds a [size limit](/limits#time-and-size). | Reduce the payload or upload a smaller file. |
+| 422 | `blocked` | The site blocked every attempt to read the page. | Use a [site tool](/site-tools) or a [browser](/browsers). |
+| 422 | `site_not_found` | The domain doesn't exist. | Check the spelling. |
+| 422 | `unsupported_content` | Stophy can't read this type of content. | Send documents to [Parse](/parse). |
+| 422 | `page_too_large` | The page or document is too big to read. | For a document, [select a smaller page range](/parse#options). |
+| 429 | `rate_limited` | You reached a [limit](/limits). | Wait the number of seconds in `Retry-After`. |
+| 500 | `internal` | Stophy encountered an internal error. | [Retry](#which-errors-to-retry) if you paid nothing. If the error persists, send support the `request_id`. |
+| 502 | `upstream_unavailable` | The site or an upstream service didn't respond. | Follow `Retry-After` if present. Otherwise, wait a few minutes. |
+| 503 | `charge_unresolved` | Stophy couldn't confirm the charge. | [Check the receipt](#when-a-charge-is-not-known) before retrying. |
+| 504 | `timeout` | The request timed out. | Increase `timeout` if the endpoint supports it. |
+
+## Which errors to retry
+
+Before retrying a billable request, check `cost_usd`. Stophy doesn't support idempotency keys, so repeating a successful request can cost you twice.
+
+- **`rate_limited`** means Stophy declined the request at no charge. Wait the number of seconds in the `Retry-After` header.
+- **`upstream_unavailable`, `internal` or `timeout`** can be temporary. Retry only if `cost_usd` is `0`. Follow `Retry-After` when present. If the header is missing, increase the delay between attempts. We recommend stopping after three attempts.
+- For **other errors**, follow the instructions for that [code](#codes) before trying again.
+
+The [SDKs](/sdks#errors) already retry some failures. If you also retry in your application, account for those attempts.
+
+## When a charge is not known
+
+If you get `503 charge_unresolved`, Stophy sets `error.retryable` to `false` and `cost_usd` to `null`. A missing response also leaves you unsure whether the request succeeded.
+
+1. **Find the receipt.** For `charge_unresolved`, send a `GET` request to the path in the top-level `receipt` field using your API key. If the connection dropped, find the request ID in [recent calls](/account#recent-calls) and [look up the receipt](/account#look-up-one-charge).
+2. **Wait for a final amount.** While `state` is `open`, check the receipt again later. Once it's `settled` or `expired`, read `cost_usd`.
+3. **Retry only if the final cost is zero.** If you can't identify the original request, avoid an automatic retry. [Private requests](/scrape#private-mode) don't appear in recent calls.
+
+## Errors inside a result
+
+Even with HTTP `200` and `"success": true`, part of the work can fail.
+
+| Request | What to check |
+| --- | --- |
+| [Crawl or batch](/crawl#get-the-results) | If `data.failed` is nonzero, inspect each failed item's `error.code` and `error.message`. You can keep the successful pages. Failed pages are free. |
+| [Search](/search#warnings) | Check `warnings` for missing sources, skipped filters or individual pages that failed to load. |
+| [Browser actions](/browsers) | `data.failed.action` identifies the step that failed, counting from zero. Read `data.failed.message` and check the current page before repeating any steps. Stophy skips the remaining steps. |

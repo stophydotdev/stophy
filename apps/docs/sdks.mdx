@@ -1,0 +1,103 @@
+---
+title: "SDKs"
+description: "Choose a package for your app or agent, compare TypeScript and Python methods, and check the cost of a request."
+icon: "code"
+---
+
+## Choose a package
+
+Use TypeScript or Python to call Stophy from your app. To let a model decide when to search or read a page, choose the Vercel AI SDK or LangChain integration.
+
+| If you use | Install |
+| --- | --- |
+| [TypeScript or JavaScript](/typescript) | `npm install stophy` |
+| [Python](/python) | `pip install stophy` |
+| [Vercel AI SDK](/ai-sdk) | `npm install @stophy/ai-sdk ai zod` |
+| [LangChain](/langchain) | `pip install langchain-stophy` |
+
+## Read a page
+
+[Set `STOPHY_API_KEY` in your shell](/quickstart). Both clients read it automatically. This example prints the first line of Markdown from IANA’s page on example domains.
+
+<CodeGroup>
+```typescript TypeScript
+import { Stophy } from "stophy";
+
+const stophy = new Stophy();
+const page = await stophy.scrape("https://www.iana.org/help/example-domains");
+console.log(page.markdown.split("\n")[0]);
+```
+```python Python
+from stophy import Stophy
+
+stophy = Stophy()
+page = stophy.scrape("https://www.iana.org/help/example-domains")
+print(page["markdown"].splitlines()[0])
+```
+</CodeGroup>
+
+```text Output
+# Example Domains
+```
+
+`scrape` returns the contents of the API’s `data` field, so you can access `markdown` directly. Options such as `only_main_content` keep their API names in both languages. Continue with [TypeScript](/typescript#save-a-page-as-markdown) or [Python](/python#save-a-page-as-markdown) to save the page to a file, search one site or read a list of URLs.
+
+## Methods
+
+Choose a [crawl](/crawl) to follow links from one URL or a [batch](/crawl#read-a-list-of-links) if you already have the URLs. Both wait for results by default. To run either job in the background, use its `start` method and save the ID to [fetch results later](/crawl#get-the-results).
+
+| TypeScript | Python | What it does |
+| --- | --- | --- |
+| `scrape` | `scrape` | [Reads one page](/scrape) |
+| `search` | `search` | [Searches the web](/search) |
+| `findTools` | `find_tools` | [Finds site tools](/site-tools#find-a-tool) |
+| `tool` | `tool` | [Runs a site tool](/site-tools) |
+| `map` | `map` | [Lists a site's pages](/map) |
+| `parse` | `parse` | [Reads a document](/parse) from a link or a file |
+| `crawl` | `crawl` | [Crawls a site](/crawl) and returns the results |
+| `startCrawl`, `getCrawl`, `waitCrawl`, `cancelCrawl` | `start_crawl`, `get_crawl`, `wait_crawl`, `cancel_crawl` | Starts, checks, waits for or cancels a crawl |
+| `batchScrape` | `batch_scrape` | [Scrapes a list of URLs](/crawl#read-a-list-of-links) and returns the results |
+| `startBatchScrape`, `getBatchScrape`, `waitBatchScrape`, `cancelBatchScrape` | `start_batch_scrape`, `get_batch_scrape`, `wait_batch_scrape`, `cancel_batch_scrape` | Starts, checks, waits for or cancels a batch |
+| `createBrowser`, `act` | `create_browser`, `act` | [Opens a browser](/browsers) and [interacts with the page](/browsers#take-steps) |
+| `getBrowser`, `listBrowsers` | `get_browser`, `list_browsers` | Checks one session or lists sessions |
+| `stopBrowser` | `stop_browser` | [Closes the browser](/browsers#stop-it) to stop charges |
+| `createMonitor`, `getMonitor`, `listMonitors`, `updateMonitor`, `deleteMonitor` | `create_monitor`, `get_monitor`, `list_monitors`, `update_monitor`, `delete_monitor` | [Watches for changes](/monitors) |
+| `usage`, `receipt` | `usage`, `receipt` | [Shows your balance and charges](/account#balance-and-usage) |
+| `readWebhook` | `read_webhook` | [Checks a webhook](/webhooks#check-the-signature). Import it on its own. |
+| `request` | `request` | Calls any other endpoint, like `/v1/profiles` |
+
+## See what a call cost
+
+Pass the `page` object from the first example to `replyOf` or `reply_of`. You can inspect the request ID, cost and warnings without scraping the page again.
+
+<CodeGroup>
+```typescript TypeScript
+import { replyOf } from "stophy";
+
+console.log(replyOf(page));
+```
+```python Python
+from stophy import reply_of
+
+print(reply_of(page))
+```
+</CodeGroup>
+
+```json Result
+{ "request_id": "req_hJoVrP9TIXOOpy2X", "cost_usd": 0.001, "warnings": [] }
+```
+
+## Errors
+
+Both clients raise `StophyError`. See how to catch it in [TypeScript](/typescript#errors) or [Python](/python#errors). Check `code` to decide how to recover. For invalid input, `param` identifies the field to fix.
+
+Errors also expose `message`, `status`, `request_id` and `retry_after`. These codes come from the SDKs. See [API errors](/api-reference/errors#codes) for the rest.
+
+| Code | What happened |
+| --- | --- |
+| `connection_failed` | The SDK couldn't reach Stophy. Nothing was sent. |
+| `no_reply` | The SDK sent the request but received no response. Check the [charge](/api-reference/errors#when-a-charge-is-not-known) before retrying. |
+| `wait_timeout` | The SDK stopped waiting. Pass `job_id` to the corresponding wait method to resume waiting for the same job. |
+| `invalid_signature` | The webhook signature is invalid or the timestamp is too old. |
+
+Both clients retry up to twice by default, only when they can rule out a duplicate charge.

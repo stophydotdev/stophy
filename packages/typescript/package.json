@@ -1,0 +1,65 @@
+{
+  "name": "stophy",
+  "version": "4.0.0",
+  "description": "Search, read, and act on the web. The Stophy client for TypeScript and JavaScript.",
+  "keywords": [
+    "ads",
+    "ai-agents",
+    "google-maps",
+    "llm",
+    "maps",
+    "reddit",
+    "scraping",
+    "sdk",
+    "stophy",
+    "transcripts",
+    "web-data",
+    "web-search",
+    "youtube"
+  ],
+  "homepage": "https://stophy.dev",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stophydotdev/stophy.git",
+    "directory": "packages/typescript"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "bun test",
+    "check-types": "tsc --noEmit && tsc --noEmit -p tsconfig.tests.json",
+    "prepublishOnly": "bun run build",
+    "lint": "cd .. && oxlint -c typescript/.oxlintrc.json typescript ai-sdk && oxfmt --check typescript/src typescript/test typescript/lint ai-sdk/src ai-sdk/test",
+    "fix": "cd .. && oxlint -c typescript/.oxlintrc.json --fix typescript ai-sdk; oxfmt --write typescript/src typescript/test typescript/lint ai-sdk/src ai-sdk/test"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "1.90.0",
+    "@types/bun": "^1.1.14",
+    "oxfmt": "0.75.0",
+    "oxlint": "1.90.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20.3"
+  }
+}
