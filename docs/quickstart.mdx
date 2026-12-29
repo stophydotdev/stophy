@@ -1,20 +1,22 @@
 ---
 title: "Quickstart"
-description: "Get an API key, install the SDK or CLI and run your first Stophy search from cURL, TypeScript, Python or the CLI. Your coding agent can do it for you."
+description: "Create an API key, read your first page with curl, TypeScript, Python or the CLI, then search the web."
 icon: "rocket"
 ---
 
-Get a key, install a client and run your first search. To have your coding agent do it, use the [Agent quickstart](/agent-quickstart).
-
 <Steps>
-<Step title="Get an API key">
-Sign up at [stophy.dev/signup](https://stophy.dev/signup), create a key and set it in your server's environment. [Get credentials](/get-credentials) has every way to get one, including from an agent.
+<Step title="Create an API key">
+[Sign up](https://stophy.dev/signup), then create a key on the [API keys page](https://stophy.dev/dashboard/api-keys). Copy it when it appears, because Stophy shows it once. Then load it into your shell without leaving it in your history:
 
 ```bash
-export STOPHY_API_KEY="<your key>"
+read -rs STOPHY_API_KEY && export STOPHY_API_KEY
 ```
+
+Paste the key and press Enter. Calls spend your balance, so check that you have some on the [billing page](https://stophy.dev/billing).
 </Step>
 <Step title="Install a client">
+curl needs nothing. For the others, install one:
+
 <CodeGroup>
 ```bash TypeScript
 npm install stophy
@@ -23,69 +25,100 @@ npm install stophy
 pip install stophy
 ```
 ```bash CLI
-curl -fsSL https://stophy.dev/install | bash
+npm install -g @stophy/cli
 ```
 </CodeGroup>
-
-The [SDKs](/sdks) and the [CLI](/install-cli) read `STOPHY_API_KEY`. cURL needs nothing.
 </Step>
-<Step title="Search the web">
-This request returns the top three web results for `bun runtime`.
-
+<Step title="Read a page">
 <CodeGroup>
-```bash cURL
-curl -X POST https://api.stophy.dev/v1/search \
+```bash curl
+curl https://api.stophy.dev/v1/scrape \
   -H "Authorization: Bearer $STOPHY_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{ "query": "bun runtime", "limit": 3 }'
+  -d '{"url": "https://www.iana.org/help/example-domains"}'
 ```
 ```typescript TypeScript
 import { Stophy } from "stophy";
 
 const stophy = new Stophy();
-const { data } = await stophy.search({ query: "bun runtime", limit: 3 });
-console.log(data?.web?.map((result) => result.url));
+const page = await stophy.scrape("https://www.iana.org/help/example-domains");
+console.log(page.markdown);
 ```
 ```python Python
 from stophy import Stophy
 
 stophy = Stophy()
-body = stophy.search(query="bun runtime", limit=3)
-print([result["url"] for result in body["data"]["web"]])
+page = stophy.scrape("https://www.iana.org/help/example-domains")
+print(page["markdown"])
 ```
 ```bash CLI
-stophy search "bun runtime" --limit 3
+stophy scrape https://www.iana.org/help/example-domains
 ```
 </CodeGroup>
 
-```json Response
-{
-  "success": true,
-  "data": {
-    "web": [
-      { "url": "https://en.wikipedia.org/wiki/Bun_(software)", "title": "Bun (software) - Wikipedia", "position": 1 },
-      { "url": "https://github.com/oven-sh/bun", "position": 2, "category": "github" }
-    ]
-  }
-}
+The SDKs and the CLI read `STOPHY_API_KEY`. Each one gives you the page as Markdown:
+
+```markdown Start of the page
+# Example Domains
+
+A number of domains such as `example.com` and `example.org` are maintained for documentation purposes. These domains may be used as illustrative examples in documents without prior coordination with us. They are not available for registration or transfer.
 ```
 
-`data.web` holds the ranked results, each with `url`, `title`, `description` and `position`. Empty fields are left out. The `x-cost-usd` header is what the call cost.
+curl prints the whole answer, with the text in `data.markdown` and the price in `cost_usd`.
+</Step>
+<Step title="Search the web">
+<CodeGroup>
+```bash curl
+curl https://api.stophy.dev/v1/search \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "postgres 18 release notes", "limit": 3}'
+```
+```typescript TypeScript
+const { web = [] } = await stophy.search("postgres 18 release notes", { limit: 3 });
+for (const result of web) console.log(result.url);
+```
+```python Python
+found = stophy.search("postgres 18 release notes", limit=3)
+for result in found.get("web", []):
+    print(result["url"])
+```
+```bash CLI
+stophy search "postgres 18 release notes" --limit 3
+```
+</CodeGroup>
 
-A failed call returns `success: false`, an `error` that says what to do next and a `code`, and costs nothing. See [Errors](/api-reference/errors).
+```text URLs found
+https://www.postgresql.org/docs/18/release.html
+https://www.postgresql.org/docs/release/18.0/
+https://www.postgresql.org/about/news/postgresql-18-released-3142/
+```
 </Step>
 </Steps>
+
+## If it fails
+
+| Code | What to do |
+| --- | --- |
+| `unauthorized` | Check that `STOPHY_API_KEY` is set in this shell and starts with `st_`. |
+| `insufficient_balance` | Add balance on the [billing page](https://stophy.dev/billing). |
+| `rate_limited` | Wait the number of seconds in `Retry-After`. |
+
+[Errors](/api-reference/errors) lists the rest.
 
 ## Next steps
 
 <CardGroup cols={2}>
-  <Card title="Choose an API" icon="book" href="/introduction#choose-an-api">
-    Scrape, crawl, extract, browsers and the rest.
+  <Card title="Pull fields from a page" icon="brackets-curly" href="/scrape#get-fields-as-json">
+    Send a JSON Schema and get JSON back.
   </Card>
-  <Card title="Search" icon="magnifying-glass" href="/search/overview">
-    Sources, filters and reading result pages.
+  <Card title="Use a site tool" icon="screwdriver-wrench" href="/site-tools">
+    Get data from YouTube, Reddit, Amazon and more.
   </Card>
-  <Card title="Production checklist" icon="gauge" href="/production/checklist">
-    What to check before you ship.
+  <Card title="Connect your agent" icon="plug" href="/install-mcp">
+    Add the MCP server to Claude Code, Codex or Cursor.
+  </Card>
+  <Card title="See prices" icon="tag" href="/pricing">
+    Check what each call costs.
   </Card>
 </CardGroup>

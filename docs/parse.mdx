@@ -1,0 +1,157 @@
+---
+title: "Parse"
+description: "Turn a PDF, Word file, spreadsheet, slide deck or scan into Markdown or JSON. Send a link or upload a file."
+icon: "file-pdf"
+---
+
+Parse turns a document into Markdown or JSON. It reads scanned pages too.
+
+<CodeGroup>
+```bash curl
+curl https://api.stophy.dev/v1/parse \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://www.irs.gov/pub/irs-pdf/fw9.pdf", "pages": "1"}'
+```
+```typescript TypeScript
+import { Stophy } from "stophy";
+
+const stophy = new Stophy();
+const document = await stophy.parse("https://www.irs.gov/pub/irs-pdf/fw9.pdf", { pages: "1" });
+console.log(document.markdown);
+```
+```python Python
+from stophy import Stophy
+
+stophy = Stophy()
+document = stophy.parse("https://www.irs.gov/pub/irs-pdf/fw9.pdf", pages="1")
+print(document["markdown"])
+```
+```bash CLI
+stophy parse https://www.irs.gov/pub/irs-pdf/fw9.pdf --pages 1
+```
+</CodeGroup>
+
+```json Response (markdown cut at …)
+{
+  "success": true,
+  "data": {
+    "markdown": "Request for Taxpayer Form W-9\n(Rev. March 2024) Identification Number and Certification\nDepartment of the Treasury\nInternal Revenue Service\n\n…",
+    "metadata": {
+      "title": "Form W-9 (Rev. March 2024)",
+      "description": "Request for Taxpayer Identification Number and Certification",
+      "author": "SE:W:CAR:MP",
+      "published_time": "2024-03-06T08:18:13-05:00",
+      "modified_time": "2024-03-06T08:18:13-05:00",
+      "source_url": "https://www.irs.gov/pub/irs-pdf/fw9.pdf",
+      "content_type": "application/pdf",
+      "num_pages": 1,
+      "total_pages": 6,
+      "truncated": false
+    }
+  },
+  "cost_usd": 0.001,
+  "request_id": "req_AtVPcLzOtD6oCKNH"
+}
+```
+
+`num_pages` is how many pages were read, and `total_pages` is how many the document has.
+
+## Upload a file
+
+Send the file as a form. Put the options in a field named `options`, as JSON.
+
+<CodeGroup>
+```bash curl
+curl https://api.stophy.dev/v1/parse \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -F file=@price.csv \
+  -F 'options={"formats": ["markdown"]}'
+```
+```typescript TypeScript (Bun)
+const document = await stophy.parse(Bun.file("price.csv"));
+```
+```python Python
+from pathlib import Path
+
+document = stophy.parse(Path("price.csv"))
+```
+```bash CLI
+stophy parse price.csv
+```
+</CodeGroup>
+
+```json Response
+{
+  "success": true,
+  "data": {
+    "markdown": "| name | price |\n| --- | --- |\n| Pen | 2 |\n| Book | 12 |",
+    "metadata": {
+      "file_name": "price.csv",
+      "content_type": "text/csv",
+      "num_pages": 1,
+      "total_pages": 1,
+      "truncated": false
+    }
+  },
+  "cost_usd": 0.001,
+  "request_id": "req_wN_QHBuwx3i6tCOv"
+}
+```
+
+## Get fields as JSON
+
+Send a JSON Schema for an object, as you do with [Scrape](/scrape#get-fields-as-json):
+
+```json Body
+{
+  "url": "https://www.irs.gov/pub/irs-pdf/fw9.pdf",
+  "pages": "1",
+  "formats": [{
+    "type": "json",
+    "schema": {
+      "type": "object",
+      "properties": { "form": { "type": "string" }, "revision": { "type": "string" } }
+    }
+  }]
+}
+```
+
+```json data.json
+{ "form": "W-9", "revision": "March 2024" }
+```
+
+## Options
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `url` | | A link to the document. Send this or upload a file. |
+| `pages` | all | One page, like `3`, or a range, like `1-5`. You pay only for these. |
+| `formats` | `["markdown"]` | `markdown`, `html`, `links`, `images`, `pages` (the text of each page on its own), `summary`, or a `json` object with a `schema`. |
+| `ocr` | `auto` | `auto` reads scanned pages, `off` never does, `force` treats every page of a PDF as a scan. |
+| `zero_data_retention` | `false` | [Private mode](/scrape#private-mode). Not with `json` or `summary`. |
+
+## File types
+
+Stophy looks at the content, not the file's name.
+
+| Kind | Types |
+| --- | --- |
+| Documents | PDF, DOCX, PPTX, XLSX, ODT, ODS, ODP, RTF, EPUB |
+| Text and data | TXT, Markdown, CSV, TSV, JSON, XML, HTML, MHTML, RSS, Atom, SRT, VTT, Jupyter notebooks |
+| Images | PNG, JPEG, TIFF, WebP |
+| Archives | ZIP, TAR, WARC |
+
+`GET /v1/parse/formats` returns this list with every file extension.
+
+## Limits and errors
+
+A file can be up to 50 MB, and a call has 210 seconds. Stophy never keeps the file or its text. See [prices](/pricing#search-map-and-parse).
+
+| Code | Cause | What to do |
+| --- | --- | --- |
+| `payload_too_large` | The uploaded file is over 50 MB. | Split the file. |
+| `page_too_large` | The document is too large to read. | Send fewer `pages`. |
+| `unsupported_content` | Stophy can't read this type of file, or it holds no text. | Check the type above. |
+
+[Errors](/api-reference/errors) lists the other codes.

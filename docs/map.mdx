@@ -1,0 +1,68 @@
+---
+title: "Map"
+description: "List the pages of a website without reading them. Filter by topic or path, then scrape or crawl the ones you need."
+icon: "sitemap"
+---
+
+Map lists a website's pages without reading them.
+
+<CodeGroup>
+```bash curl
+curl https://api.stophy.dev/v1/map \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://docs.stripe.com", "search": "webhooks", "limit": 3}'
+```
+```typescript TypeScript
+import { Stophy } from "stophy";
+
+const stophy = new Stophy();
+const { links } = await stophy.map("https://docs.stripe.com", { search: "webhooks", limit: 3 });
+```
+```python Python
+from stophy import Stophy
+
+stophy = Stophy()
+links = stophy.map("https://docs.stripe.com", search="webhooks", limit=3)["links"]
+```
+```bash CLI
+stophy map https://docs.stripe.com --search webhooks --limit 3
+```
+</CodeGroup>
+
+```json Response
+{
+  "success": true,
+  "data": {
+    "links": [
+      { "url": "https://docs.stripe.com/billing/subscriptions/webhooks" },
+      { "url": "https://docs.stripe.com/changelog/acacia/2024-09-30/billing-due-date-webhooks" },
+      { "url": "https://docs.stripe.com/changelog/basil/2025-03-31/billing-meter-webhooks" }
+    ]
+  },
+  "cost_usd": 0.001,
+  "request_id": "req_m83DDt-xqlH-MVb5"
+}
+```
+
+A link also has `title`, `description` or `lastmod` when the site gives them.
+
+## Options
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `url` | required | The site to list. |
+| `search` | | Returns only pages about this. Up to 400 characters. |
+| `limit` | `5000` | The most links to return, from 1 to 100,000. |
+| `include_paths` | | Regular expressions. Keeps only the paths that match one, like `^/docs/`. Up to 50. |
+| `exclude_paths` | | Regular expressions. Drops the paths that match one. Up to 50. |
+| `include_subdomains` | `false` | Lists subdomains too. |
+| `sitemap` | `include` | `include` uses the page's links and the sitemap, `only` uses the sitemap alone, `skip` ignores it. |
+| `location` | | `country` and `languages`, as in [Scrape](/scrape#choose-a-proxy). |
+| `zero_data_retention` | `false` | [Private mode](/scrape#private-mode). |
+
+## Limits and errors
+
+A map has [one price](/pricing#search-map-and-parse), however many links it returns. A map without links is free. The errors are the same as for [Scrape](/scrape#limits-and-errors).
+
+To read the pages, send the links to a [batch](/crawl#read-a-list-of-links).

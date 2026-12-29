@@ -1,0 +1,163 @@
+---
+title: "Search"
+description: "Search the web, news or images, filter by date, country and site, and read the pages found in the same call."
+icon: "magnifying-glass"
+---
+
+Search finds pages for a question and returns each one's title, link and description.
+
+<CodeGroup>
+```bash curl
+curl https://api.stophy.dev/v1/search \
+  -H "Authorization: Bearer $STOPHY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "postgres 18 release notes", "limit": 3}'
+```
+```typescript TypeScript
+import { Stophy } from "stophy";
+
+const stophy = new Stophy();
+const { web = [] } = await stophy.search("postgres 18 release notes", { limit: 3 });
+for (const result of web) console.log(result.url, result.description);
+```
+```python Python
+from stophy import Stophy
+
+stophy = Stophy()
+found = stophy.search("postgres 18 release notes", limit=3)
+for result in found.get("web", []):
+    print(result["url"], result.get("description"))
+```
+```bash CLI
+stophy search "postgres 18 release notes" --limit 3
+```
+</CodeGroup>
+
+```json Response
+{
+  "success": true,
+  "data": {
+    "web": [
+      {
+        "url": "https://www.postgresql.org/docs/18/release.html",
+        "title": "PostgreSQL: Documentation: 18: Appendix E. Release Notes",
+        "description": "The release notes contain the significant changes in each PostgreSQL release, with major features and migration issues listed at the top.",
+        "date": "2026-11-12",
+        "position": 1
+      },
+      {
+        "url": "https://www.postgresql.org/docs/release/18.0/",
+        "title": "PostgreSQL: Release Notes",
+        "description": "An asynchronous I/O (AIO) subsystem that can improve performance of sequential scans, bitmap heap scans, vacuums, and other operations. pg_upgrade now retains optimizer statistics.",
+        "position": 2
+      },
+      {
+        "url": "https://www.postgresql.org/about/news/postgresql-18-released-3142/",
+        "title": "PostgreSQL: PostgreSQL 18 Released!",
+        "description": "PostgreSQL 18 introduces oauth authentication, which lets users authenticate using OAuth 2.0 mechanisms supported through PostgreSQL…",
+        "date": "2025-09-25",
+        "position": 3
+      }
+    ]
+  },
+  "cost_usd": 0.001,
+  "request_id": "req__NTeelG1qWlvhdsv"
+}
+```
+
+Results are in `data.web`, best first. `description` says what the page has on your query. A result has a `date` only when the page's date is known.
+
+## Search news or images
+
+Set `sources`. Each source has its own list in `data` and its own [price](/pricing#search-map-and-parse).
+
+| Source | Each result has |
+| --- | --- |
+| `web` (default) | `url`, `title`, `description`, `date`, `position` |
+| `news` | The same, and `publisher` and `image` |
+| `images` | `url` (the page), `image` (the picture), `title`, `width`, `height`, `thumbnail`, `position` |
+| `tools` | [Site tools](/site-tools#find-a-tool) that match your words. Free. |
+
+```json Body
+{ "query": "semiconductor exports", "sources": ["news"], "limit": 2, "tbs": "qdr:w" }
+```
+
+```json Response (cut to one result, its image left out)
+{
+  "success": true,
+  "data": {
+    "news": [
+      {
+        "url": "https://abcnews.com/International/wireStory/new-us-chip-export-curbs-impact-china-world-139205989",
+        "title": "What to know about how new US chip export curbs would impact China and the world - ABC News",
+        "description": "Apart from chip-tracking mechanisms for advanced semiconductors shipped overseas, it tightens U.S. oversight of exports of advanced but lower-tier chips. It also expands restrictions on China’s access to chipmaking equipment, requiring U.S.",
+        "date": "2026-12-28T10:00:00Z",
+        "publisher": "ABC News",
+        "position": 1
+      }
+    ]
+  },
+  "cost_usd": 0.001,
+  "request_id": "req_iXj_5I-9Gcwh_BFm"
+}
+```
+
+## Read the pages too
+
+Send `scrape_options` to get each page's full content in the same call. It takes the [scrape options](/scrape#options) and a `limit` for how many pages to read.
+
+```json Body
+{
+  "query": "bun sqlite",
+  "limit": 2,
+  "include_domains": ["bun.com"],
+  "scrape_options": { "formats": ["markdown"], "limit": 1 }
+}
+```
+
+The content is in `page` on each result, like `data.web[0].page.markdown`. You pay the [page price](/pricing#pages) for each one, so this search cost $0.002: one for the search and one for the page.
+
+`headers`, `actions` with a screenshot, and the `screenshot` and `branding` formats don't work here. The proxy is `standard` unless you choose another.
+
+## Filter by date
+
+| `tbs` | Results from |
+| --- | --- |
+| `qdr:h`, `qdr:d`, `qdr:w`, `qdr:m`, `qdr:y` | The past hour, day, week, month or year |
+| `cdr:1,cd_min:12/01/2026,cd_max:12/15/2026` | Between two dates, written month/day/year |
+
+Add `sbd:1` to sort by date, like `qdr:w,sbd:1`.
+
+## Options
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `query` | required | What to search for. Up to 400 characters. |
+| `sources` | `["web"]` | `web`, `news`, `images`, `tools`. |
+| `limit` | `10` | Results for each source, up to 100. |
+| `country` | `us` | Two-letter code of the country to search from. |
+| `lang` | | Two-letter language code. |
+| `location` | | A city or region, like `Austin, Texas`. |
+| `include_domains` | | Only these sites. Up to 50. |
+| `exclude_domains` | | None of these sites. Up to 50. |
+| `tbs` | | The [date filter](#filter-by-date). |
+| `safe` | `true` | Hides adult results. |
+| `scrape_options` | | [Reads the pages](#read-the-pages-too). |
+| `max_age` | `604800000` | The oldest saved copy of a page to use, in milliseconds. The default is 7 days and the most is 30. `0` reads every page live. |
+| `timeout` | `60000` | Milliseconds to try, from 3,000 to 60,000. |
+| `zero_data_retention` | `false` | [Private mode](/scrape#private-mode). |
+
+## Warnings
+
+If a part of the search fails, you still get the rest, and `warnings` says what is missing. A warning has a `code` and a `message`, and `source`, `param` or `position` when they apply.
+
+| Code | What happened |
+| --- | --- |
+| `source_blocked`, `source_timeout`, `source_unavailable` | This source gave no answer. |
+| `parse_incomplete` | Some results may be missing. |
+| `unsupported_filter`, `option_ignored` | A filter couldn't be used. |
+| `scrape_failed` | The page at `position` couldn't be read. It is free. |
+
+## Limits and errors
+
+You pay for each source by [every 10 results](/pricing#search-map-and-parse). An empty list means nothing was found, and is free. If every source fails, you get an error, which is free too. [Errors](/api-reference/errors) lists the codes.

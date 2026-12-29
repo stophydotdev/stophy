@@ -1,121 +1,169 @@
 ---
 title: "SDKs"
-description: "Install the Stophy TypeScript or Python SDK, set your API key, call each endpoint and handle errors and retries. Both call the same API."
+description: "Call Stophy from TypeScript or Python, wait for crawls, handle errors, and give Stophy tools to the Vercel AI SDK or LangChain."
 icon: "code"
 ---
 
-Each SDK method sends one call to the [API](/api-reference/introduction) and returns its JSON. For terminal commands, use the [CLI](/install-cli).
-
-| Language | Install | Runs on |
-| - | - | - |
-| TypeScript | `npm install stophy` | Node.js, Bun, Deno and the browser |
-| Python | `pip install stophy` | Python 3.9 or later |
-
-## Set your API key
-
-Set `STOPHY_API_KEY`, or pass the key to the client: `new Stophy(key)` or `new Stophy({ apiKey })` in TypeScript, `Stophy(api_key=...)` in Python. Keep it in server code. Get one in the [Quickstart](/quickstart).
-
-Without a key, `scrape`, `search`, `map` and `parse` work within the [free limits](/production/rate-limits), and so do `parsers`, `endpoints`, `signup` and `signup.poll`. Any other method fails with `apiKeyRequired`. See [Errors](/api-reference/errors).
-
-## Make a request
+The SDKs call the API from TypeScript and Python, with types for every option and result.
 
 <Tabs>
 <Tab title="TypeScript" icon="/images/icons/typescript.svg">
-```ts
+```bash
+npm install stophy
+```
+
+```typescript
 import { Stophy } from "stophy";
 
 const stophy = new Stophy();
-const page = await stophy.scrape({ url: "https://example.com", formats: ["markdown"] });
-console.log(page.data.metadata.title, page.data.markdown);
+const page = await stophy.scrape("https://www.iana.org/help/example-domains");
+console.log(page.markdown, page.metadata.title);
 ```
-Pass the parser name and URL to `stophy.parsed()` to read a site's data at `data.json`. Parser options are the third argument, for example `{ page: 2 }`.
+
+It needs Node 20.3 or newer, Bun or Deno.
 </Tab>
 <Tab title="Python" icon="python">
+```bash
+pip install stophy
+```
+
 ```python
 from stophy import Stophy
 
 stophy = Stophy()
-page = stophy.scrape(url="https://example.com", formats=["markdown"])
-print(page["data"]["metadata"]["title"], page["data"]["markdown"])
+page = stophy.scrape("https://www.iana.org/help/example-domains")
+print(page["markdown"], page["metadata"].get("title"))
 ```
-Arguments are keyword-only and snake_case. Pass the parser name and URL to `stophy.parsed()` to read a site's data at `data["json"]`. Parser options are extra keywords, for example `page=2`. `AsyncStophy` has the same methods, and you `await` each call.
+
+It needs Python 3.9 or newer. For async code, use `AsyncStophy` and `await` the same methods.
 </Tab>
 </Tabs>
 
-`parsed` calls `scrape` with `{ type: "json", parser }`, and `parsers()` lists every parser. See [Pre-built parsers](/scrape/prebuilt-parsers).
+Both read your key from `STOPHY_API_KEY`. A method returns the `data` of the answer. Options and fields have the same names as in the API, like `only_main_content`.
 
 ## Methods
 
-| Method | Endpoint |
-| - | - |
-| `scrape`, `search`, `map`, `parse` | `POST /v1/scrape`, `/v1/search`, `/v1/map`, `/v1/parse` |
-| `parsed` | Scrape with a [parser](/scrape/prebuilt-parsers) |
-| `parsers`, `endpoints` | `GET /openapi.json` |
-| `crawl`, `crawl.status`, `crawl.cancel` | `/v1/crawl` and `/v1/crawl/{id}` |
-| `batch.scrape`, `.status`, `.cancel` | `/v1/batch/scrape` and `/v1/batch/scrape/{id}` |
-| `extract`, `extract.result` | `POST /v1/extract`, `GET /v1/extract/{id}` |
-| `browser.task`, `browser.task.status` | `/v1/browser/task` and `/v1/browser/task/status` |
-| `signup`, `signup.poll`, `key.revoke` | `/v1/signup`, `/v1/signup/poll`, `DELETE /v1/key` |
-| `limits`, `usage`, `logs` | `GET /v1/limits`, `/v1/usage`, `/v1/logs` |
+| TypeScript | Python | What it does |
+| --- | --- | --- |
+| `scrape` | `scrape` | [Reads one page](/scrape) |
+| `search` | `search` | [Searches the web](/search) |
+| `findTools` | `find_tools` | [Finds site tools](/site-tools#find-a-tool) |
+| `tool` | `tool` | [Runs a site tool](/site-tools) |
+| `map` | `map` | [Lists a site's pages](/map) |
+| `parse` | `parse` | [Reads a document](/parse) from a link or a file |
+| `crawl` | `crawl` | [Reads a site](/crawl) and waits for it |
+| `startCrawl`, `getCrawl`, `waitCrawl`, `cancelCrawl` | `start_crawl`, `get_crawl`, `wait_crawl`, `cancel_crawl` | The same crawl, one step at a time |
+| `batchScrape` | `batch_scrape` | [Reads a list of links](/crawl#read-a-list-of-links) and waits for it |
+| `startBatchScrape`, `getBatchScrape`, `waitBatchScrape`, `cancelBatchScrape` | `start_batch_scrape`, `get_batch_scrape`, `wait_batch_scrape`, `cancel_batch_scrape` | The same batch, one step at a time |
+| `createBrowser`, `act`, `getBrowser`, `listBrowsers`, `stopBrowser` | `create_browser`, `act`, `get_browser`, `list_browsers`, `stop_browser` | [Uses a browser](/browsers) |
+| `createMonitor`, `getMonitor`, `listMonitors`, `updateMonitor`, `deleteMonitor` | `create_monitor`, `get_monitor`, `list_monitors`, `update_monitor`, `delete_monitor` | [Watches for changes](/monitors) |
+| `usage`, `receipt` | `usage`, `receipt` | [Your balance and charges](/account#balance-and-usage) |
+| `readWebhook` | `read_webhook` | [Checks a webhook](/webhooks#check-the-signature). Import it on its own. |
+| `request` | `request` | Calls any other endpoint, like `/v1/profiles` |
 
-There are no methods for [agent](/agent/overview), [browser sessions](/browser/overview), [monitors](/monitors/overview), [webhooks](/webhooks) or [feedback](/production/agent-feedback). Call those over HTTP with the same key.
+## See what a call cost
 
-`crawl`, `batch.scrape` and `extract` answer with an `id`. Pass it to `.status` or `.result`. See [Read a crawl](/crawl/async).
+A method returns only the data. `replyOf` gives the rest of the answer:
 
-## Handle an error
+<CodeGroup>
+```typescript TypeScript
+import { replyOf } from "stophy";
 
-Catch `StophyError`. It has `code`, `message`, `retryable`, `status`, `details`, plus `retryAfterSeconds` and `requestId` in TypeScript or `retry_after_seconds` and `request_id` in Python. The message says what to do. The codes are the API's own. See [Errors](/api-reference/errors).
+console.log(replyOf(page));
+```
+```python Python
+from stophy import reply_of
 
-## Retry a call
+print(reply_of(page))
+```
+</CodeGroup>
 
-Each attempt waits up to 70 seconds, and eligible calls retry twice with a backoff or the delay the API returns. The SDK throws instead of waiting more than 60 seconds. A `DELETE` is not retried. [Client options](#client-options) change the count and the waits.
+```json Result
+{ "request_id": "req_hJoVrP9TIXOOpy2X", "cost_usd": 0.001, "warnings": [] }
+```
 
-## Recover a write that may have run
+## Errors
 
-If a write may have run and cannot be replayed safely, the error carries `outcomeUnknown` (`outcome_unknown` in Python). Check whether the work finished before you send it again.
+A failed call throws a `StophyError`:
 
-To recover a replayable write, reuse its idempotency key and the same body. Pass your own as `idempotencyKey` (`idempotency_key` in Python) and read it back from `error.details.idempotencyKey`. See [Timeouts](/production/timeouts).
+<CodeGroup>
+```typescript TypeScript
+import { StophyError } from "stophy";
 
-## Client options
+try {
+  await stophy.scrape("https://this-site-does-not-exist-9183.com");
+} catch (error) {
+  if (error instanceof StophyError) console.log(error.code, error.param);
+}
+```
+```python Python
+from stophy import StophyError
 
-<Tabs>
-<Tab title="TypeScript" icon="/images/icons/typescript.svg">
-| Option | Default | What it does |
-| - | - | - |
-| `apiKey` | `STOPHY_API_KEY` | Your API key |
-| `baseUrl` | `STOPHY_BASE_URL` | The server to call |
-| `maxRetries` | `2` | Retries per request. `0` turns them off. |
-| `retryInitialDelayMs` | `500` | First retry wait. It doubles each time. |
-| `timeoutMs` | `70000` | Limit for each attempt |
-| `headers` | none | Extra headers on every call |
-| `fetch` | global `fetch` | A replacement `fetch` |
+try:
+    stophy.scrape("https://this-site-does-not-exist-9183.com")
+except StophyError as error:
+    print(error.code, error.param)
+```
+</CodeGroup>
 
-Pass `signal` as a method's second argument to cancel the request.
-</Tab>
-<Tab title="Python" icon="python">
-| Option | Default | What it does |
-| - | - | - |
-| `api_key` | `STOPHY_API_KEY` | Your API key |
-| `base_url` | `STOPHY_BASE_URL` | The server to call |
-| `max_retries` | `2` | Retries per request. `0` turns them off. |
-| `retry_initial_delay` | `0.5` | First retry wait in seconds. It doubles each time. |
-| `timeout` | `70.0` | Limit in seconds for each attempt |
-| `headers` | none | Extra headers on every call |
+```text Output
+site_not_found url
+```
 
-Use `with Stophy() as stophy:` or `async with AsyncStophy() as client:` to close the client.
-</Tab>
-</Tabs>
+It also has `message`, `status`, `request_id` and `retry_after`. `code` is an [API error code](/api-reference/errors#codes), or one of these:
 
-## Next steps
+| Code | What happened |
+| --- | --- |
+| `connection_failed` | The SDK couldn't reach Stophy. Nothing was sent. |
+| `no_reply` | The call was sent and the answer was lost. It may have been charged. |
+| `wait_timeout` | The crawl or batch in `job_id` is still running. Wait for it again with `waitCrawl` or `waitBatchScrape`. |
+| `invalid_signature` | A webhook didn't come from Stophy, or is too old. |
 
-<CardGroup cols={2}>
-  <Card title="Errors" icon="shield" href="/api-reference/errors">
-    Every code and its fix.
-  </Card>
-  <Card title="API reference" icon="book" href="/api-reference/introduction">
-    Every field of every call.
-  </Card>
-  <Card title="Install the CLI" icon="terminal" href="/install-cli">
-    The same calls from a terminal.
-  </Card>
-</CardGroup>
+The SDK tries a call again up to 2 times, and only when that can't charge you twice.
+
+## Settings
+
+| TypeScript | Python | Default | What it does |
+| --- | --- | --- | --- |
+| `apiKey` | `api_key` | `STOPHY_API_KEY` | Your key |
+| `timeoutMs` | `timeout` | 250 seconds | How long to wait for one answer. Milliseconds in TypeScript, seconds in Python. |
+| `maxRetries` | `max_retries` | `2` | How often to try again |
+
+Pass them when you create the client, like `new Stophy({ maxRetries: 0 })`. `crawl` and `batchScrape` wait up to 15 minutes. Change that with `{ waitTimeoutMs: 600_000 }` as the third argument, or `wait_timeout=600` in Python.
+
+## Vercel AI SDK
+
+`@stophy/ai-sdk` gives a model ready tools:
+
+```bash
+npm install @stophy/ai-sdk ai zod
+```
+
+```typescript
+import { generateText, stepCountIs } from "ai";
+import { readPage, webSearch } from "@stophy/ai-sdk";
+
+const { text } = await generateText({
+  model: "openai/gpt-5-mini",
+  prompt: "What changed in the latest Bun release?",
+  tools: { webSearch: webSearch(), readPage: readPage() },
+  stopWhen: stepCountIs(5),
+});
+```
+
+It also has `redditSearch`, `placeSearch`, `productSearch`, `jobSearch` and `homeSearch`.
+
+## LangChain
+
+`langchain-stophy` has the same tools for Python agents:
+
+```bash
+pip install langchain-stophy
+```
+
+```python
+from langchain.agents import create_agent
+from langchain_stophy import StophyReadPage, StophyWebSearch
+
+agent = create_agent("openai:gpt-5-mini", tools=[StophyWebSearch(), StophyReadPage()])
+```
