@@ -1,6 +1,6 @@
 ---
 title: "MCP server"
-description: "Connect ChatGPT, Claude, Cursor or any MCP client to Stophy with one address. Sign in, or use an API key."
+description: "Connect ChatGPT, Claude, Grok, Muse, Cursor or any MCP client to Stophy with one address. Sign in, or use an API key."
 icon: "plug"
 ---
 
@@ -32,6 +32,25 @@ In a Business or Enterprise workspace, an admin may have to allow this first.
 
 In a Team or Enterprise plan, an owner adds the connector first.
 </Tab>
+<Tab title="Grok">
+1. Open [grok.com/connectors](https://grok.com/connectors) and choose **New Connector**, then **Custom**.
+2. Paste the address, then approve on the Stophy page.
+
+In Grok Build, run this. Your browser opens the first time Grok uses Stophy.
+
+```bash
+grok mcp add --transport http stophy https://mcp.stophy.dev/mcp
+```
+</Tab>
+<Tab title="Muse">
+Send this to Muse in a chat, then approve on the page it opens.
+
+```text
+Create a custom connector for Stophy, then connect to it.
+MCP server: https://mcp.stophy.dev/mcp (Streamable HTTP)
+Sign-in: OAuth, no API key. Open the sign-in page for me.
+```
+</Tab>
 <Tab title="Claude Code" icon="/images/agent-clients/claude-code.svg">
 ```bash
 claude mcp add --transport http stophy https://mcp.stophy.dev/mcp
@@ -55,6 +74,18 @@ Add this to `~/.cursor/mcp.json`, then sign in from Cursor's MCP settings:
   }
 }
 ```
+</Tab>
+<Tab title="Other agents">
+| Agent | What to do |
+| --- | --- |
+| VS Code | Run **MCP: Add Server**, choose HTTP and paste the address |
+| OpenCode | Add a `remote` server with the address, then run `opencode mcp auth stophy` |
+| Windsurf | Add the address as `serverUrl` in `~/.codeium/windsurf/mcp_config.json` |
+| Antigravity | Add the address as `serverUrl` in `~/.gemini/config/mcp_config.json` |
+| OpenClaw | Run `openclaw mcp add stophy --url https://mcp.stophy.dev/mcp --transport streamable-http --auth oauth`, then `openclaw mcp login stophy` |
+| Hermes Agent | Run `hermes mcp add stophy --url https://mcp.stophy.dev/mcp --auth oauth` |
+
+In any other client, add the address without a key.
 </Tab>
 </Tabs>
 
