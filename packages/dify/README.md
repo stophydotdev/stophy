@@ -1,53 +1,74 @@
-# Stophy
+# Stophy for Dify
 
-Search, read, and act on the web. This plugin adds seven Stophy tools to Dify agents, chatflows and workflows, and every tool returns JSON.
+Give a Dify agent access to the web or pass search results and page text between workflow nodes. The plugin includes seven tools. Each returns JSON.
 
-Source repository: https://github.com/stophydotdev/stophy/tree/main/packages/dify
+[Source code](https://github.com/stophydotdev/stophy/tree/main/packages/dify)
 
-## Setup
+## Install and connect
 
-1. Get an API key at [stophy.dev/signup](https://stophy.dev/signup). New accounts start with $2 free, no card needed.
-2. In Dify, open **Plugins**, find **Stophy** in the Marketplace and install it.
-3. Open the plugin, click **Authorize** and paste your API key. Dify checks the key before saving it.
+1. [Sign up for Stophy](https://stophy.dev/signup) and [create an API key](https://stophy.dev/dashboard/api-keys).
+2. In Dify, open **Plugins**, find **Stophy** in the Marketplace, and install it.
+3. Open the plugin, select **Authorize**, and paste your key. Dify checks the key before saving it.
 
-## Example
+## Read a page in a workflow
 
-A workflow runs **Reddit Search** for a product name, then an LLM node summarizes what people like and dislike about it.
+Use **Read Page** when you already know the URL. This example checks whether you can register `example.com`.
 
-## Tools
+1. In a workflow or chatflow, add a **Read Page** tool node.
+2. Set **URL** to `https://www.iana.org/help/example-domains`. Leave **Most characters** and **Start** empty.
+3. Run the node. In its `json` output, look for the `markdown` field. The text starts with `# Example Domains`.
+4. Add an LLM node and insert the **Read Page** node's `json` output into its prompt with Dify's variable picker. Ask the model to answer from the page.
 
-| Tool           | What it returns                                       | Price per call             |
-| -------------- | ----------------------------------------------------- | -------------------------- |
-| Web Search     | Ranked pages with title, URL and description          | $0.001 for each 10 results |
-| Read Page      | A web page or PDF as markdown                         | $0.001                     |
-| Reddit Search  | Reddit posts with score and comment count             | $0.001                     |
-| Place Search   | Google Maps places with rating, reviews and hours     | $0.001                     |
-| Product Search | Amazon products with price, rating and reviews        | $0.001                     |
-| Job Search     | LinkedIn jobs with company, location and salary       | $0.001                     |
-| Home Search    | Zillow homes for sale or rent with price, beds, baths | $0.001                     |
+> Can I register example.com? Quote the sentence that answers the question.
 
-The five site tools each run one Stophy site tool and return its data. An empty list or an error costs nothing.
+The answer should include this sentence from IANA.
 
-## Use the tools
+> They are not available for registration or transfer.
 
-In an agent app, add the Stophy tools and the agent picks one, such as Web Search to find pages and Read Page to read them. In a workflow or chatflow, add a tool node, choose a Stophy tool and map its inputs. Use the `json` output in later nodes. Read Page puts the page text in `json.markdown`. A long page comes in parts of 40,000 characters: when `json.next_start` is there, use it as **Start** to get the next part. Each part is a new paid read.
+## Search before reading
 
-## Key and connection
+For an agent, enable **Web Search** and **Read Page**. Ask it to find the official PostgreSQL 18 release notes and summarize the migration instructions.
 
-The plugin needs a Stophy API key. Dify stores it as a secret, and the plugin sends it only to the Stophy API at `https://api.stophy.dev` over HTTPS, in the `Authorization` header, and never logs it. Your Dify instance needs outbound access to that host. Read Page sends the URL you give it to the Stophy API, which fetches the page. The plugin never fetches it itself.
+For a workflow, use **Web Search** with **Query** set to `PostgreSQL 18 release notes` and **Only these sites** set to `postgresql.org`. Inspect the `web` list in the JSON output. Pass the selected result's `url` to **Read Page**.
 
-## Changed in 0.3.0
+## Choose a tool
 
-Read Page now splits long pages into parts. If your workflow needs the entire page, continue until `json.next_start` is absent.
+| Tool | What you get |
+| --- | --- |
+| Web Search | Ranked links with titles and descriptions |
+| Read Page | Page text as Markdown |
+| Reddit Search | Posts with scores and comment counts |
+| Place Search | Google Maps places with ratings and opening hours |
+| Product Search | Amazon listings with prices and ratings |
+| Job Search | LinkedIn openings with companies and locations |
+| Home Search | Zillow listings with prices, bedrooms, and bathrooms |
 
-## Changed in 0.2.0
+## Read a long page
 
-Version 0.1.0 stopped working, so update to this one. Your API key stays the same. If a workflow reads fields from the `json` output, check them:
+**Read Page** returns up to 40,000 characters by default. Set **Most characters** to request a smaller part. If the output includes `next_start`, use the same URL and pass that value as **Start**. Append each part's `markdown` in order. Stop when `next_start` is absent.
 
-- Every tool returns the fields of the new Stophy API, in snake_case.
-- Job Search now reads LinkedIn. It read Indeed before.
-- Two options have new names, so choose them again: the time filter in Web Search, and the date filter in Job Search. Job Search no longer has a remote filter.
+Reuse the saved output if several nodes need the same text.
+
+## API key and network access
+
+Dify stores your key as a secret credential. Allow outbound HTTPS connections to `https://api.stophy.dev`. The plugin sends the key in the `Authorization` header and sends tool inputs only to Stophy. For **Read Page**, Stophy fetches the URL on your behalf.
+
+The plugin does not store or log your key, inputs, or results. Dify may retain workflow data according to your workspace settings. See the [plugin privacy policy](https://github.com/stophydotdev/stophy/blob/main/packages/dify/PRIVACY.md).
+
+## Upgrade an existing workflow
+
+### Version 0.3.0
+
+**Read Page** now splits long pages into parts. If your workflow needs the entire page, [handle continuation](#read-a-long-page) before passing the result to the next node.
+
+### Version 0.2.0
+
+Version 0.1.0 stopped working. Upgrade the plugin and keep your existing Stophy API key.
+
+- Update field mappings to use the API's `snake_case` names.
+- Select the **Time** filter again in **Web Search**.
+- **Job Search** now uses LinkedIn instead of Indeed. Select the **Posted** filter again and remove any mapping for the old remote filter.
 
 ## Support
 
-Email support@stophy.dev, or open an issue at https://github.com/stophydotdev/stophy/issues.
+[Open an issue](https://github.com/stophydotdev/stophy/issues) or email [support@stophy.dev](mailto:support@stophy.dev).

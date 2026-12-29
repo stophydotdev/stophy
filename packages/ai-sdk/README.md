@@ -1,14 +1,49 @@
-# @stophy/ai-sdk
+# Stophy for the Vercel AI SDK
 
-Search, read, and act on the web. These are Stophy tools for the [Vercel AI SDK](https://ai-sdk.dev).
+Give your model tools to search the web and read pages as Markdown. You can also call a tool directly when you already know which page to read.
 
 ## Install
 
+These examples use Node.js 22 or later and AI SDK 7.
+
 ```bash
-npm install @stophy/ai-sdk ai zod
+npm install @stophy/ai-sdk ai@7 zod
 ```
 
-## Example
+[Create a Stophy API key](https://stophy.dev/dashboard/api-keys). Put it in a local `.env` file and add that file to `.gitignore`. Keep the key on the server.
+
+```dotenv
+STOPHY_API_KEY=st_your_api_key
+```
+
+## Preview a page without a model
+
+Save this as `preview.mjs` and run `node --env-file=.env preview.mjs`.
+
+```ts
+import { readPage } from "@stophy/ai-sdk";
+
+const part = await readPage().execute?.(
+  { url: "https://www.iana.org/help/example-domains", max_chars: 19 },
+  { toolCallId: "preview", messages: [], context: {} },
+);
+if (part && "markdown" in part) {
+  console.log(part.markdown);
+  console.log(part.next_start);
+}
+```
+
+```text
+# Example Domains
+
+18
+```
+
+`readPage` returns up to 40,000 characters by default. This preview stops at whitespace before the 19-character limit. To continue, pass the same URL with `start` set to `next_start` (18 here). Stop when `next_start` is absent. Each part is a [separate paid read](https://docs.stophy.dev/pricing).
+
+## Let a model find the source
+
+Add `AI_GATEWAY_API_KEY` to `.env` for this [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) example. Save it as `agent.mjs` and run `node --env-file=.env agent.mjs`.
 
 ```ts
 import { generateText, stepCountIs } from "ai";
@@ -16,49 +51,34 @@ import { readPage, webSearch } from "@stophy/ai-sdk";
 
 const { text } = await generateText({
   model: "openai/gpt-5-mini",
-  prompt: "What changed in the latest Bun release?",
+  prompt: "Find IANA's example domains page. Can I register example.com? Quote the answer and link to the page.",
   tools: { webSearch: webSearch(), readPage: readPage() },
   stopWhen: stepCountIs(5),
 });
+
+console.log(text);
 ```
 
-The model searches, picks a page, reads it and answers. Give it only the tools it needs: `webSearch` and `readPage` cover most questions, and the five site tools help when the answer lives on one site.
+The model has up to five steps to search, read, and answer. Check the quote against [IANA's page](https://www.iana.org/help/example-domains).
 
-## Tools
+## Choose tools
 
-| Tool            | What the model gets                                   | Price per call             |
-| --------------- | ----------------------------------------------------- | -------------------------- |
-| `webSearch`     | Ranked pages with title, url and description          | $0.001 for each 10 results |
-| `readPage`      | A page as markdown                                    | $0.001                     |
-| `redditSearch`  | Reddit posts with score and comment count             | $0.001                     |
-| `placeSearch`   | Google Maps places with rating, reviews and hours     | $0.001                     |
-| `productSearch` | Amazon products with price, rating and reviews        | $0.001                     |
-| `jobSearch`     | LinkedIn jobs with company, location and salary       | $0.001                     |
-| `homeSearch`    | Zillow homes for sale or rent with price, beds, baths | $0.001                     |
+| Tool | What it returns |
+| --- | --- |
+| `webSearch` | Ranked web results with URLs, titles, and descriptions |
+| `readPage` | Page text as Markdown |
+| `redditSearch` | Reddit posts with scores and comment counts |
+| `placeSearch` | Google Maps listings with ratings, review counts, and hours |
+| `productSearch` | Amazon products with prices, ratings, and links |
+| `jobSearch` | LinkedIn jobs with company, location, and salary when listed |
+| `homeSearch` | Zillow listings with prices, bedrooms, and bathrooms |
 
-`readPage` returns a long page in parts of 40,000 characters. Set `max_chars` for smaller ones. When a reply has `next_start`, send it as `start` to get the next part. Each part is a new paid read.
+For other sites, use `findTools` and `tool` in the [TypeScript SDK](https://docs.stophy.dev/typescript#find-a-site-tool).
 
-The five site tools each run one Stophy site tool and return its data. An empty list or an error costs nothing.
+## Settings and errors
 
-## API key
+Pass client options to each tool that needs them. For example, `webSearch({ timeoutMs: 30_000, maxRetries: 0 })` sets a 30-second timeout and disables retries. Use `apiKey` to override `STOPHY_API_KEY`.
 
-Each tool reads `STOPHY_API_KEY` from the environment. Every tool needs one. Get a key at [stophy.dev/signup](https://stophy.dev/signup).
+A direct call can throw [`StophyError`](https://docs.stophy.dev/typescript#errors). In a model loop, the AI SDK passes the tool error back to the model. If the response never arrived, [check the charge](https://docs.stophy.dev/api-reference/errors#when-a-charge-is-not-known) before making another request.
 
-To pass a key or client options, hand them to the tool: `webSearch({ apiKey: process.env.STOPHY_KEY, timeoutMs: 30_000 })`.
-
-## Errors and retries
-
-The tools call the [`stophy`](https://www.npmjs.com/package/stophy) client, so a failed call throws its `StophyError`, and the AI SDK hands the message to the model as a tool error. The client tries again, twice by default, only when that can't charge you twice. Set `maxRetries` to change that.
-
-## Every other source
-
-Stophy has more than 100 site tools, for YouTube, TikTok, Booking, the App Store and more. Find one with `findTools` in the `stophy` client and run it with `tool` from your own AI SDK tool.
-
-## Docs
-
-- [Vercel AI SDK guide](https://docs.stophy.dev/integrations/vercel-ai-sdk) shows how to write your own search tool with `tool()` and zod and call it in `generateText`.
-- [Pricing](https://docs.stophy.dev/account/pricing) lists what each call costs.
-
-## License
-
-MIT
+[Integration guide](https://docs.stophy.dev/ai-sdk) · [MIT license](https://github.com/stophydotdev/stophy/blob/main/LICENSE)

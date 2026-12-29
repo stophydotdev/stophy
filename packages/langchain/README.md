@@ -1,14 +1,56 @@
-# langchain-stophy
+# Stophy for LangChain
 
-Search, read, and act on the web. These are Stophy tools for [LangChain](https://docs.langchain.com).
+Search the web and read pages as Markdown from a LangChain agent or a Python script. You can call each tool directly with `invoke`.
 
 ## Install
+
+Use Python 3.10 or later.
 
 ```bash
 pip install langchain-stophy
 ```
 
-## Example
+[Create a Stophy API key](https://stophy.dev/dashboard/api-keys). In Bash, run the following command, paste your key, and press Enter. The key stays hidden while you type.
+
+```bash
+read -rs STOPHY_API_KEY && export STOPHY_API_KEY
+```
+
+Keep this terminal open for both examples.
+
+## Preview a page without a model
+
+Save this as `preview.py` and run `python preview.py`.
+
+```python
+from langchain_stophy import StophyReadPage
+
+part = StophyReadPage(handle_tool_error=False).invoke({
+    "url": "https://www.iana.org/help/example-domains",
+    "max_chars": 19,
+})
+print(part["markdown"])
+print(part.get("next_start"))
+```
+
+```text
+# Example Domains
+
+18
+```
+
+`StophyReadPage` returns up to 40,000 characters by default. This preview stops at whitespace before the 19-character limit. To continue, pass the same URL with `start` set to `next_start` (18 here). Stop when `next_start` is absent. Each part is a [separate paid read](https://docs.stophy.dev/pricing).
+
+## Let an agent find the source
+
+Install the OpenAI integration and set `OPENAI_API_KEY` for this example.
+
+```bash
+pip install langchain langchain-openai
+read -rs OPENAI_API_KEY && export OPENAI_API_KEY
+```
+
+Save this as `agent.py` and run `python agent.py`.
 
 ```python
 from langchain.agents import create_agent
@@ -18,57 +60,46 @@ agent = create_agent(
     "openai:gpt-5-mini",
     tools=[StophyWebSearch(), StophyReadPage()],
 )
-result = agent.invoke(
-    {"messages": [{"role": "user", "content": "What changed in the latest Bun release?"}]}
+question = (
+    "Find IANA's example domains page. Can I register example.com? "
+    "Quote the answer and link to the page."
 )
+result = agent.invoke({"messages": [{"role": "user", "content": question}]})
 print(result["messages"][-1].content)
 ```
 
-The agent searches, picks a page, reads it and answers. To give an agent every tool below, get them from a `StophyToolkit`. Keep the toolkit open while its tools are in use.
+The last message contains the agent's answer. Check the quote against [IANA's page](https://www.iana.org/help/example-domains).
+
+## Choose tools
+
+| Tool | What it returns |
+| --- | --- |
+| `StophyWebSearch` | Ranked web results with URLs, titles, and descriptions |
+| `StophyReadPage` | Page text as Markdown |
+| `StophyRedditSearch` | Reddit posts with scores and comment counts |
+| `StophyPlaceSearch` | Google Maps listings with ratings, review counts, and hours |
+| `StophyProductSearch` | Amazon products with prices, ratings, and links |
+| `StophyJobSearch` | LinkedIn jobs with company, location, and salary when listed |
+| `StophyHomeSearch` | Zillow listings with prices, bedrooms, and bathrooms |
+
+For other sites, use `find_tools` and `tool` in the [Python SDK](https://docs.stophy.dev/python#find-a-site-tool).
+
+## Share a client across tools
+
+Use `StophyToolkit` to share one connection pool. Keep the toolkit open while its tools are in use.
 
 ```python
 from langchain_stophy import StophyToolkit
 
 with StophyToolkit() as toolkit:
-    search = next(tool for tool in toolkit.get_tools() if tool.name == "stophy_web_search")
-    print(search.invoke({"query": "bun runtime"}))
+    for tool in toolkit.get_tools():
+        print(tool.name)
 ```
 
-If you don't use a `with` block, call `toolkit.close()` after the last tool call. A toolkit reads `STOPHY_API_KEY` and `STOPHY_BASE_URL` when you create it. If either changes, close the old toolkit and create a new one.
+Outside a `with` block, call `toolkit.close()` when you finish. Create a new toolkit if `STOPHY_API_KEY` or `STOPHY_BASE_URL` changes.
 
-## Tools
+## Handle errors
 
-| Tool                  | What the model gets                                   | Price per call             |
-| --------------------- | ----------------------------------------------------- | -------------------------- |
-| `StophyWebSearch`     | Ranked pages with title, url and description          | $0.001 for each 10 results |
-| `StophyReadPage`      | A page as markdown                                    | $0.001                     |
-| `StophyRedditSearch`  | Reddit posts with score and comment count             | $0.001                     |
-| `StophyPlaceSearch`   | Google Maps places with rating, reviews and hours     | $0.001                     |
-| `StophyProductSearch` | Amazon products with price, rating and reviews        | $0.001                     |
-| `StophyJobSearch`     | LinkedIn jobs with company, location and salary       | $0.001                     |
-| `StophyHomeSearch`    | Zillow homes for sale or rent with price, beds, baths | $0.001                     |
+By default, an agent receives a `ToolMessage` with the API's error message. For direct calls, set `handle_tool_error=False` to raise `ToolException` on a Stophy error. The [Python SDK](https://docs.stophy.dev/python#errors) handles retries. If the response never arrived, [check the charge](https://docs.stophy.dev/api-reference/errors#when-a-charge-is-not-known) before making another request.
 
-`StophyReadPage` returns a long page in parts of 40,000 characters. Set `max_chars` for smaller ones. When a reply has `next_start`, send it as `start` to get the next part. Each part is a new paid read.
-
-The five site tools each run one Stophy site tool and return its data. An empty list or an error costs nothing.
-
-## API key
-
-Each tool reads `STOPHY_API_KEY` from the environment, or takes `api_key`. Every tool needs a key. Get a key at [stophy.dev/signup](https://stophy.dev/signup).
-
-## Errors and retries
-
-When a call fails, the tool returns the API's message as an error `ToolMessage`, so the agent can read it and recover. The tools call the [`stophy`](https://pypi.org/project/stophy/) client, which tries again only when that can't charge you twice.
-
-## Every other source
-
-Stophy has more than 100 site tools, for YouTube, TikTok, Booking, the App Store and more. Find one with `find_tools` in the `stophy` SDK and run it with `tool`.
-
-## Docs
-
-- [Python guide](https://docs.stophy.dev/sdks/python) covers the client these tools call.
-- [Pricing](https://docs.stophy.dev/account/pricing) lists what each call costs.
-
-## License
-
-MIT
+[Integration guide](https://docs.stophy.dev/langchain) · [MIT license](https://github.com/stophydotdev/stophy/blob/main/LICENSE)

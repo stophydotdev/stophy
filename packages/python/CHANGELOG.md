@@ -1,5 +1,9 @@
 # stophy
 
+## 4.0.1
+
+Update the README with API key setup, image search, and examples for reading pages and transcripts.
+
 ## 4.0.0
 
 The client is new, for the new Stophy API. Code written for 1.x has to change. Versions 2.0.0 to 3.1.0 were already used, so this release is 4.0.0.

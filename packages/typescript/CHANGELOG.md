@@ -1,5 +1,11 @@
 # stophy
 
+## 4.0.1
+
+### Patch Changes
+
+- Update the README with API key setup, image search, and examples for reading pages and transcripts.
+
 ## 4.0.0
 
 ### Major Changes
